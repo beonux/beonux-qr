@@ -16,6 +16,7 @@
   <a href="https://docs.rs/qrc"><img src="https://img.shields.io/badge/docs.rs-qrc-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" /></a>
   <a href="docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.89.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-qr"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-qr?style=for-the-badge&label=scorecard" alt="OpenSSF Scorecard" /></a>
 </p>
 
 ---
