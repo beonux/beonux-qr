@@ -114,6 +114,7 @@ mod art;
 mod compose;
 mod render;
 mod svg;
+mod terminal;
 pub use art::BlendOptions;
 pub use render::ModuleShape;
 

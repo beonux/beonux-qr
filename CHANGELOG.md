@@ -10,6 +10,13 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ## [Unreleased]
 
+### Added
+
+- **The program `qrc`** (`cargo install qrc`): text from standard input,
+  code to standard output as SVG, PNG or on the terminal. The text never
+  stands in the command line, where other programs could read it.
+- **`QRCode::to_terminal`** draws the code with half blocks.
+
 ### Fixed
 
 - **Pictures could often not be scanned.** `to_png`, `to_image`, `to_jpg`,

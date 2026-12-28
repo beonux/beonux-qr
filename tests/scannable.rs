@@ -124,3 +124,29 @@ fn svg_draws_each_dark_module_once() {
         assert_eq!(runs + single.iter().sum::<usize>(), dark, "{shape:?}");
     }
 }
+
+/// Each character on the terminal stands for two modules, one above the other.
+#[test]
+fn the_terminal_shows_every_module() {
+    let (qr, modules) = code(ModuleShape::Square);
+    let side = modules.width() + 8;
+    let text = qr.to_terminal();
+    let lines = text.lines().map(|l| {
+        let l = l.strip_prefix("\x1b[38;2;0;0;0;48;2;255;255;255m").unwrap();
+        l.strip_suffix("\x1b[0m").unwrap().chars()
+    });
+    let rows: Vec<Vec<bool>> = lines
+        .flat_map(|l| {
+            let upper = l.clone().map(|c| "█▀".contains(c)).collect();
+            [upper, l.map(|c| "█▄".contains(c)).collect()]
+        })
+        .collect();
+    assert_eq!(rows.len(), side + 1, "an odd number of rows, filled up");
+    for (y, row) in rows.iter().enumerate() {
+        assert_eq!(row.len(), side);
+        for (x, dark) in row.iter().enumerate() {
+            let inside = (4..side - 4).contains(&x) && (4..side - 4).contains(&y);
+            assert_eq!(*dark, inside && modules[(x - 4, y - 4)] == Color::Dark);
+        }
+    }
+}
