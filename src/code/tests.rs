@@ -127,13 +127,9 @@ fn bytes_that_are_no_text_read_back() {
 #[test]
 fn stored_inputs_read_back() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/fuzz/corpus/encode");
-    let Ok(files) = std::fs::read_dir(folder) else {
-        return;
-    };
-    for file in files {
+    for file in std::fs::read_dir(folder).into_iter().flatten() {
         let input = std::fs::read(file.unwrap().path()).unwrap();
-        if let Some((level, data)) = input.split_first() {
-            round(data, LEVELS[usize::from(level % 4)]);
-        }
+        let (level, data) = input.split_first().unwrap();
+        round(data, LEVELS[usize::from(level % 4)]);
     }
 }

@@ -55,4 +55,4 @@ If you've identified a bug or have a specific code improvement in mind, we welco
 We hope that this guide has been helpful in explaining how you can contribute to `QR Code (QRC)`. Thank you for your interest and involvement in our project!
 
 [01]: https://github.com/sebastienrousseau/rlg
-[02]: https://github.com/sebastienrousseau/qrc/issues/new
+[02]: https://github.com/beonux/beonux-qr/issues/new

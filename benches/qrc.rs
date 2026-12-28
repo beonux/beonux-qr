@@ -53,6 +53,15 @@ fn encoding() {
     });
 }
 
+/// The reader is only built for tests and fuzzing: `make bench` asks for it.
+#[cfg(fuzzing)]
+fn reading() {
+    for (name, length) in [("read 20 bytes", 20), ("read 2900", 2900)] {
+        let code = QrCode::new(&vec![b'a'; length], EcLevel::L).unwrap();
+        time(name, || qrc::read(black_box(&code)));
+    }
+}
+
 fn drawing(qr: &QRCode) {
     let circles = qr.clone().with_shape(ModuleShape::Circle);
     time("svg squares", || qr.to_svg(512));
@@ -62,6 +71,7 @@ fn drawing(qr: &QRCode) {
     time("png 512", || qr.to_png_bytes(512));
     time("jpg 512", || qr.to_jpg(512));
     time("gif 512", || qr.to_gif(512));
+    time("terminal", || qr.to_terminal());
     time("colorize", || qr.colorize(Rgba([200, 0, 0, 255])));
 }
 
@@ -76,6 +86,8 @@ fn main() {
     let text = "https://qrclib.com/a/page?with=words";
     let qr = QRCode::from_string(text.to_string()).with_ec_level(EcLevel::H);
     encoding();
+    #[cfg(fuzzing)]
+    reading();
     drawing(&qr);
     composing(&qr);
 }

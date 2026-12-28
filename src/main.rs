@@ -115,7 +115,7 @@ fn shape(name: &str) -> Result<ModuleShape, String> {
 }
 
 /// The text, without the line ending that `echo` adds.
-fn read(input: impl Read) -> Result<Vec<u8>, String> {
+fn read(input: &mut dyn Read) -> Result<Vec<u8>, String> {
     let mut text = Vec::new();
     let read = input.take(MOST + 3).read_to_end(&mut text);
     read.map_err(|e| format!("cannot read the text: {e}"))?;
@@ -159,7 +159,7 @@ fn run(args: &[String]) -> Result<Vec<u8>, String> {
         _ => {
             let options = parse(args)?;
             draw(
-                read(io::stdin().lock())?,
+                read(&mut io::stdin().lock())?,
                 &options,
                 io::stdout().is_terminal(),
             )
@@ -180,5 +180,63 @@ fn main() -> ExitCode {
             let _ = writeln!(io::stderr(), "qrc: {message}");
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Broken;
+
+    impl Read for Broken {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(io::Error::other("unplugged"))
+        }
+    }
+
+    fn drawn(args: &[&str], terminal: bool) -> Result<Vec<u8>, String> {
+        let args: Vec<String> = args.iter().map(ToString::to_string).collect();
+        draw(b"text".to_vec(), &parse(&args).unwrap(), terminal)
+    }
+
+    #[test]
+    fn a_text_that_cannot_be_read_is_an_error() {
+        assert_eq!(
+            read(&mut Broken).unwrap_err(),
+            "cannot read the text: unplugged"
+        );
+    }
+
+    #[test]
+    fn one_line_ending_is_left_out() {
+        for text in ["text", "text\n", "text\r\n"] {
+            assert_eq!(read(&mut text.as_bytes()).unwrap(), b"text");
+        }
+        assert_eq!(read(&mut &b"a\n\n"[..]).unwrap(), b"a\n");
+        assert!(read(&mut &b"\n"[..]).is_err());
+    }
+
+    #[test]
+    fn a_terminal_gets_letters_and_never_a_png() {
+        let letters = QRCode::from_string("text".to_string()).to_terminal();
+        assert_eq!(drawn(&[], true).unwrap(), letters.as_bytes());
+        let refused = drawn(&["--format", "png"], true).unwrap_err();
+        assert!(refused.contains("> code.png"));
+        assert!(drawn(&[], false).unwrap().starts_with(b"<"));
+        assert!(drawn(&["--format", "svg"], true).unwrap().starts_with(b"<"));
+    }
+
+    #[test]
+    fn a_picture_that_cannot_be_written_is_an_error() {
+        let nothing = Options {
+            format: Some(Format::Png),
+            size: 0,
+            level: EcLevel::M,
+            shape: ModuleShape::Square,
+        };
+        assert!(draw(b"text".to_vec(), &nothing, false).is_err());
+        let too_long = draw(vec![b'a'; 3000], &nothing, false);
+        assert_eq!(too_long.unwrap_err(), "data too long");
     }
 }
