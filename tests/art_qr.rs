@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Offline art-QR primitives: ControlNet control image + image blend.
 
 use image::{ImageBuffer, Rgba, RgbaImage};

@@ -1,6 +1,5 @@
-// Copyright © 2022-2026 QRC. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 #[macro_export]
 /// Macro to add a watermark image to a QR code.

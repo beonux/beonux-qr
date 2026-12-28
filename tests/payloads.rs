@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Structured payload builders: Wi-Fi, MeCard and EMVCo merchant payments.
 
 use qrc::payload::emvco::{MerchantAccount, MerchantPayment};

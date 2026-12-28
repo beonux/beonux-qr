@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Coverage-completing tests: exercise every public `QRCode` method, all
 //! `ModuleShape` branches, the full `BusinessCard` builder, and (when the
 //! `wasm` feature is on) the WASM bindings — so the suite covers 100% of the

@@ -1,4 +1,4 @@
-// Copyright © 2022-2026 QR Code Library (QRC). All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! EMVCo Merchant-Presented Mode (MPM) payment payloads.

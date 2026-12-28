@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Element: vCard business-card payloads — `BusinessCard`.
 //!
 //! Run: `cargo run --example vcard`
