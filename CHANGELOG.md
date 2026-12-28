@@ -10,8 +10,32 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pictures could often not be scanned.** `to_png`, `to_image`, `to_jpg`,
+  `to_gif`, `resize` and `to_svg` with a shape drew the code without the
+  quiet zone of four light modules that scanners need. All of them now have
+  it, inside the width asked for.
+- **Circles and diamonds could mostly not be scanned.** The three finder
+  patterns are now solid in every shape.
+- **Letters with accents came out wrong in some scanners.** Text outside
+  ASCII is now marked as UTF-8 in the code (ECI 26).
+- **`create_dynamic` pointed to a stranger's address.** It put the data
+  behind the placeholder `https://your-api-endpoint.com/`, so scanning such
+  a code sent the data there. It now encodes just the data, and is
+  deprecated together with `create_dynamic_qr!`.
+- **`add_image_watermark` stopped the program** when the watermark was
+  larger than the picture. It is now cut off.
+
 ### Changed
 
+- **Breaking: QR codes are encoded by this crate itself.** The `qrcode`
+  crate is gone. `QrCode`, `Color`, `EcLevel` and `QrError` are now types of
+  `qrc`; `QrCode::version` returns a number, and the only `QrError` is
+  `DataTooLong`.
+- **Breaking: `combine_qr_codes` returns a picture** (`RgbaImage`) with the
+  codes side by side. It used to return a `QRCode` of raw pixels, which could
+  never be encoded.
 - **The shared `docs.yml` is pinned to pipelines v0.0.8**
   (`bc5f32f`) by full commit SHA instead of `@main`, so a change to the
   pipelines default branch no longer reaches this repository's docs

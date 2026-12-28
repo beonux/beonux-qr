@@ -24,7 +24,7 @@ fn main() {
 
         match QRCode::combine_qr_codes(&[contact, website, wifi]) {
             Ok(combined) => vec![
-                format!("Combined data: {} bytes", combined.data.len()),
+                format!("Picture: {}x{} pixels", combined.width(), combined.height()),
                 "Use case:      Multi-info display card".to_string(),
             ],
             Err(e) => vec![format!("Error: {e}")],
@@ -39,7 +39,7 @@ fn main() {
 
         match combine_qr_codes!([qr1, qr2, qr3]) {
             Ok(combined) => vec![
-                format!("Combined data: {} bytes", combined.data.len()),
+                format!("Picture: {}x{} pixels", combined.width(), combined.height()),
                 "Macro:         combine_qr_codes!([...])".to_string(),
             ],
             Err(e) => vec![format!("Error: {e}")],

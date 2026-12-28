@@ -1,0 +1,221 @@
+// SPDX-FileCopyrightText: 2022-2026 Sebastien Rousseau
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+//! The grid: fixed patterns first, then the codewords in between.
+
+/// Modules along one side of a version.
+pub(super) fn width(version: u8) -> usize {
+    17 + 4 * usize::from(version)
+}
+
+/// Centres of the alignment patterns, along either axis.
+fn centres(version: u8) -> Vec<usize> {
+    if version == 1 {
+        return Vec::new();
+    }
+    let v = usize::from(version);
+    let count = v / 7 + 2;
+    let step = match version {
+        32 => 26,
+        _ => (v * 4 + count * 2 + 1) / (count * 2 - 2) * 2,
+    };
+    let last = width(version) - 7;
+    let mut found: Vec<usize> = (0..count - 1).map(|i| last - i * step).collect();
+    found.push(6);
+    found.reverse();
+    found
+}
+
+/// Codewords a version holds, data and error correction together.
+pub(super) fn words(version: u8) -> usize {
+    let v = usize::from(version);
+    let mut modules = (16 * v + 128) * v + 64;
+    if v >= 2 {
+        let count = v / 7 + 2;
+        modules -= (25 * count - 10) * count - 55;
+    }
+    if v >= 7 {
+        modules -= 36;
+    }
+    modules / 8
+}
+
+/// The modules before masking.
+#[derive(Clone)]
+pub(super) struct Grid {
+    pub(super) width: usize,
+    /// Dark modules, row by row.
+    pub(super) dark: Vec<bool>,
+    /// Modules that are not data: a mask leaves them alone.
+    pub(super) fixed: Vec<bool>,
+}
+
+impl Grid {
+    pub(super) fn new(version: u8, words: &[u8]) -> Self {
+        let width = width(version);
+        let mut grid = Grid {
+            width,
+            dark: vec![false; width * width],
+            fixed: vec![false; width * width],
+        };
+        grid.timing();
+        grid.finders();
+        grid.alignment(&centres(version));
+        grid.version(version);
+        grid.format(0);
+        grid.fill(words);
+        grid
+    }
+
+    fn set(&mut self, x: usize, y: usize, dark: bool) {
+        let i = y * self.width + x;
+        self.dark[i] = dark;
+        self.fixed[i] = true;
+    }
+
+    fn timing(&mut self) {
+        for i in 0..self.width {
+            self.set(6, i, i % 2 == 0);
+            self.set(i, 6, i % 2 == 0);
+        }
+    }
+
+    /// The three large squares with the light line around them.
+    fn finders(&mut self) {
+        let far = self.width - 7;
+        for (left, top) in [(0, 0), (far, 0), (0, far)] {
+            for y in top.saturating_sub(1)..(top + 8).min(self.width) {
+                for x in left.saturating_sub(1)..(left + 8).min(self.width) {
+                    let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
+                    self.set(x, y, ring != 2 && ring != 4);
+                }
+            }
+        }
+    }
+
+    /// The small squares, except where a finder pattern is.
+    fn alignment(&mut self, centres: &[usize]) {
+        let Some(&last) = centres.last() else { return };
+        for &cy in centres {
+            for &cx in centres {
+                if !matches!((cx, cy), (6, 6)) && (cx, cy) != (6, last) && (cx, cy) != (last, 6) {
+                    self.small_square(cx, cy);
+                }
+            }
+        }
+    }
+
+    fn small_square(&mut self, cx: usize, cy: usize) {
+        for y in cy - 2..=cy + 2 {
+            for x in cx - 2..=cx + 2 {
+                self.set(x, y, x.abs_diff(cx).max(y.abs_diff(cy)) != 1);
+            }
+        }
+    }
+
+    /// The version, twice, from version 7 on.
+    fn version(&mut self, version: u8) {
+        if version < 7 {
+            return;
+        }
+        let bits = checked(u32::from(version), 12, 0x1F25);
+        for i in 0..18 {
+            let (a, b) = (self.width - 11 + i % 3, i / 3);
+            let dark = bits >> i & 1 == 1;
+            self.set(a, b, dark);
+            self.set(b, a, dark);
+        }
+    }
+
+    /// Level and mask, twice, and the module that is always dark. `format`
+    /// is the level's two bits and the mask's three.
+    pub(super) fn format(&mut self, format: u32) {
+        let bits = checked(format, 10, 0x537) ^ 0x5412;
+        for i in 0..15 {
+            for (x, y) in format_places(i, self.width) {
+                self.set(x, y, bits >> i & 1 == 1);
+            }
+        }
+        self.set(8, self.width - 8, true);
+    }
+
+    /// Writes the codewords into everything that is not fixed.
+    fn fill(&mut self, words: &[u8]) {
+        let bits = words
+            .iter()
+            .flat_map(|w| (0..8).rev().map(move |i| w >> i & 1 == 1));
+        let fixed = &self.fixed;
+        let free = path(self.width).filter(|i| !fixed[*i]);
+        for (i, bit) in free.zip(bits) {
+            self.dark[i] = bit;
+        }
+    }
+}
+
+/// The two places of format bit `i`: around the upper left finder pattern,
+/// and beside the other two.
+fn format_places(i: usize, width: usize) -> [(usize, usize); 2] {
+    let around = match i {
+        0..=5 => (8, i),
+        6 | 7 => (8, i + 1),
+        8 => (7, 8),
+        _ => (14 - i, 8),
+    };
+    let beside = match i {
+        0..=7 => (width - 1 - i, 8),
+        _ => (8, width + i - 15),
+    };
+    [around, beside]
+}
+
+/// All modules in the order the codewords take: columns two wide, from the
+/// lower right corner, up and down in turn. The upright timing pattern has a
+/// column of its own and is left out.
+fn path(width: usize) -> impl Iterator<Item = usize> {
+    let columns = (7..width).rev().step_by(2).chain([5, 3, 1]);
+    columns.enumerate().flat_map(move |(turn, right)| {
+        (0..width).flat_map(move |step| {
+            let up = turn % 2 == 0;
+            let y = if up { width - 1 - step } else { step };
+            [y * width + right, y * width + right - 1]
+        })
+    })
+}
+
+/// `value` followed by `count` check bits: the rest after division by `poly`.
+fn checked(value: u32, count: usize, poly: u32) -> u32 {
+    let rest = (0..count).fold(value, |rest, _| {
+        (rest << 1) ^ ((rest >> (count - 1)) * poly)
+    });
+    value << count | rest
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn check_bits_of_the_standard() {
+        assert_eq!(checked(7, 12, 0x1F25), 0b00_0111_1100_1001_0100);
+        assert_eq!(checked(0b00101, 10, 0x537) ^ 0x5412, 0b100_0000_1100_1110);
+    }
+
+    #[test]
+    fn small_squares_are_where_the_standard_says() {
+        assert!(centres(1).is_empty());
+        assert_eq!(centres(2), [6, 18]);
+        assert_eq!(centres(7), [6, 22, 38]);
+        assert_eq!(centres(32), [6, 34, 60, 86, 112, 138]);
+        assert_eq!(centres(36), [6, 24, 50, 76, 102, 128, 154]);
+        assert_eq!(centres(40), [6, 30, 58, 86, 114, 142, 170]);
+    }
+
+    #[test]
+    fn the_codewords_fill_what_is_not_fixed() {
+        for version in 1..=40 {
+            let grid = Grid::new(version, &[]);
+            let free = grid.fixed.iter().filter(|f| !**f).count();
+            assert_eq!(free / 8, words(version), "version {version}");
+        }
+    }
+}

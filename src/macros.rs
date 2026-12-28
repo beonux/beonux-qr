@@ -214,17 +214,13 @@ macro_rules! combine_qr_codes {
 }
 
 #[macro_export]
-/// Generates a dynamic QR code, which can be updated after creation.
+/// Creates a QR code of the given data, as [`QRCode::create_dynamic`] does.
 ///
-/// # Parameters
-/// - `$initial_data:expr`: The initial data for the QR code.
-///
-/// # Example
-/// ```
-/// use qrc::QRCode;
-/// use qrc::create_dynamic_qr;
-/// create_dynamic_qr!("Initial Data");
-/// ```
+/// [`QRCode::create_dynamic`]: crate::QRCode::create_dynamic
+#[deprecated(
+    since = "0.0.9",
+    note = "a printed code cannot change: use `QRCode::from_string` with an address of your own that redirects"
+)]
 macro_rules! create_dynamic_qr {
     ($initial_data:expr) => {
         QRCode::create_dynamic($initial_data)

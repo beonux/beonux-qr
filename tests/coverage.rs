@@ -148,8 +148,12 @@ fn batch_combine_dynamic_multilanguage_compress() {
     assert!(QRCode::combine_qr_codes(&codes).is_ok());
     assert!(QRCode::combine_qr_codes(&[]).is_err());
 
+    #[allow(deprecated)]
     let dynamic = QRCode::create_dynamic("https://example.com/r/abc");
-    assert!(!dynamic.data.is_empty());
+    assert_eq!(
+        dynamic.data, b"https://example.com/r/abc",
+        "no other address"
+    );
 
     let mut map = HashMap::new();
     map.insert("en".to_string(), "Hello".to_string());

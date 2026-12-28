@@ -14,8 +14,8 @@ mod support;
 use image::{ImageBuffer, Rgba};
 use qrc::{
     add_image_watermark, batch_generate_qr, combine_qr_codes, compress_data_macro,
-    create_dynamic_qr, create_multilanguage_qr, overlay_image, qr_code, qr_code_to,
-    qr_code_with_ec, resize, set_encoding_format, EcLevel, QRCode,
+    create_multilanguage_qr, overlay_image, qr_code, qr_code_to, qr_code_with_ec, resize,
+    set_encoding_format, EcLevel, QRCode,
 };
 
 fn main() {
@@ -110,15 +110,9 @@ fn main() {
         let qr1 = QRCode::from_string("Left".to_string());
         let qr2 = QRCode::from_string("Right".to_string());
         match combine_qr_codes!([qr1, qr2]) {
-            Ok(combined) => vec![format!("Combined data: {} bytes", combined.data.len())],
+            Ok(combined) => vec![format!("Combined: {} pixels wide", combined.width())],
             Err(e) => vec![format!("Error: {e}")],
         }
-    });
-
-    // ── create_dynamic_qr! ─────────────────────────────────────────────
-    support::task_with_output("create_dynamic_qr! — Updatable QR", || {
-        let qr = create_dynamic_qr!("campaign-2026");
-        vec![format!("URL: {}", String::from_utf8_lossy(&qr.data))]
     });
 
     // ── create_multilanguage_qr! ───────────────────────────────────────
@@ -131,5 +125,5 @@ fn main() {
         vec![format!("Selected: {}", String::from_utf8_lossy(&qr.data))]
     });
 
-    support::summary(12);
+    support::summary(11);
 }

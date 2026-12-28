@@ -54,7 +54,7 @@ cargo add qrc
 
 | Feature  | Default | Pulls in                         | Adds                                               |
 | :------- | :-----: | :------------------------------- | :------------------------------------------------- |
-| *(core)* |    ✓    | `image`, `qrcode`, `miniz_oxide` | QR generation, PNG/JPG/GIF/SVG, payloads, macros   |
+| *(core)* |    ✓    | `image`, `miniz_oxide`           | QR generation, PNG/JPG/GIF/SVG, payloads, macros   |
 | `wasm`   |         | `wasm-bindgen`, `js-sys`         | WebAssembly bindings (`qrc::wasm`) for the browser |
 
 The core API needs **no default features**. The `image` dependency is compiled
@@ -114,7 +114,7 @@ zero `unsafe`.
 
 | | |
 | :--- | :--- |
-| **Formats** | PNG, JPG, GIF (raster via `image`), SVG (vector via `qrcode`) |
+| **Formats** | PNG, JPG, GIF (raster via `image`), SVG (vector) |
 | **Error correction** | `EcLevel::{L, M, Q, H}` via `with_ec_level` (default `M`) |
 | **Module shapes** | `ModuleShape::{Square, RoundedSquare, Circle, Diamond}` via `with_shape` |
 | **Payloads** | `payload::{vcard, wifi, mecard, emvco}` — dependency-free string builders |
@@ -125,7 +125,7 @@ zero `unsafe`.
 | **Macros** | 11 convenience macros |
 | **Safety** | `#![forbid(unsafe_code)]`, `#![deny(missing_docs)]` |
 | **MSRV** | Rust 1.89.0 |
-| **Runtime deps** | 3 (`image`, `qrcode`, `miniz_oxide`) |
+| **Runtime deps** | 2 (`image`, `miniz_oxide`) |
 
 ---
 
@@ -290,7 +290,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `batch_generate_qr!(data_list)` | Generate multiple QR codes |
 | `compress_data_macro!(data)` | Compress data via Zlib |
 | `combine_qr_codes!(codes)` | Combine codes side-by-side |
-| `create_dynamic_qr!(data)` | Create a dynamic (URL-based) QR code |
+| `create_dynamic_qr!(data)` | Deprecated: use `QRCode::from_string` |
 | `create_multilanguage_qr!("en" => "Hello", ...)` | Multi-language QR code |
 
 See the [`macros` example](examples/macros.rs) for full usage.
@@ -316,7 +316,7 @@ cargo run --example vcard
 | `batch` | Generate many codes from a URL list |
 | `combine` | Merge codes into one image |
 | `encoding` | Set and validate encoding formats |
-| `dynamic` | Updatable URL-based codes |
+| `dynamic` | A printed code whose destination can change |
 | `multilingual` | Language-aware codes from a translation map |
 | `macros` | All 11 convenience macros |
 | `vcard` | vCard contact card |
