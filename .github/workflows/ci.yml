@@ -117,12 +117,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
-        with:
-          tool: rust-code-analysis-cli@0.0.25
-      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
-        with:
-          tool: cargo-deny
+      - run: cargo install --locked rust-code-analysis-cli --version =0.0.25
+      - run: cargo install --locked cargo-deny --version =0.22.3
       - run: make check
 
   # Every line, function and region is reached by a test, or this fails.
@@ -137,9 +133,7 @@ jobs:
         with:
           components: llvm-tools
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
-        with:
-          tool: cargo-llvm-cov
+      - run: cargo install --locked cargo-llvm-cov --version =0.9.4
       - run: make coverage
 
   # The numbers of a shared runner say nothing; that every benchmark runs does.
@@ -162,8 +156,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uvx --with chardet --from reuse==6.3.0 make licences
+      - run: pipx install reuse==6.3.0
+      - run: pipx inject reuse chardet==7.8.0
+      - run: make licences
 
   # What is proved about the encoder, checked by Lean. `make proofs`
   # is the same on a developer's machine.
@@ -189,9 +184,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
-        with:
-          tool: cargo-anneal@0.2.0-alpha.19
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo install --locked cargo-anneal --version =0.2.0-alpha.19
       - run: cargo anneal setup
       - run: make anneal
 
