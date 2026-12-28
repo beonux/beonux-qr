@@ -200,6 +200,24 @@ mod tests {
         assert_eq!(checked(0b00101, 10, 0x537) ^ 0x5412, 0b100_0000_1100_1110);
     }
 
+    /// The proofs in Lean are about these codes, so they must be the same.
+    #[test]
+    fn the_proofs_speak_of_these_codes() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/proofs/QrcProofs/Codes.lean");
+        let lean = std::fs::read_to_string(path).unwrap();
+        let written = |name: &str| -> Vec<u32> {
+            let start = format!("def {name} : List Nat := [");
+            let (_, list) = lean.split_once(&start).unwrap();
+            let (list, _) = list.split_once(']').unwrap();
+            let number = |n: &str| u32::from_str_radix(n.trim().trim_start_matches("0x"), 16);
+            list.split(',').map(|n| number(n).unwrap()).collect()
+        };
+        let formats: Vec<u32> = (0..32).map(|f| checked(f, 10, 0x537) ^ 0x5412).collect();
+        let versions: Vec<u32> = (7..=40).map(|v| checked(v, 12, 0x1F25)).collect();
+        assert_eq!(written("formats"), formats);
+        assert_eq!(written("versions"), versions);
+    }
+
     #[test]
     fn small_squares_are_where_the_standard_says() {
         assert!(centres(1).is_empty());

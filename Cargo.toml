@@ -23,6 +23,7 @@ include = [
     "/examples/**",
     "/proofs/QrcProofs/Field.lean",
     "/proofs/QrcProofs/Checks.lean",
+    "/proofs/QrcProofs/Codes.lean",
     "/README.md",
     "/src/**",
     "/tests/**",
