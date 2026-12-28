@@ -12,6 +12,10 @@ mod bits;
 mod ecc;
 mod mask;
 mod place;
+#[cfg(any(test, fuzzing))]
+mod read;
+#[cfg(fuzzing)]
+pub use read::read;
 
 use core::fmt;
 use core::ops::Index;

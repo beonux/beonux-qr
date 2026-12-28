@@ -154,7 +154,7 @@ impl Grid {
 
 /// The two places of format bit `i`: around the upper left finder pattern,
 /// and beside the other two.
-fn format_places(i: usize, width: usize) -> [(usize, usize); 2] {
+pub(super) fn format_places(i: usize, width: usize) -> [(usize, usize); 2] {
     let around = match i {
         0..=5 => (8, i),
         6 | 7 => (8, i + 1),
@@ -171,7 +171,7 @@ fn format_places(i: usize, width: usize) -> [(usize, usize); 2] {
 /// All modules in the order the codewords take: columns two wide, from the
 /// lower right corner, up and down in turn. The upright timing pattern has a
 /// column of its own and is left out.
-fn path(width: usize) -> impl Iterator<Item = usize> {
+pub(super) fn path(width: usize) -> impl Iterator<Item = usize> {
     let columns = (7..width).rev().step_by(2).chain([5, 3, 1]);
     columns.enumerate().flat_map(move |(turn, right)| {
         (0..width).flat_map(move |step| {
