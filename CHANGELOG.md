@@ -58,6 +58,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
   is not used, and did not mention the program.
 - **Every file names its licence**, held by `make licences` in CI. "All rights
   reserved" is gone from the sources; it never fitted an open licence.
+- **OpenSSF Scorecard** measures the repository after each merge and weekly.
 - **Dependabot no longer merges into `main` by itself.**
 - **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
   for a small benchmark of our own, and `js-sys` was not used.
