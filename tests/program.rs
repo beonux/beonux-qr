@@ -79,6 +79,14 @@ fn a_mistake_is_named() {
         "qrc: --level is one of L, M, Q, H, not \"X\"\n"
     );
     assert_eq!(
+        refused(&["--format", "pdf"], b"a"),
+        "qrc: --format is one of svg, png, terminal, not \"pdf\"\n"
+    );
+    assert_eq!(
+        refused(&["--shape", "star"], b"a"),
+        "qrc: --shape is one of square, rounded, circle, diamond, not \"star\"\n"
+    );
+    assert_eq!(
         refused(&["--colour", "red"], b"a"),
         "qrc: unknown option \"--colour\"\n"
     );

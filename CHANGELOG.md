@@ -46,6 +46,9 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **`make check` runs every check**, and CI runs the same: complexity and
   the number of packages are held by baselines that only shrink. Two fuzz
   targets run on ClusterFuzzLite, and every action is pinned by its commit.
+- **100 % of lines, functions and regions are tested**, held by
+  `make coverage` in CI, and `make bench` also times the reader.
+- **The repository is now `beonux/beonux-qr`.** The crate stays `qrc`.
 - **Dependabot no longer merges into `main` by itself.**
 - **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
   for a small benchmark of our own, and `js-sys` was not used.
@@ -133,8 +136,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - Prior releases generated PNG/JPG/GIF/SVG QR codes with colour customisation,
   watermarks, logo overlays, batch generation, and convenience macros.
 
-[0.0.8]: https://github.com/sebastienrousseau/qrc/compare/v0.0.7...v0.0.8
-[0.0.7]: https://github.com/sebastienrousseau/qrc/compare/v0.0.6...v0.0.7
-[0.0.6]: https://github.com/sebastienrousseau/qrc/compare/v0.0.5...v0.0.6
-[0.0.5]: https://github.com/sebastienrousseau/qrc/releases/tag/v0.0.5
-[#41]: https://github.com/sebastienrousseau/qrc/issues/41
+[0.0.8]: https://github.com/beonux/beonux-qr/compare/v0.0.7...v0.0.8
+[0.0.7]: https://github.com/beonux/beonux-qr/compare/v0.0.6...v0.0.7
+[0.0.6]: https://github.com/beonux/beonux-qr/compare/v0.0.5...v0.0.6
+[0.0.5]: https://github.com/beonux/beonux-qr/releases/tag/v0.0.5
+[#41]: https://github.com/beonux/beonux-qr/issues/41

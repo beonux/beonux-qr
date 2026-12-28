@@ -3,7 +3,7 @@
 
 # make check     everything that must pass before a push; CI runs the same
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
-# make coverage  lines the tests reach, at least 98 percent
+# make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
 
 .PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench
@@ -39,7 +39,8 @@ fuzz:
 	done
 
 coverage:
-	cargo llvm-cov --all-features --fail-under-lines 98
+	cargo llvm-cov --all-features \
+	  --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100
 
 bench:
-	cargo bench
+	RUSTFLAGS='--cfg fuzzing' cargo bench --target-dir target/bench

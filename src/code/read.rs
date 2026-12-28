@@ -102,12 +102,12 @@ fn text(data: &[u8], version: u8) -> (Vec<u8>, bool) {
             marked = true;
             continue;
         }
+        assert!([1, 2, 4].contains(&mode), "mode {mode}");
         let count = bits.take(length_bits(mode, version));
         match mode {
             1 => digits(&mut bits, count, &mut text),
             2 => letters(&mut bits, count, &mut text),
-            4 => text.extend((0..count).map(|_| bits.take(8) as u8)),
-            _ => panic!("mode {mode}"),
+            _ => text.extend((0..count).map(|_| bits.take(8) as u8)),
         }
     }
     (text, marked)

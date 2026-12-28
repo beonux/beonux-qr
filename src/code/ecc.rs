@@ -89,10 +89,8 @@ fn remainder(data: &[u8], generator: &[u8]) -> Vec<u8> {
     let mut rest = vec![0; generator.len()];
     for byte in data {
         let factor = byte ^ rest[0];
+        rest[0] = 0;
         rest.rotate_left(1);
-        if let Some(last) = rest.last_mut() {
-            *last = 0;
-        }
         for (r, g) in rest.iter_mut().zip(generator) {
             *r ^= times(*g, factor);
         }
