@@ -3,6 +3,8 @@
 
 //! The grid: fixed patterns first, then the codewords in between.
 
+use super::step::step;
+
 /// Modules along one side of a version.
 pub(super) fn width(version: u8) -> usize {
     17 + 4 * usize::from(version)
@@ -183,10 +185,8 @@ pub(super) fn path(width: usize) -> impl Iterator<Item = usize> {
 }
 
 /// `value` followed by `count` check bits: the rest after division by `poly`.
-fn checked(value: u32, count: usize, poly: u32) -> u32 {
-    let rest = (0..count).fold(value, |rest, _| {
-        (rest << 1) ^ ((rest >> (count - 1)) * poly)
-    });
+fn checked(value: u32, count: u32, poly: u32) -> u32 {
+    let rest = (0..count).fold(value, |rest, _| step(rest, count - 1, poly));
     value << count | rest
 }
 

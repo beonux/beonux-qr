@@ -33,7 +33,7 @@ CI runs the tests on Linux, macOS and Windows. The release also builds for the t
 | Unit and integration tests | Every line, function and region; all 160 pairs of version and level read back | A camera and a printed code |
 | Fuzz target `encode` | Random data at every level, read back | Pictures |
 | Fuzz target `draw` | The drawing functions with random sizes and data | Whether a scanner reads the result |
-| Lean proofs | See below | The drawing, the masks, the order of the blocks |
+| Lean proofs, Anneal | See below | The drawing, the masks, the order of the blocks |
 | `cargo deny`, `cargo audit` | Known faults, licences and sources of dependencies | Unknown faults |
 
 ## What is proved
@@ -46,3 +46,5 @@ The files in `proofs/QrcProofs/` state it exactly; in words:
 - `Modes`: for any data, the length that the library counts on is that of the cheapest split into modes. The step from that length back to the split is tested, not proved.
 
 The proofs are about models of the Rust functions, written by hand. Tests compare the tables and lists in them with those of the library; that the loops do the same is checked by reading and by tests.
+
+One function is proved without a model. `step` in `src/code/step.rs` is the arithmetic behind the tables of the field and the check bits of formats and versions. Anneal reads what the compiler makes of it and proves, for every polynomial of up to 32 bits, that it takes exactly one step of the division and leaves a rest that the next step can take; and that no input at all makes it panic. Anneal is experimental and lists what it trusts: the compiler's own output, its model of Rust, and Lean. Its model has no pointers, so the functions that work on lists stay with the models above.

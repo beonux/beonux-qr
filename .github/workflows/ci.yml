@@ -179,6 +179,22 @@ jobs:
           lake-package-directory: proofs
       - run: make proofs
 
+  # What is proved about the Rust code itself, checked by Anneal. The first
+  # command brings its own compiler and Lean, both of a fixed version.
+  anneal:
+    name: make anneal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: taiki-e/cache-cargo-install-action@9ee83daaa7b96a6fab930949ecf1122bba04a389 # v3.0.8
+        with:
+          tool: cargo-anneal@0.2.0-alpha.19
+      - run: cargo anneal setup
+      - run: make anneal
+
   audit:
     name: Security audit
     runs-on: ubuntu-latest
