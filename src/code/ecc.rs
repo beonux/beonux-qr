@@ -195,11 +195,15 @@ mod tests {
         }
     }
 
+    fn proof(name: &str) -> String {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/proofs/QrcProofs");
+        std::fs::read_to_string(format!("{folder}/{name}.lean")).unwrap()
+    }
+
     /// The proofs in Lean are about these tables, so they must be the same.
     #[test]
     fn the_proofs_speak_of_these_tables() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/proofs/QrcProofs/Field.lean");
-        let lean = std::fs::read_to_string(path).unwrap();
+        let lean = proof("Field");
         let written = |name: &str| {
             let start = format!("def {name} : Nat := 0x");
             let digits = lean.lines().find_map(|line| line.strip_prefix(&start));
@@ -211,5 +215,18 @@ mod tests {
         };
         assert_eq!(written("powers"), table(&FIELD.0));
         assert_eq!(written("logs"), table(&FIELD.1));
+    }
+
+    /// And about these generators, one line each, from degree 7 to 30.
+    #[test]
+    fn the_proofs_speak_of_these_generators() {
+        let lean = proof("Checks");
+        let (_, list) = lean.split_once("def generators").unwrap();
+        let (_, list) = list.split_once(":= [\n").unwrap();
+        let (list, _) = list.split_once("\n]").unwrap();
+        let ours: Vec<String> = (7..=30).map(|d| format!("  {:?}", generator(d))).collect();
+        assert_eq!(list, ours.join(",\n"));
+        let used = WORDS.as_flattened();
+        assert!(used.iter().all(|words| (7..=30).contains(words)));
     }
 }
