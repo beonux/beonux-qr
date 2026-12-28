@@ -3,7 +3,7 @@
 
 //! Error correction: Reed-Solomon over the field of 256 elements.
 
-use super::{place, EcLevel};
+use super::{place, step::step, EcLevel};
 
 /// Error correction codewords in each block, by level and version
 /// (ISO/IEC 18004, table 9).
@@ -39,12 +39,12 @@ const FIELD: ([u8; 510], [u8; 256]) = field();
 #[allow(clippy::cast_possible_truncation)] // both stay below 256
 const fn field() -> ([u8; 510], [u8; 256]) {
     let (mut power, mut log) = ([0; 510], [0; 256]);
-    let (mut value, mut i) = (1u16, 0);
+    let (mut value, mut i) = (1, 0);
     while i < 255 {
         power[i] = value as u8;
         power[i + 255] = value as u8;
         log[value as usize] = i as u8;
-        value = (value << 1) ^ ((value >> 7) * 0x11D);
+        value = step(value, 7, 0x11D);
         i += 1;
     }
     (power, log)

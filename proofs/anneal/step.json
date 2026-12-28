@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "compilation": {"source_root": "../../src/code", "crate_root": "step.rs", "crate_name": "step", "edition": "2021", "source_files": ["step.rs"]},
+  "scope": {"kind": "selected_unit", "roots": ["step"]},
+  "proof": {"source_root": "step", "sources": [
+    {"module": "Spec", "path": "Spec.lean", "role": "specification"},
+    {"module": "Proof", "path": "Proof.lean", "role": "proof"}]}
+}

@@ -6,9 +6,10 @@
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
 # make proofs    what is proved about the encoder, checked by Lean
+# make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs licences
+.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs anneal licences
 
 check: fmt lint test doc deny complexity dependencies
 
@@ -50,6 +51,11 @@ bench:
 proofs:
 	! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake
 	cd proofs && lake build
+
+# Anneal reads what the compiler makes of the source file named in the request
+# and checks the proof against that: about two minutes.
+anneal:
+	cargo anneal verify --request proofs/anneal/step.json
 
 licences:
 	reuse lint --quiet

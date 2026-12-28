@@ -329,6 +329,7 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 make check      # format, clippy, tests, docs, licences, complexity, dependencies
 make coverage   # every line, function and region is reached by a test
 make proofs     # the Lean proofs
+make anneal     # the Anneal proof about the Rust code
 make fuzz       # both fuzz targets, one minute each (nightly)
 make bench      # how long each step takes
 make licences   # every file names its licence
@@ -343,7 +344,7 @@ All of them but `make fuzz` run in CI for every pull request. See [`CONTRIBUTING
 - **No `unsafe` code.** `#![forbid(unsafe_code)]` holds for the whole crate.
 - **Two direct dependencies**: `image`, with only four of its formats, and `miniz_oxide`. A count of all packages in the lock file is kept, and CI fails when it grows.
 - **Read back.** Tests read codes of every version and level with a reader of their own, and a fuzz target does the same with random data.
-- **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. The drawing, the masks and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
+- **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. [Anneal](https://github.com/google/anneal) proves one function as the compiler sees it: `step`, the arithmetic behind every check bit, is right for every polynomial and never panics. The drawing, the masks and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
 
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 

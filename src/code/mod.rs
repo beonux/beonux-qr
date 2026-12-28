@@ -14,6 +14,7 @@ mod mask;
 mod place;
 #[cfg(any(test, fuzzing))]
 mod read;
+mod step;
 #[cfg(fuzzing)]
 pub use read::read;
 

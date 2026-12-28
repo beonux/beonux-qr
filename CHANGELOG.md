@@ -51,7 +51,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **The repository is now `beonux/beonux-qr`.** The crate stays `qrc`.
 - **Proofs in Lean** for the error correction, the format and version codes,
   the padding and the choice of modes. Tests compare their tables with those
-  of the library.
+  of the library. The arithmetic behind the check bits is one function now,
+  `step`, and Anneal proves it on the compiled Rust code.
 - **The documentation is written anew**, and the examples in the README run
   as tests. It said 11 macros where there are 12, named a benchmark crate that
   is not used, and did not mention the program.
