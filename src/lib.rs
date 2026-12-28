@@ -1,95 +1,48 @@
-// Copyright © 2022-2026 QRC. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+//! QR codes, encoded, styled and drawn without `unsafe` code.
 //!
-//! # A Rust library for generating and manipulating QR code images in various formats
+//! [`QRCode`] holds the data, the error correction level and the shape of
+//! the modules, and draws PNG, JPEG, GIF, SVG or half blocks for a terminal.
+//! [`QrCode`] is the encoded code itself, module by module, for programs
+//! that draw on their own.
 //!
-//! [![Rust](https://kura.pro/qrc/images/banners/banner-qrc.webp)](https://qrclib.com)
+//! ```
+//! use qrc::{EcLevel, QRCode};
 //!
-//! <center>
+//! let code = QRCode::from_string("https://example.com".to_string())
+//!     .with_ec_level(EcLevel::Q);
+//! let svg = code.to_svg(256);
+//! assert!(svg.starts_with("<svg"));
+//! ```
 //!
-//! [![Rust](https://img.shields.io/badge/rust-f04041?style=for-the-badge&labelColor=c0282d&logo=rust)](https://www.rust-lang.org)
-//! [![Crates.io](https://img.shields.io/crates/v/qrc.svg?style=for-the-badge&color=success&labelColor=27A006)](https://crates.io/crates/qrc/)
-//! [![Docs.rs](https://img.shields.io/badge/docs.rs-v0.0.6-success.svg?style=for-the-badge&color=8A48FF&labelColor=6F36E4)](https://docs.rs/qrc)
-//! [![Lib.rs](https://img.shields.io/badge/lib.rs-v0.0.6-success.svg?style=for-the-badge&color=8A48FF&labelColor=6F36E4)](https://lib.rs/crates/qrc)
-//! [![GitHub](https://img.shields.io/badge/github-555555?style=for-the-badge&labelColor=000000&logo=github)](https://github.com/sebastienrousseau/qrc)
-//! [![License](https://img.shields.io/crates/l/qrc.svg?style=for-the-badge&color=007EC6&labelColor=03589B)](http://opensource.org/licenses/MIT)
+//! # What it encodes
 //!
-//! </center>
+//! QR code model 2, versions 1 to 40, at the levels L, M, Q and H. Digits,
+//! the 45 letters of the alphanumeric mode and bytes are mixed so that the
+//! code is as small as it can be. Text outside ASCII is marked as UTF-8
+//! (ECI 26). Kanji mode, Micro QR, FNC1 and structured append are not
+//! supported.
 //!
-//! ## Overview
+//! # Data that is too long
 //!
-//! The QR Code Library (QRC) is a versatile tool for generating and
-//! manipulating QR code images in various formats.
+//! The largest code holds 7089 digits, 4296 letters or 2953 bytes at level
+//! L, and less at the higher levels. [`QRCode::try_to_qrcode`] returns
+//! [`QrError::DataTooLong`] for more; the functions that draw panic, so
+//! check first when the data comes from outside.
 //!
-//! With this library, you can easily convert your data into a QR code,
-//! whether it be in the form of a string or a vector of bytes.
+//! # Features
 //!
-//! Choose from popular image formats like PNG, JPG, GIF and SVG, and
-//! even customize the size and color of your QR code.
-//!
-//! ## Features
-//!
-//! `QRC` features a `QRCode` struct that can be constructed with a
-//! `Vec<u8>` of data or a `String` of data that will be converted to
-//! a `Vec<u8>`.
-//!
-//! The QR code can be generated using the `to_qrcode` method, and
-//! specific image formats can be generated using the `to_png`,
-//! `to_jpg`, and `to_gif` methods.
-//!
-//! Each of these methods takes a `width` parameter and returns an
-//! `ImageBuffer` containing the QR code image.
-//!
-//! The library encodes the QR codes itself and uses the `image` crate for
-//! the picture formats.
-//!
-//! As of the current version, the library supports the following
-//! features with the following status:
-//!
-//! | Feature | Description |
-//! | ------- | ----------- |
-//! | Library license | Apache-2.0 OR MIT |
-//! | Library version | 0.0.6 |
-//! | Mode Numeric | not specified |
-//! | Mode Alphanumeric | not specified |
-//! | Mode Byte | not specified |
-//! | Mode Kanji | not specified |
-//! | Mode ECI | not specified |
-//! | Mode FNC1 | not specified |
-//! | Mode Structured Append | not specified |
-//! | Mode Hanzi | not specified |
-//! | Mixing modes | not specified |
-//! | QR Codes version 1 - 40 | not specified |
-//! | Micro QR Codes version M1 - M4 | not specified |
-//! | Find maximal error correction level | not specified |
-//! | Optimize QR Codes | not specified |
-//! | PNG output | supported |
-//! | JPG output | supported |
-//! | GIF output | supported |
-//! | SVG output | supported |
-//! | EPS output | not specified |
-//! | PDF output | not specified |
-//! | BMP output | not specified |
-//! | TIFF output | not specified |
-//! | WebP output | not specified |
-//! | Black and white QR Codes | Yes |
-//! | Colorized QR code | Yes |
-//! | Animated QR Codes (GIF, APNG, WebP) | not specified |
-//! | Changing size of modules (scaling factor) | not specified |
-//! | Command line script | not specified |
-//! | QR code resizing | supported |
-//! | QR code watermarking | supported |
-//! | QR code with logo | supported |
-//!
-//!
+//! `wasm` adds bindings for browsers. Nothing is on by default.
+
 #![deny(dead_code)]
 #![deny(missing_debug_implementations)]
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 #![warn(unreachable_pub)]
 #![doc(
-    html_favicon_url = "https://kura.pro/qrc/favicon.ico",
+    html_favicon_url = "https://cloudcdn.pro/qrc/v1/logos/qrc.svg",
     html_logo_url = "https://cloudcdn.pro/qrc/v1/logos/qrc.svg",
     html_root_url = "https://docs.rs/qrc"
 )]
@@ -124,6 +77,11 @@ pub use render::ModuleShape;
 #[cfg(feature = "wasm")]
 /// WASM bindings for the QRC library.
 pub mod wasm;
+
+/// The examples of the README are tests too, so they cannot go out of date.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
 
 /// Represents a QR code containing data.
 ///

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Element: Wi-Fi join payloads — `WifiNetwork` / `WifiSecurity`.
 //!
 //! Run: `cargo run --example wifi`

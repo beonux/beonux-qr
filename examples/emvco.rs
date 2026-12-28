@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Element: EMVCo merchant-payment payloads — `MerchantAccount` /
 //! `MerchantPayment` (TLV + CRC-16/CCITT).
 //!

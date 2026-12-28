@@ -49,6 +49,14 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **100 % of lines, functions and regions are tested**, held by
   `make coverage` in CI, and `make bench` also times the reader.
 - **The repository is now `beonux/beonux-qr`.** The crate stays `qrc`.
+- **Proofs in Lean** for the error correction, the format and version codes,
+  the padding and the choice of modes. Tests compare their tables with those
+  of the library.
+- **The documentation is written anew**, and the examples in the README run
+  as tests. It said 11 macros where there are 12, named a benchmark crate that
+  is not used, and did not mention the program.
+- **Every file names its licence**, held by `make licences` in CI. "All rights
+  reserved" is gone from the sources; it never fitted an open licence.
 - **Dependabot no longer merges into `main` by itself.**
 - **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
   for a small benchmark of our own, and `js-sys` was not used.

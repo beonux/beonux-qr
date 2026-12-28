@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Branded business-card QR: a vCard contact code with a logo centred in a
 //! clean white knockout — the kind of code you put on a business card.
 //!

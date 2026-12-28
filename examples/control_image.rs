@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Export a ControlNet-ready control image.
 //!
 //! Feed `control.png` to Stable Diffusion + a QR ControlNet (e.g. *QR Code

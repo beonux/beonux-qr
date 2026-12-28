@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Minimal xtask runner for the qrc workspace.
 //!
 //! Usage: `cargo xtask <task>`

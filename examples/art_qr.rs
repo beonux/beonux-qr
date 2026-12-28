@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Offline "art QR": blend an image through the code — no AI model needed.
 //!
 //! A background (a procedural gradient here, or a file you pass in) shows

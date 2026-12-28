@@ -5,9 +5,10 @@
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
-# make proofs    the arithmetic of the error correction, checked by Lean
+# make proofs    what is proved about the encoder, checked by Lean
+# make licences  every file names its licence (reuse)
 
-.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs
+.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs licences
 
 check: fmt lint test doc deny complexity dependencies
 
@@ -49,3 +50,6 @@ bench:
 proofs:
 	! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake
 	cd proofs && lake build
+
+licences:
+	reuse lint --quiet

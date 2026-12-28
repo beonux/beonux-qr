@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
+# Policies
+
+## Minimum toolchain
+
+Rust 1.89.0, written as `rust-version` in `Cargo.toml` and built in CI with exactly that version. It rises when a dependency needs it or a fault cannot be fixed without it, and the changelog names it.
+
+## Versions
+
+Versions go up in steps of 0.0.1. Cargo treats every `0.0.x` as different from the others, so an update is always your own decision. The changelog marks changes that can break a build.
+
+## Output
+
+A code always holds exactly the data that it was given. Which modules are dark may change between releases, when a smaller code or a better mask is found. Do not compare pictures byte for byte across versions.
+
+## Panics
+
+A function that can panic says so under "Panics" in its documentation. The drawing functions panic when the data is too long for any code; `try_to_qrcode` tells you beforehand.
+
+## Dependencies
+
+Two direct ones: `image` with only the formats PNG, JPEG, GIF and ICO, and `miniz_oxide`; `wasm-bindgen` comes in only with the feature `wasm`. `dependency-baseline.txt` holds the number of packages in the lock files, and CI fails when it grows. `cargo deny` checks licences, sources and known faults.
+
+## Platforms
+
+CI runs the tests on Linux, macOS and Windows. The release also builds for the targets in `release.yml`; on most of those nothing is run.
+
+## What each check covers
+
+| Check | Covers | Does not cover |
+| :--- | :--- | :--- |
+| Unit and integration tests | Every line, function and region; all 160 pairs of version and level read back | A camera and a printed code |
+| Fuzz target `encode` | Random data at every level, read back | Pictures |
+| Fuzz target `draw` | The drawing functions with random sizes and data | Whether a scanner reads the result |
+| Lean proofs | See below | The drawing, the masks, the order of the blocks |
+| `cargo deny`, `cargo audit` | Known faults, licences and sources of dependencies | Unknown faults |
+
+## What is proved
+
+The files in `proofs/QrcProofs/` state it exactly; in words:
+
+- `Field`, `Laws`: the multiplication through tables is the multiplication of the field, for all pairs, and obeys its laws.
+- `Checks`: a block with its check words is zero at every root of the generator, for any data and any length, for 7 to 30 check words.
+- `Codes`: three wrong bits never turn one format or version into another, and the padding brings every row to exactly the codewords there are.
+- `Modes`: for any data, the length that the library counts on is that of the cheapest split into modes. The step from that length back to the split is tested, not proved.
+
+The proofs are about models of the Rust functions, written by hand. Tests compare the tables and lists in them with those of the library; that the loops do the same is checked by reading and by tests.
