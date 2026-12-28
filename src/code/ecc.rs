@@ -194,4 +194,22 @@ mod tests {
             }
         }
     }
+
+    /// The proofs in Lean are about these tables, so they must be the same.
+    #[test]
+    fn the_proofs_speak_of_these_tables() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/proofs/QrcProofs/Field.lean");
+        let lean = std::fs::read_to_string(path).unwrap();
+        let written = |name: &str| {
+            let start = format!("def {name} : Nat := 0x");
+            let digits = lean.lines().find_map(|line| line.strip_prefix(&start));
+            digits.unwrap().trim_start_matches('0').to_owned()
+        };
+        let table = |bytes: &[u8]| {
+            let digits: String = bytes.iter().rev().map(|b| format!("{b:02x}")).collect();
+            digits.trim_start_matches('0').to_owned()
+        };
+        assert_eq!(written("powers"), table(&FIELD.0));
+        assert_eq!(written("logs"), table(&FIELD.1));
+    }
 }

@@ -1,0 +1,6 @@
+name = "qrc_proofs"
+version = "0.0.1"
+defaultTargets = ["QrcProofs"]
+
+[[lean_lib]]
+name = "QrcProofs"

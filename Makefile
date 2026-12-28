@@ -5,8 +5,9 @@
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
+# make proofs    the arithmetic of the error correction, checked by Lean
 
-.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench
+.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs
 
 check: fmt lint test doc deny complexity dependencies
 
@@ -44,3 +45,7 @@ coverage:
 
 bench:
 	RUSTFLAGS='--cfg fuzzing' cargo bench --target-dir target/bench
+
+proofs:
+	! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake
+	cd proofs && lake build

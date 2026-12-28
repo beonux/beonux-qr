@@ -21,6 +21,7 @@ include = [
     "/benches/**",
     "/Cargo.toml",
     "/examples/**",
+    "/proofs/QrcProofs/Field.lean",
     "/README.md",
     "/src/**",
     "/tests/**",
