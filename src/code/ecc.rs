@@ -122,6 +122,27 @@ pub(super) fn protect(data: &[u8], version: u8, level: EcLevel) -> Vec<u8> {
     mixed
 }
 
+/// Undoes [`protect`], and checks every block.
+#[cfg(any(test, fuzzing))]
+pub(super) fn unprotect(mixed: &[u8], version: u8, level: EcLevel) -> Vec<u8> {
+    let (words, count) = shape(version, level);
+    let total = data_words(version, level);
+    let (short, longer) = (total / count, total % count);
+    let mut blocks = vec![Vec::new(); count];
+    let whole = short * count;
+    for (i, word) in mixed[..whole].iter().enumerate() {
+        blocks[i % count].push(*word);
+    }
+    for (i, word) in mixed[whole..total].iter().enumerate() {
+        blocks[count - longer + i].push(*word);
+    }
+    for (i, block) in blocks.iter().enumerate() {
+        let checks: Vec<u8> = mixed[total + i..].iter().copied().step_by(count).collect();
+        assert_eq!(checks, remainder(block, &generator(words)), "block {i}");
+    }
+    blocks.concat()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

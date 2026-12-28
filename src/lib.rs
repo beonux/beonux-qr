@@ -100,6 +100,9 @@ use miniz_oxide::deflate::compress_to_vec_zlib;
 use std::collections::HashMap;
 
 mod code;
+#[cfg(fuzzing)]
+#[doc(hidden)]
+pub use code::read;
 pub use code::{Color, EcLevel, QrCode, QrError};
 
 /// The `macros` module contains functions for generating macros.

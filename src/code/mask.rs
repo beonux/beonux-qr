@@ -8,7 +8,7 @@ use super::place::Grid;
 use super::EcLevel;
 
 /// Whether mask `mask` turns the module in column `x`, row `y`.
-fn turns(mask: u32, x: usize, y: usize) -> bool {
+pub(super) fn turns(mask: u32, x: usize, y: usize) -> bool {
     0 == match mask {
         0 => (x + y) % 2,
         1 => y % 2,
