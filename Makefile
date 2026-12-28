@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2022-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+
+# make check     everything that must pass before a push; CI runs the same
+# make fuzz      build the fuzz targets and run each for a minute (nightly)
+# make coverage  lines the tests reach, at least 98 percent
+# make bench     how long each step takes
+
+.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench
+
+check: fmt lint test doc deny complexity dependencies
+
+fmt:
+	cargo fmt --all -- --check
+	cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+
+lint:
+	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+test:
+	cargo test --workspace --all-features --locked
+
+doc:
+	RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --all-features --locked
+
+deny:
+	cargo deny --locked check
+
+complexity:
+	python3 -I scripts/complexity_check.py
+
+dependencies:
+	python3 -I scripts/dependency_check.py
+
+fuzz:
+	cargo +nightly fuzz build
+	for target in encode draw; do \
+	  cargo +nightly fuzz run $$target -- -max_total_time=60 -max_len=4000 || exit 1; \
+	done
+
+coverage:
+	cargo llvm-cov --all-features --fail-under-lines 98
+
+bench:
+	cargo bench

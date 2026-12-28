@@ -43,7 +43,11 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **Breaking: `combine_qr_codes` returns a picture** (`RgbaImage`) with the
   codes side by side. It used to return a `QRCode` of raw pixels, which could
   never be encoded.
-- **Fewer packages:** 35 instead of 90 in the lock file. `criterion` made way
+- **`make check` runs every check**, and CI runs the same: complexity and
+  the number of packages are held by baselines that only shrink. Two fuzz
+  targets run on ClusterFuzzLite, and every action is pinned by its commit.
+- **Dependabot no longer merges into `main` by itself.**
+- **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
   for a small benchmark of our own, and `js-sys` was not used.
 - **The shared `docs.yml` is pinned to pipelines v0.0.8**
   (`bc5f32f`) by full commit SHA instead of `@main`, so a change to the

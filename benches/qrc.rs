@@ -38,8 +38,7 @@ fn time<T>(name: &str, mut work: impl FnMut() -> T) {
     );
 }
 
-fn main() {
-    let url = "https://qrclib.com/a/page?with=words";
+fn encoding() {
     for (name, length) in [
         ("encode 20 bytes", 20),
         ("encode 300", 300),
@@ -52,8 +51,9 @@ fn main() {
     time("encode 7000 digits", || {
         QrCode::new(black_box(&digits), EcLevel::L)
     });
+}
 
-    let qr = QRCode::from_string(url.to_string()).with_ec_level(EcLevel::H);
+fn drawing(qr: &QRCode) {
     let circles = qr.clone().with_shape(ModuleShape::Circle);
     time("svg squares", || qr.to_svg(512));
     time("svg circles", || circles.to_svg(512));
@@ -63,9 +63,19 @@ fn main() {
     time("jpg 512", || qr.to_jpg(512));
     time("gif 512", || qr.to_gif(512));
     time("colorize", || qr.colorize(Rgba([200, 0, 0, 255])));
+}
 
+fn composing(qr: &QRCode) {
     let logo = ImageBuffer::from_pixel(60, 60, Rgba([200, 0, 0, 255]));
     time("overlay a logo", || qr.overlay_image(&logo));
     time("control image 768", || qr.to_control_image(768));
     time("blend", || qr.blend_image(&logo, &BlendOptions::default()));
+}
+
+fn main() {
+    let text = "https://qrclib.com/a/page?with=words";
+    let qr = QRCode::from_string(text.to_string()).with_ec_level(EcLevel::H);
+    encoding();
+    drawing(&qr);
+    composing(&qr);
 }

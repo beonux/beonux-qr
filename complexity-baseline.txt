@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2022-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Functions over the complexity ceilings when the gate was added.
+# Regenerated only by scripts/complexity_check.py --update, and
+# only when the list shrinks. Empty means every function complies.
+examples/batch.rs::main sloc=62
+examples/business_card.rs::main cyclomatic=15 halstead=32.7348
+examples/formats.rs::main sloc=61
+examples/macros.rs::main cyclomatic=14 sloc=109
+examples/multilingual.rs::main sloc=71
+examples/resize.rs::main sloc=64
