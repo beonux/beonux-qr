@@ -55,7 +55,7 @@ cargo add qrc
 | Feature  | Default | Pulls in                         | Adds                                               |
 | :------- | :-----: | :------------------------------- | :------------------------------------------------- |
 | *(core)* |    ✓    | `image`, `miniz_oxide`           | QR generation, PNG/JPG/GIF/SVG, payloads, macros   |
-| `wasm`   |         | `wasm-bindgen`, `js-sys`         | WebAssembly bindings (`qrc::wasm`) for the browser |
+| `wasm`   |         | `wasm-bindgen`                   | WebAssembly bindings (`qrc::wasm`) for the browser |
 
 The core API needs **no default features**. The `image` dependency is compiled
 with only the `png`, `jpeg`, `gif`, and `ico` codecs, keeping the tree lean.

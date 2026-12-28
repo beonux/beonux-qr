@@ -1,73 +1,71 @@
-//! # QRC Benchmarking
-//!
-//! Benchmarks for the `qrc` crate, testing various functionalities like QR code generation,
-//! colourisation, and performance under different scenarios.
+// SPDX-FileCopyrightText: 2022-2026 Sebastien Rousseau
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
-use criterion::{criterion_group, criterion_main, Criterion};
-use image::Rgba;
-use qrc::QRCode;
+//! How long each step takes: `cargo bench`, or `cargo bench -- svg` for the
+//! lines that hold a word. Without a benchmark crate: the median of many
+//! short rounds is enough to compare two versions on one machine.
+
+use image::{ImageBuffer, Rgba};
+use qrc::{BlendOptions, EcLevel, ModuleShape, QRCode, QrCode};
 use std::hint::black_box;
+use std::time::{Duration, Instant};
 
-/// Benchmark for `QRCode::new`
-fn new_benchmark(c: &mut Criterion) {
-    c.bench_function("QRCode::new", |b| {
-        b.iter(|| QRCode::new(black_box(vec![1, 2, 3])));
+const ROUNDS: usize = 31;
+const ROUND: Duration = Duration::from_millis(8);
+
+/// Runs `work` for about a quarter of a second and prints the median time.
+fn time<T>(name: &str, mut work: impl FnMut() -> T) {
+    let wanted = std::env::args().skip(1).find(|a| !a.starts_with('-'));
+    if wanted.is_some_and(|w| !name.contains(&w)) {
+        return;
+    }
+    let mut rounds: Vec<f64> = (0..ROUNDS)
+        .map(|_| {
+            let start = Instant::now();
+            let mut runs = 0u32;
+            while start.elapsed() < ROUND {
+                black_box(work());
+                runs += 1;
+            }
+            start.elapsed().as_secs_f64() * 1e6 / f64::from(runs)
+        })
+        .collect();
+    rounds.sort_by(f64::total_cmp);
+    let (low, high) = (rounds[ROUNDS / 10], rounds[ROUNDS - 1 - ROUNDS / 10]);
+    println!(
+        "{name:<28} {:>10.1} us   ({low:.1} to {high:.1})",
+        rounds[ROUNDS / 2]
+    );
+}
+
+fn main() {
+    let url = "https://qrclib.com/a/page?with=words";
+    for (name, length) in [
+        ("encode 20 bytes", 20),
+        ("encode 300", 300),
+        ("encode 2900", 2900),
+    ] {
+        let data = vec![b'a'; length];
+        time(name, || QrCode::new(black_box(&data), EcLevel::L));
+    }
+    let digits = vec![b'7'; 7000];
+    time("encode 7000 digits", || {
+        QrCode::new(black_box(&digits), EcLevel::L)
     });
-}
 
-/// Benchmark for `QRCode::to_png`
-fn to_png_benchmark(c: &mut Criterion) {
-    let qrcode = QRCode::new(vec![1, 2, 3]);
-    c.bench_function("QRCode::to_png", |b| b.iter(|| qrcode.to_png(512)));
-}
+    let qr = QRCode::from_string(url.to_string()).with_ec_level(EcLevel::H);
+    let circles = qr.clone().with_shape(ModuleShape::Circle);
+    time("svg squares", || qr.to_svg(512));
+    time("svg circles", || circles.to_svg(512));
+    time("picture 512", || qr.to_image(512));
+    time("picture 512 circles", || circles.to_image(512));
+    time("png 512", || qr.to_png_bytes(512));
+    time("jpg 512", || qr.to_jpg(512));
+    time("gif 512", || qr.to_gif(512));
+    time("colorize", || qr.colorize(Rgba([200, 0, 0, 255])));
 
-/// Benchmark for `QRCode::from_string`
-fn from_string_benchmark(c: &mut Criterion) {
-    c.bench_function("QRCode::from_string", |b| {
-        b.iter(|| QRCode::from_string(black_box("Hello, world!".to_string())));
-    });
+    let logo = ImageBuffer::from_pixel(60, 60, Rgba([200, 0, 0, 255]));
+    time("overlay a logo", || qr.overlay_image(&logo));
+    time("control image 768", || qr.to_control_image(768));
+    time("blend", || qr.blend_image(&logo, &BlendOptions::default()));
 }
-
-/// Benchmark for `QRCode::from_bytes`
-fn from_bytes_benchmark(c: &mut Criterion) {
-    c.bench_function("QRCode::from_bytes", |b| {
-        b.iter(|| QRCode::from_bytes(black_box(vec![1, 2, 3])));
-    });
-}
-
-/// Benchmark for `QRCode::to_svg`
-fn to_svg_benchmark(c: &mut Criterion) {
-    let qrcode = QRCode::new(vec![1, 2, 3]);
-    c.bench_function("QRCode::to_svg", |b| {
-        b.iter(|| qrcode.to_svg(black_box(100)));
-    });
-}
-
-/// Benchmark for `QRCode::colorize`
-fn colorize_benchmark(c: &mut Criterion) {
-    let qrcode = QRCode::new(vec![1, 2, 3]);
-    let color = Rgba([0, 0, 0, 0]);
-    c.bench_function("QRCode::colorize", |b| {
-        b.iter(|| qrcode.colorize(black_box(color)));
-    });
-}
-
-/// Benchmark for `QRCode::resize`
-fn resize_benchmark(c: &mut Criterion) {
-    let qrcode = QRCode::new(vec![1, 2, 3]);
-    c.bench_function("QRCode::resize", |b| {
-        b.iter(|| qrcode.resize(black_box(100), black_box(100)));
-    });
-}
-
-criterion_group!(
-    benches,
-    colorize_benchmark,
-    from_bytes_benchmark,
-    from_string_benchmark,
-    new_benchmark,
-    resize_benchmark,
-    to_png_benchmark,
-    to_svg_benchmark,
-);
-criterion_main!(benches);

@@ -36,6 +36,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **Breaking: `combine_qr_codes` returns a picture** (`RgbaImage`) with the
   codes side by side. It used to return a `QRCode` of raw pixels, which could
   never be encoded.
+- **Fewer packages:** 35 instead of 90 in the lock file. `criterion` made way
+  for a small benchmark of our own, and `js-sys` was not used.
 - **The shared `docs.yml` is pinned to pipelines v0.0.8**
   (`bc5f32f`) by full commit SHA instead of `@main`, so a change to the
   pipelines default branch no longer reaches this repository's docs
