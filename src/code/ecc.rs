@@ -155,7 +155,7 @@ mod tests {
     }
 
     #[test]
-    fn the_example_of_the_standard() {
+    fn the_checks_are_those_of_the_example() {
         // ISO/IEC 18004, annex I: 01234567 in version 1-M.
         let data = [
             0x10, 0x20, 0x0C, 0x56, 0x61, 0x80, 0xEC, 0x11, 0xEC, 0x11, 0xEC, 0x11, 0xEC, 0x11,

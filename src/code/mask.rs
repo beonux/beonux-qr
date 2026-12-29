@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[test]
-    fn squares_and_balance() {
+    fn squares_and_an_uneven_balance_cost() {
         assert_eq!(blocks(&[true; 9], 3), 12);
         assert_eq!(blocks(&[true, false, false, true], 2), 0);
         assert_eq!(balance(&[true, false]), 0);
