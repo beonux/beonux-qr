@@ -195,7 +195,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn check_bits_of_the_standard() {
+    fn check_bits_are_those_of_the_standard() {
         assert_eq!(checked(7, 12, 0x1F25), 0b00_0111_1100_1001_0100);
         assert_eq!(checked(0b00101, 10, 0x537) ^ 0x5412, 0b100_0000_1100_1110);
     }

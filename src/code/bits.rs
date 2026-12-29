@@ -308,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn the_example_of_the_standard() {
+    fn the_words_are_those_of_the_example() {
         // ISO/IEC 18004, annex I: 01234567 in version 1-M.
         let (version, words) = encode(b"01234567", EcLevel::M).unwrap();
         assert_eq!(version, 1);

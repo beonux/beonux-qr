@@ -19,7 +19,7 @@ fn encodes(payload: &str) {
 // --- Wi-Fi -----------------------------------------------------------------
 
 #[test]
-fn wifi_wpa_with_password_and_hidden() {
+fn a_hidden_wifi_with_a_password_is_escaped() {
     let wifi = WifiNetwork::new("Cafe; Guest")
         .security(WifiSecurity::Wpa)
         .password("p:a,s\"s\\word")
@@ -34,7 +34,7 @@ fn wifi_wpa_with_password_and_hidden() {
 }
 
 #[test]
-fn wifi_open_network_omits_password() {
+fn an_open_wifi_leaves_the_password_out() {
     // An open network drops the key even if one was set.
     let s = WifiNetwork::new("Free WiFi")
         .security(WifiSecurity::None)
@@ -44,7 +44,7 @@ fn wifi_open_network_omits_password() {
 }
 
 #[test]
-fn wifi_wep_without_password_or_hidden() {
+fn a_wifi_names_only_what_was_set() {
     let s = WifiNetwork::new("Old")
         .security(WifiSecurity::Wep)
         .to_qr_string();
@@ -56,7 +56,7 @@ fn wifi_wep_without_password_or_hidden() {
 // --- MeCard ----------------------------------------------------------------
 
 #[test]
-fn mecard_full_and_minimal() {
+fn a_mecard_escapes_and_names_only_what_was_set() {
     let card = MeCard::new("Doe,Jane")
         .reading("doe,jane")
         .phone("+15550100")
@@ -82,7 +82,7 @@ fn mecard_full_and_minimal() {
 // --- EMVCo -----------------------------------------------------------------
 
 #[test]
-fn emvco_dynamic_payment_round_trips_and_has_valid_crc() {
+fn a_payment_with_an_amount_has_a_right_check_sum() {
     let account = MerchantAccount::new(26, "com.example.pay").merchant_id("12345678");
     let payment = MerchantPayment::new(account, "840", "US", "Acme Coffee", "Springfield")
         .category_code("5814")
@@ -114,7 +114,7 @@ fn emvco_dynamic_payment_round_trips_and_has_valid_crc() {
 }
 
 #[test]
-fn emvco_static_payment_and_tag_clamping() {
+fn a_payment_without_an_amount_is_static_and_tags_stay_in_range() {
     // No amount -> static (point of initiation 11), no tag 54.
     let account = MerchantAccount::new(10, "com.example"); // tag clamped up to 26
     let s = MerchantPayment::new(account, "978", "FR", "Boulangerie", "Paris").to_emvco();

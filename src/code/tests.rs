@@ -10,7 +10,7 @@ fn an_error_says_what_is_wrong() {
 }
 
 #[test]
-fn the_example_of_the_standard() {
+fn the_picture_is_that_of_the_example() {
     // ISO/IEC 18004, annex I: 01234567 in version 1-M, mask 2.
     let (version, words) = bits::encode(b"01234567", EcLevel::M).unwrap();
     let grid = place::Grid::new(version, &ecc::protect(&words, version, EcLevel::M));

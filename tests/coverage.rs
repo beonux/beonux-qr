@@ -16,7 +16,7 @@ const URL: &str = "https://example.com/coverage";
 // --- Constructors ----------------------------------------------------------
 
 #[test]
-fn constructors_all_variants() {
+fn every_constructor_keeps_the_same_data() {
     let a = QRCode::new(URL.as_bytes().to_vec());
     let b = QRCode::from_string(URL.to_string());
     let c = QRCode::from_bytes(URL.as_bytes().to_vec());
@@ -27,13 +27,13 @@ fn constructors_all_variants() {
 
 #[test]
 #[should_panic(expected = "Failed to encode")]
-fn to_qrcode_panics_on_oversized_data() {
+fn to_qrcode_panics_when_the_data_is_too_long() {
     // `to_qrcode` is the panicking convenience over `try_to_qrcode`.
     let _ = QRCode::from_string("Z".repeat(8000)).to_qrcode();
 }
 
 #[test]
-fn try_to_qrcode_reports_capacity_error() {
+fn only_data_that_is_too_long_is_an_error() {
     assert!(QRCode::from_string("Z".repeat(8000))
         .try_to_qrcode()
         .is_err());
@@ -43,7 +43,7 @@ fn try_to_qrcode_reports_capacity_error() {
 // --- Raster / vector outputs ----------------------------------------------
 
 #[test]
-fn every_output_format() {
+fn every_format_is_written_and_pictures_need_a_width() {
     let qr = QRCode::from_string(URL.to_string());
     assert_eq!(qr.to_png(64).dimensions(), (64, 64));
     assert_eq!(qr.to_image(64).dimensions(), (64, 64));
@@ -77,14 +77,14 @@ fn all_module_shapes_render() {
 }
 
 #[test]
-fn default_instance() {
+fn a_default_code_is_empty_and_utf_8() {
     let d = QRCode::default();
     assert!(d.data.is_empty());
     assert_eq!(d.get_encoding_format(), "utf-8");
 }
 
 #[test]
-fn svg_for_every_non_square_shape() {
+fn an_svg_is_drawn_for_shapes_that_are_not_square() {
     // The custom (non-`Square`) SVG path renders circle/diamond/rounded rects.
     for shape in [
         ModuleShape::RoundedSquare,
@@ -99,7 +99,7 @@ fn svg_for_every_non_square_shape() {
 }
 
 #[test]
-fn colorize_and_resize() {
+fn a_colour_and_a_size_work_for_each_shape() {
     let qr = QRCode::from_string(URL.to_string());
     assert!(qr.colorize(Rgba([0, 102, 204, 255])).dimensions().0 > 0);
     assert_eq!(qr.resize(80, 40).dimensions(), (80, 40));
@@ -114,7 +114,7 @@ fn colorize_and_resize() {
 // --- Logos / watermarks / art ---------------------------------------------
 
 #[test]
-fn overlay_watermark_and_art() {
+fn a_logo_of_any_size_and_a_background_are_taken() {
     let qr = QRCode::from_string(URL.to_string()).with_ec_level(EcLevel::H);
     let logo: RgbaImage = ImageBuffer::from_pixel(24, 24, Rgba([220, 20, 60, 255]));
 
@@ -143,7 +143,7 @@ fn overlay_watermark_and_art() {
 // --- Batch / combine / dynamic / multilanguage / compress ------------------
 
 #[test]
-fn batch_combine_dynamic_multilanguage_compress() {
+fn many_texts_make_many_codes_and_none_cannot_be_combined() {
     let codes = QRCode::batch_generate_qr_codes(vec!["a".into(), "b".into()]);
     assert_eq!(codes.len(), 2);
 
@@ -171,7 +171,7 @@ fn batch_combine_dynamic_multilanguage_compress() {
 // --- Encoding format -------------------------------------------------------
 
 #[test]
-fn encoding_format_ok_and_error() {
+fn only_utf_8_is_taken_as_a_format() {
     let qr = QRCode::from_string(URL.to_string());
     let updated = qr.set_encoding_format("utf-8").unwrap();
     assert_eq!(updated.get_encoding_format(), "utf-8");
@@ -181,7 +181,7 @@ fn encoding_format_ok_and_error() {
 // --- BusinessCard (vCard) — full builder ----------------------------------
 
 #[test]
-fn business_card_every_field_and_escaping() {
+fn a_business_card_escapes_signs_that_have_a_meaning() {
     let card = BusinessCard::new("Jane Doe")
         .name("Jane", "Doe")
         .organization("Acme, Inc.") // comma must be escaped
@@ -213,7 +213,7 @@ fn business_card_every_field_and_escaping() {
 
 #[cfg(feature = "wasm")]
 #[test]
-fn wasm_bindings_cover_every_branch() {
+fn a_web_page_gets_every_format_or_nothing() {
     use qrc::wasm::WasmQRCode;
     let mut qr = WasmQRCode::new(URL);
     for lvl in ["L", "M", "Q", "H", "x"] {
