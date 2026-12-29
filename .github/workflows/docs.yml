@@ -34,4 +34,8 @@ jobs:
       redirect-crate: qrc
       host: cloudflare
       domain: docs.qrclib.com
-    secrets: inherit
+    # GitHub does not hand inherited secrets to a workflow of another
+    # owner, so each one is named.
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
