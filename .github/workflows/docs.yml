@@ -33,6 +33,7 @@ jobs:
       type: rust
       redirect-crate: qrc
       host: cloudflare
+      worker-name: qrclib-docs
       domain: docs.qrclib.com
     # GitHub does not hand inherited secrets to a workflow of another
     # owner, so each one is named.
