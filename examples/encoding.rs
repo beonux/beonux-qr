@@ -20,7 +20,7 @@ fn main() {
     support::task_with_output("Inspect default encoding format", || {
         let qr = QRCode::from_string("Hello, world!".to_string());
         vec![
-            format!("Format: {}", qr.get_encoding_format()),
+            format!("Format: {}", qr.encoding_format()),
             format!("Data:   {} bytes", qr.data.len()),
         ]
     });
@@ -28,9 +28,9 @@ fn main() {
     // ── Set encoding explicitly ────────────────────────────────────────
     support::task_with_output("Set encoding to utf-8 (supported)", || {
         let qr = QRCode::from_string("Bonjour le monde!".to_string());
-        match qr.set_encoding_format("utf-8") {
+        match qr.with_encoding_format("utf-8") {
             Ok(updated) => vec![
-                format!("Format: {}", updated.get_encoding_format()),
+                format!("Format: {}", updated.encoding_format()),
                 "Status: accepted".to_string(),
             ],
             Err(e) => vec![format!("Error: {e}")],
@@ -43,7 +43,7 @@ fn main() {
         match set_encoding_format!(qr, "utf-8") {
             Ok(updated) => vec![
                 "Macro:  set_encoding_format!(qr, \"utf-8\")".to_string(),
-                format!("Format: {}", updated.get_encoding_format()),
+                format!("Format: {}", updated.encoding_format()),
             ],
             Err(e) => vec![format!("Error: {e}")],
         }
@@ -52,7 +52,7 @@ fn main() {
     // ── Reject unsupported encoding ────────────────────────────────────
     support::task_result("Reject unsupported encoding (latin-1)", || {
         let qr = QRCode::from_string("Test".to_string());
-        qr.set_encoding_format("latin-1")
+        qr.with_encoding_format("latin-1")
     })
     .ok();
 

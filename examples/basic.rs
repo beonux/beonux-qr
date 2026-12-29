@@ -20,7 +20,7 @@ fn main() {
         let qr = QRCode::new(vec![0x48, 0x65, 0x6C, 0x6C, 0x6F]); // "Hello"
         vec![
             format!("Data length: {} bytes", qr.data.len()),
-            format!("Encoding:    {}", qr.get_encoding_format()),
+            format!("Encoding:    {}", qr.encoding_format()),
         ]
     });
 

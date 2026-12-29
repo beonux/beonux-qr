@@ -215,13 +215,13 @@ let code = QRCode::from_string("https://example.com".to_string())
 
 let jpg: Vec<u8> = code.to_jpg(512).expect("a JPEG in memory");
 let gif: Vec<u8> = code.to_gif(512).expect("a GIF in memory");
-let blue: image::RgbaImage = code.colorize(Rgba([0, 51, 153, 255]));
+let blue: image::RgbaImage = code.colorized(Rgba([0, 51, 153, 255]));
 
 assert!(jpg.starts_with(&[0xFF, 0xD8]) && gif.starts_with(b"GIF89a"));
 assert_eq!(blue.width(), blue.height());
 ```
 
-`to_png`, `to_image`, `resize`, `colorize`, `overlay_image` and `blend_image` return an `RgbaImage` of the [`image`](https://crates.io/crates/image) crate. Add `image = "0.25"` to your own dependencies to name its types.
+`to_png`, `to_image`, `resized`, `colorized`, `overlaid_with` and `blended_with` return an `RgbaImage` of the [`image`](https://crates.io/crates/image) crate. Add `image = "0.25"` to your own dependencies to name its types.
 
 ### Single modules
 
@@ -323,7 +323,7 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 - **To read codes.** The crate only makes them.
 - **For Micro QR or Kanji mode.** [`qrcode`](https://crates.io/crates/qrcode) makes Micro QR codes.
 - **Without the standard library.** [`qrcodegen`](https://crates.io/crates/qrcodegen) returns plain modules and draws nothing.
-- **For art that must scan.** `blend_image` mixes a code into a picture; whether phones still read it depends on the picture. Test each one.
+- **For art that must scan.** `blended_with` mixes a code into a picture; whether phones still read it depends on the picture. Test each one.
 
 ---
 

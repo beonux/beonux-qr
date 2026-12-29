@@ -33,7 +33,7 @@ fn blend_dimensions_match_total_modules_times_module_size() {
         ..BlendOptions::default()
     };
     let bg = ImageBuffer::from_pixel(50, 50, Rgba([10, 20, 30, 255]));
-    let art = qr.blend_image(&bg, &opts);
+    let art = qr.blended_with(&bg, &opts);
     let expected = (n + 8) * 10; // n data modules + 2×4 quiet-zone modules
     assert_eq!(art.dimensions(), (expected, expected));
 }
@@ -42,6 +42,6 @@ fn blend_dimensions_match_total_modules_times_module_size() {
 fn blend_accepts_empty_background() {
     // An empty background is treated as a blank light canvas (no panic).
     let empty: RgbaImage = ImageBuffer::new(0, 0);
-    let art = QRCode::from_string("x".to_string()).blend_image(&empty, &BlendOptions::default());
+    let art = QRCode::from_string("x".to_string()).blended_with(&empty, &BlendOptions::default());
     assert!(art.width() > 0);
 }

@@ -38,8 +38,8 @@ fn main() {
         });
 
         // ── Overlay using the method ───────────────────────────────────
-        support::task_with_output("Overlay logo via QRCode::overlay_image", || {
-            let img = qr.overlay_image(&logo);
+        support::task_with_output("Overlay logo via QRCode::overlaid_with", || {
+            let img = qr.overlaid_with(&logo);
             let (w, h) = img.dimensions();
             img.save(dir.join("overlay_method.png")).unwrap();
             vec![

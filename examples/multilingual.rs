@@ -29,7 +29,7 @@ fn main() {
         );
         translations.insert("de".to_string(), "Willkommen in unserem Laden!".to_string());
 
-        let qr = QRCode::create_multilanguage(&translations, "en");
+        let qr = QRCode::from_translations(&translations, "en");
         vec![
             format!("Selected:   \"{}\"", String::from_utf8_lossy(&qr.data)),
             "Language:   en (explicit)".to_string(),

@@ -20,7 +20,7 @@ fn main() {
 
     // ── Thumbnail (favicon / app icon) ─────────────────────────────────
     support::task_with_output("Thumbnail for app icons (64x64)", || {
-        let img = qr.resize(64, 64);
+        let img = qr.resized(64, 64);
         let (w, h) = img.dimensions();
         vec![
             format!("Dimensions: {}x{} px", w, h),
@@ -31,7 +31,7 @@ fn main() {
 
     // ── Social media (Instagram, Twitter) ──────────────────────────────
     support::task_with_output("Social media post (512x512)", || {
-        let img = qr.resize(512, 512);
+        let img = qr.resized(512, 512);
         let (w, h) = img.dimensions();
         vec![
             format!("Dimensions: {}x{} px", w, h),
@@ -41,7 +41,7 @@ fn main() {
 
     // ── Print (300 DPI, ~4 inches) ─────────────────────────────────────
     support::task_with_output("Print-ready (1200x1200 for 300 DPI)", || {
-        let img = qr.resize(1200, 1200);
+        let img = qr.resized(1200, 1200);
         let (w, h) = img.dimensions();
         vec![
             format!("Dimensions: {}x{} px", w, h),
@@ -56,7 +56,7 @@ fn main() {
 
     // ── Non-square (banner style) ──────────────────────────────────────
     support::task_with_output("Banner aspect ratio (800x400)", || {
-        let img = qr.resize(800, 400);
+        let img = qr.resized(800, 400);
         let (w, h) = img.dimensions();
         vec![
             format!("Dimensions: {}x{} px", w, h),

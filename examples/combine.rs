@@ -22,7 +22,7 @@ fn main() {
         let website = QRCode::from_string("https://example.com".to_string());
         let wifi = QRCode::from_string("WIFI:T:WPA;S:Guest;P:welcome;;".to_string());
 
-        match QRCode::combine_qr_codes(&[contact, website, wifi]) {
+        match QRCode::combined(&[contact, website, wifi]) {
             Ok(combined) => vec![
                 format!("Picture: {}x{} pixels", combined.width(), combined.height()),
                 "Use case:      Multi-info display card".to_string(),
@@ -48,7 +48,7 @@ fn main() {
 
     // ── Error handling: empty input ────────────────────────────────────
     support::task_result("Reject empty input gracefully", || {
-        QRCode::combine_qr_codes(&[]).map(|_| "should not reach here")
+        QRCode::combined(&[]).map(|_| "should not reach here")
     })
     .ok();
 
