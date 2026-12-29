@@ -133,17 +133,17 @@ impl QRCode {
     /// Returns the raw RGBA image buffer for the QR code.
     #[must_use]
     pub fn to_image(&self, width: u32) -> RgbaImage {
-        self.resize(width, width)
+        self.resized(width, width)
     }
 
     /// Draws the QR code at the given width and height.
     #[must_use]
-    pub fn resize(&self, width: u32, height: u32) -> RgbaImage {
+    pub fn resized(&self, width: u32, height: u32) -> RgbaImage {
         draw(&self.to_qrcode(), (width, height), self.shape)
     }
 
     /// Renders the QR code and encodes it to `format`, returning the bytes.
-    fn encode_bytes(&self, width: u32, format: ImageFormat) -> Result<Vec<u8>, ImageError> {
+    fn encoded_bytes(&self, width: u32, format: ImageFormat) -> Result<Vec<u8>, ImageError> {
         let mut buf = Cursor::new(Vec::new());
         DynamicImage::ImageRgba8(self.to_image(width)).write_to(&mut buf, format)?;
         Ok(buf.into_inner())
@@ -156,7 +156,7 @@ impl QRCode {
     /// Returns an [`image::ImageError`] if encoding fails, for example for a
     /// `width` of `0`, which is not a valid PNG size.
     pub fn to_png_bytes(&self, width: u32) -> Result<Vec<u8>, ImageError> {
-        self.encode_bytes(width, ImageFormat::Png)
+        self.encoded_bytes(width, ImageFormat::Png)
     }
 
     /// Returns GIF-encoded bytes of the QR code.
@@ -165,7 +165,7 @@ impl QRCode {
     ///
     /// Returns an [`image::ImageError`] if GIF encoding fails.
     pub fn to_gif(&self, width: u32) -> Result<Vec<u8>, ImageError> {
-        self.encode_bytes(width, ImageFormat::Gif)
+        self.encoded_bytes(width, ImageFormat::Gif)
     }
 
     /// Returns JPEG-encoded bytes (quality 85) of the QR code.
@@ -198,7 +198,7 @@ impl QRCode {
     /// modules around it.
     #[must_use]
     #[allow(clippy::cast_possible_truncation)] // at most 177 modules
-    pub fn colorize(&self, color: Rgba<u8>) -> RgbaImage {
+    pub fn colorized(&self, color: Rgba<u8>) -> RgbaImage {
         let code = self.to_qrcode();
         let side = code.width() as u32;
         ImageBuffer::from_fn(side, side, |x, y| match code[(x as usize, y as usize)] {

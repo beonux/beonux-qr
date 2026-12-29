@@ -28,7 +28,7 @@ EMAIL:jane.smith@acme.com\n\
 ADR:;;123 Main St;Springfield;IL;62701;US\n\
 END:VCARD";
 
-        let compressed = QRCode::compress_data(vcard);
+        let compressed = QRCode::compressed(vcard);
         #[allow(clippy::cast_precision_loss)]
         let ratio = compressed.len() as f64 / vcard.len() as f64 * 100.0;
         vec![
@@ -56,7 +56,7 @@ END:VCARD";
     // ── Create QR from compressed data ─────────────────────────────────
     support::task_with_output("Create QR code from compressed data", || {
         let large_text = "A".repeat(500);
-        let compressed = QRCode::compress_data(&large_text);
+        let compressed = QRCode::compressed(&large_text);
         let qr = QRCode::from_bytes(compressed.clone());
         let internal = qr.to_qrcode();
         vec![

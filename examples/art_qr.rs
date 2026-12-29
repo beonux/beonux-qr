@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         strength: 0.7,
         ..BlendOptions::default()
     };
-    let art = qr.blend_image(&background, &opts);
+    let art = qr.blended_with(&background, &opts);
     art.save("art_qr.png")?;
 
     println!(

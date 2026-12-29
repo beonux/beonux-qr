@@ -72,14 +72,14 @@ fn drawing(qr: &QRCode) {
     time("jpg 512", || qr.to_jpg(512));
     time("gif 512", || qr.to_gif(512));
     time("terminal", || qr.to_terminal());
-    time("colorize", || qr.colorize(Rgba([200, 0, 0, 255])));
+    time("colorize", || qr.colorized(Rgba([200, 0, 0, 255])));
 }
 
 fn composing(qr: &QRCode) {
     let logo = ImageBuffer::from_pixel(60, 60, Rgba([200, 0, 0, 255]));
-    time("overlay a logo", || qr.overlay_image(&logo));
+    time("overlay a logo", || qr.overlaid_with(&logo));
     time("control image 768", || qr.to_control_image(768));
-    time("blend", || qr.blend_image(&logo, &BlendOptions::default()));
+    time("blend", || qr.blended_with(&logo, &BlendOptions::default()));
 }
 
 fn main() {

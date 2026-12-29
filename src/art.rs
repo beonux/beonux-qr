@@ -8,7 +8,7 @@
 //! * [`QRCode::to_control_image`](crate::QRCode::to_control_image) exports a
 //!   clean, high-contrast, square control image — the input a Stable Diffusion
 //!   QR ControlNet (e.g. *QR Code Monster*) expects.
-//! * [`QRCode::blend_image`](crate::QRCode::blend_image) weaves a supplied
+//! * [`QRCode::blended_with`](crate::QRCode::blended_with) weaves a supplied
 //!   background image through the code's data modules while keeping finder
 //!   patterns, the quiet zone, and a centre dot in every module solid, so the
 //!   result stays scannable without any model at all.
@@ -21,7 +21,7 @@ use crate::render::{draw_scaled, full_width, in_finder, QUIET, WHITE};
 use crate::QrCode;
 use image::{imageops, ImageBuffer, Rgba, RgbaImage};
 
-/// Tuning for [`QRCode::blend_image`](crate::QRCode::blend_image).
+/// Tuning for [`QRCode::blended_with`](crate::QRCode::blended_with).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BlendOptions {
     /// Pixels per module in the output image.

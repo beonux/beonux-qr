@@ -22,7 +22,7 @@ fn every_constructor_keeps_the_same_data() {
     let c = QRCode::from_bytes(URL.as_bytes().to_vec());
     assert_eq!(a.data, b.data);
     assert_eq!(b.data, c.data);
-    assert_eq!(a.get_encoding_format(), "utf-8");
+    assert_eq!(a.encoding_format(), "utf-8");
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn all_module_shapes_render() {
 fn a_default_code_is_empty_and_utf_8() {
     let d = QRCode::default();
     assert!(d.data.is_empty());
-    assert_eq!(d.get_encoding_format(), "utf-8");
+    assert_eq!(d.encoding_format(), "utf-8");
 }
 
 #[test]
@@ -101,14 +101,14 @@ fn an_svg_is_drawn_for_shapes_that_are_not_square() {
 #[test]
 fn a_colour_and_a_size_work_for_each_shape() {
     let qr = QRCode::from_string(URL.to_string());
-    assert!(qr.colorize(Rgba([0, 102, 204, 255])).dimensions().0 > 0);
-    assert_eq!(qr.resize(80, 40).dimensions(), (80, 40));
+    assert!(qr.colorized(Rgba([0, 102, 204, 255])).dimensions().0 > 0);
+    assert_eq!(qr.resized(80, 40).dimensions(), (80, 40));
 
     // A non-square shape leaves gaps inside each dark module, exercising the
     // `is_inside_shape == false` branch in both colorize and resize.
     let circ = QRCode::from_string(URL.to_string()).with_shape(ModuleShape::Circle);
-    assert!(circ.colorize(Rgba([10, 20, 30, 255])).dimensions().0 > 0);
-    assert_eq!(circ.resize(60, 60).dimensions(), (60, 60));
+    assert!(circ.colorized(Rgba([10, 20, 30, 255])).dimensions().0 > 0);
+    assert_eq!(circ.resized(60, 60).dimensions(), (60, 60));
 }
 
 // --- Logos / watermarks / art ---------------------------------------------
@@ -122,13 +122,13 @@ fn a_logo_of_any_size_and_a_background_are_taken() {
     // transparent corner pixel exercises the alpha-skip branch.
     let mut logo = logo;
     logo.put_pixel(0, 0, Rgba([0, 0, 0, 0]));
-    let overlaid = qr.overlay_image(&logo);
+    let overlaid = qr.overlaid_with(&logo);
     assert!(overlaid.width() > 24);
 
     // An oversized overlay spills past the canvas, exercising the bounds-clamp
     // (`px < dim && py < dim` == false) branch.
     let big: RgbaImage = ImageBuffer::from_pixel(4000, 4000, Rgba([1, 2, 3, 255]));
-    let _ = qr.overlay_image(&big);
+    let _ = qr.overlaid_with(&big);
 
     // Static watermark mutates the passed image in place.
     let mut canvas = qr.to_png(200);
@@ -137,19 +137,19 @@ fn a_logo_of_any_size_and_a_background_are_taken() {
     // Art primitives (delegating to the `art` module).
     assert!(qr.to_control_image(256).width() >= 256);
     let bg: RgbaImage = ImageBuffer::from_pixel(64, 64, Rgba([10, 80, 160, 255]));
-    assert!(qr.blend_image(&bg, &BlendOptions::default()).width() > 0);
+    assert!(qr.blended_with(&bg, &BlendOptions::default()).width() > 0);
 }
 
 // --- Batch / combine / dynamic / multilanguage / compress ------------------
 
 #[test]
 fn many_texts_make_many_codes_and_none_cannot_be_combined() {
-    let codes = QRCode::batch_generate_qr_codes(vec!["a".into(), "b".into()]);
+    let codes = QRCode::from_strings(vec!["a".into(), "b".into()]);
     assert_eq!(codes.len(), 2);
 
     // combine: Ok for a non-empty slice, Err for an empty one.
-    assert!(QRCode::combine_qr_codes(&codes).is_ok());
-    assert!(QRCode::combine_qr_codes(&[]).is_err());
+    assert!(QRCode::combined(&codes).is_ok());
+    assert!(QRCode::combined(&[]).is_err());
 
     #[allow(deprecated)]
     let dynamic = QRCode::create_dynamic("https://example.com/r/abc");
@@ -161,11 +161,11 @@ fn many_texts_make_many_codes_and_none_cannot_be_combined() {
     let mut map = HashMap::new();
     map.insert("en".to_string(), "Hello".to_string());
     map.insert("fr".to_string(), "Bonjour".to_string());
-    assert_eq!(QRCode::create_multilanguage(&map, "fr").data, b"Bonjour");
+    assert_eq!(QRCode::from_translations(&map, "fr").data, b"Bonjour");
     // A missing language falls back (covers the else branch).
-    let _ = QRCode::create_multilanguage(&map, "de");
+    let _ = QRCode::from_translations(&map, "de");
 
-    assert!(!QRCode::compress_data("a long string ".repeat(20).as_str()).is_empty());
+    assert!(!QRCode::compressed("a long string ".repeat(20).as_str()).is_empty());
 }
 
 // --- Encoding format -------------------------------------------------------
@@ -173,9 +173,9 @@ fn many_texts_make_many_codes_and_none_cannot_be_combined() {
 #[test]
 fn only_utf_8_is_taken_as_a_format() {
     let qr = QRCode::from_string(URL.to_string());
-    let updated = qr.set_encoding_format("utf-8").unwrap();
-    assert_eq!(updated.get_encoding_format(), "utf-8");
-    assert!(qr.set_encoding_format("latin-1").is_err());
+    let updated = qr.with_encoding_format("utf-8").unwrap();
+    assert_eq!(updated.encoding_format(), "utf-8");
+    assert!(qr.with_encoding_format("latin-1").is_err());
 }
 
 // --- BusinessCard (vCard) — full builder ----------------------------------

@@ -25,7 +25,7 @@ fuzz_target!(|input: &[u8]| {
         return;
     }
     let (wide, high) = (u32::from(*wide), u32::from(*high));
-    let mut picture = code.resize(wide, high);
+    let mut picture = code.resized(wide, high);
     assert_eq!(picture.dimensions(), (wide, high));
     let mark = image::RgbaImage::from_pixel(high, wide, image::Rgba([9, 9, 9, *opacity]));
     QRCode::add_image_watermark(&mut picture, &mark);
@@ -39,5 +39,5 @@ fuzz_target!(|input: &[u8]| {
         strength: f32::from(*opacity) / 100.0,
         dot_ratio: f32::from(*shape) / 100.0,
     };
-    let _ = code.blend_image(&mark, &options);
+    let _ = code.blended_with(&mark, &options);
 });

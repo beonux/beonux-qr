@@ -106,7 +106,7 @@ macro_rules! qr_code_to {
 /// ```
 macro_rules! resize {
     ($qrcode:expr, $size:expr) => {
-        $qrcode.resize($size, $size)
+        $qrcode.resized($size, $size)
     };
 }
 
@@ -126,7 +126,7 @@ macro_rules! resize {
 /// ```
 macro_rules! set_encoding_format {
     ($qr_code:expr, $format:expr) => {
-        $qr_code.set_encoding_format($format)
+        $qr_code.with_encoding_format($format)
     };
 }
 
@@ -149,7 +149,7 @@ macro_rules! set_encoding_format {
 /// ```
 macro_rules! overlay_image {
     ($qr_code:expr, $image_path:expr) => {
-        $qr_code.overlay_image($image_path)
+        $qr_code.overlaid_with($image_path)
     };
 }
 
@@ -167,7 +167,7 @@ macro_rules! overlay_image {
 /// ```
 macro_rules! batch_generate_qr {
     ($data_list:expr) => {
-        QRCode::batch_generate_qr_codes($data_list)
+        QRCode::from_strings($data_list)
     };
 }
 
@@ -185,7 +185,7 @@ macro_rules! batch_generate_qr {
 /// ```
 macro_rules! compress_data_macro {
     ($data:expr) => {
-        QRCode::compress_data($data)
+        QRCode::compressed($data)
     };
 }
 
@@ -208,7 +208,7 @@ macro_rules! compress_data_macro {
 /// ```
 macro_rules! combine_qr_codes {
     ($codes:expr) => {
-        QRCode::combine_qr_codes(&$codes)
+        QRCode::combined(&$codes)
     };
 }
 
@@ -260,7 +260,7 @@ macro_rules! create_multilanguage_qr {
         $(
             data_map.insert($lang.to_string(), $text.to_string());
         )*
-        QRCode::create_multilanguage(&data_map, $lang_pref)
+        QRCode::from_translations(&data_map, $lang_pref)
     }};
     // Default arm — falls back to "en"
     ($($lang:expr => $text:expr),* $(,)?) => {{
@@ -269,6 +269,6 @@ macro_rules! create_multilanguage_qr {
         $(
             data_map.insert($lang.to_string(), $text.to_string());
         )*
-        QRCode::create_multilanguage(&data_map, "en")
+        QRCode::from_translations(&data_map, "en")
     }};
 }

@@ -55,7 +55,7 @@ impl QRCode {
     ///
     /// When the data does not fit in a QR code.
     #[must_use]
-    pub fn overlay_image(&self, overlay: &RgbaImage) -> RgbaImage {
+    pub fn overlaid_with(&self, overlay: &RgbaImage) -> RgbaImage {
         let mut picture = draw_scaled(&self.to_qrcode(), MODULE_PX);
         let left = picture.width().saturating_sub(overlay.width()) / 2;
         let top = picture.height().saturating_sub(overlay.height()) / 2;
@@ -81,12 +81,12 @@ impl QRCode {
     /// ```
     /// use qrc::QRCode;
     ///
-    /// let codes = QRCode::batch_generate_qr_codes(vec!["one".into(), "two".into()]);
-    /// let strip = QRCode::combine_qr_codes(&codes)?;
+    /// let codes = QRCode::from_strings(vec!["one".into(), "two".into()]);
+    /// let strip = QRCode::combined(&codes)?;
     /// assert_eq!(strip.dimensions(), (2 * 290, 290));
     /// # Ok::<(), &'static str>(())
     /// ```
-    pub fn combine_qr_codes(codes: &[Self]) -> Result<RgbaImage, &'static str> {
+    pub fn combined(codes: &[Self]) -> Result<RgbaImage, &'static str> {
         let pictures: Vec<RgbaImage> = codes
             .iter()
             .map(|code| draw_scaled(&code.to_qrcode(), MODULE_PX))
@@ -140,11 +140,11 @@ impl QRCode {
     /// let bg = ImageBuffer::from_pixel(64, 64, Rgba([0, 120, 220, 255]));
     /// let art = QRCode::from_string("https://example.com".to_string())
     ///     .with_ec_level(EcLevel::H)
-    ///     .blend_image(&bg, &BlendOptions::default());
+    ///     .blended_with(&bg, &BlendOptions::default());
     /// assert_eq!(art.width(), art.height());
     /// ```
     #[must_use]
-    pub fn blend_image(&self, background: &RgbaImage, opts: &BlendOptions) -> RgbaImage {
+    pub fn blended_with(&self, background: &RgbaImage, opts: &BlendOptions) -> RgbaImage {
         art::blend(&self.to_qrcode(), background, opts)
     }
 }

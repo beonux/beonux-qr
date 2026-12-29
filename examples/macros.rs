@@ -66,7 +66,7 @@ fn main() {
     support::task_with_output("set_encoding_format! — Set encoding", || {
         let qr = qr_code!("Encode me".into());
         let updated = set_encoding_format!(qr, "utf-8").unwrap();
-        vec![format!("Encoding: {}", updated.get_encoding_format())]
+        vec![format!("Encoding: {}", updated.encoding_format())]
     });
 
     // ── add_image_watermark! ───────────────────────────────────────────

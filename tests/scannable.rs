@@ -77,8 +77,8 @@ fn finder_patterns_stay_solid() {
 
 #[test]
 fn a_combined_picture_holds_every_code() {
-    let codes = QRCode::batch_generate_qr_codes(vec!["a".into(), "Z".repeat(300)]);
-    let strip = QRCode::combine_qr_codes(&codes).unwrap();
+    let codes = QRCode::from_strings(vec!["a".into(), "Z".repeat(300)]);
+    let strip = QRCode::combined(&codes).unwrap();
     let sides: Vec<u32> = codes
         .iter()
         .map(|c| (c.to_qrcode().width() as u32 + 8) * 10)

@@ -9,9 +9,9 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check fmt lint test doc deny complexity dependencies fuzz coverage bench proofs anneal licences
+.PHONY: check fmt lint test doc deny complexity dependencies names fuzz coverage bench proofs anneal licences
 
-check: fmt lint test doc deny complexity dependencies
+check: fmt lint test doc deny complexity dependencies names
 
 fmt:
 	cargo fmt --all -- --check
@@ -31,6 +31,9 @@ deny:
 
 complexity:
 	python3 -I scripts/complexity_check.py
+
+names:
+	python3 -I scripts/check_names.py
 
 dependencies:
 	python3 -I scripts/dependency_check.py

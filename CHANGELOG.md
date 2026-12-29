@@ -36,11 +36,19 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Changed
 
+- **Functions are named by what they return.** The old names still work and
+  say the new one when a program is built: `encoding_format` (was
+  `get_encoding_format`), `with_encoding_format` (`set_encoding_format`),
+  `from_translations` (`create_multilanguage`), `from_strings`
+  (`batch_generate_qr_codes`), `compressed` (`compress_data`), `combined`
+  (`combine_qr_codes`), `colorized` (`colorize`), `resized` (`resize`),
+  `overlaid_with` (`overlay_image`) and `blended_with` (`blend_image`). The
+  macros keep their names.
 - **Breaking: QR codes are encoded by this crate itself.** The `qrcode`
   crate is gone. `QrCode`, `Color`, `EcLevel` and `QrError` are now types of
   `qrc`; `QrCode::version` returns a number, and the only `QrError` is
   `DataTooLong`.
-- **Breaking: `combine_qr_codes` returns a picture** (`RgbaImage`) with the
+- **Breaking: `combined` (was `combine_qr_codes`) returns a picture** (`RgbaImage`) with the
   codes side by side. It used to return a `QRCode` of raw pixels, which could
   never be encoded.
 - **`make check` runs every check**, and CI runs the same: complexity and

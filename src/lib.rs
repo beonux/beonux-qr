@@ -68,6 +68,7 @@ pub mod payload;
 /// Offline "art QR" primitives: ControlNet control images and image blending.
 mod art;
 mod compose;
+mod old_names;
 mod render;
 mod svg;
 mod terminal;
@@ -230,7 +231,7 @@ impl QRCode {
     ///
     /// A `QRCode` instance representing a multilingual QR code.
     #[must_use]
-    pub fn create_multilanguage(data_map: &HashMap<String, String>, language: &str) -> Self {
+    pub fn from_translations(data_map: &HashMap<String, String>, language: &str) -> Self {
         let selected_data = data_map
             .get(language)
             .or_else(|| data_map.get("en"))
@@ -253,7 +254,7 @@ impl QRCode {
         Self::from_string(initial_data.to_string())
     }
 
-    /// Compresses the provided data string using Zlib compression.
+    /// The given text, compressed with Zlib.
     ///
     /// # Parameters
     ///
@@ -263,11 +264,11 @@ impl QRCode {
     ///
     /// A `Vec<u8>` containing the Zlib-compressed data.
     #[must_use]
-    pub fn compress_data(data: &str) -> Vec<u8> {
+    pub fn compressed(data: &str) -> Vec<u8> {
         compress_to_vec_zlib(data.as_bytes(), 6)
     }
 
-    /// Generates a batch of QR codes from a vector of data strings.
+    /// Creates one QR code for each of the given texts.
     ///
     /// # Parameters
     ///
@@ -277,11 +278,11 @@ impl QRCode {
     ///
     /// A vector of `QRCode` instances.
     #[must_use]
-    pub fn batch_generate_qr_codes(data: Vec<String>) -> Vec<Self> {
+    pub fn from_strings(data: Vec<String>) -> Vec<Self> {
         data.into_iter().map(Self::from_string).collect()
     }
 
-    /// Sets the encoding format of the QR code.
+    /// Returns this QR code with another encoding format.
     ///
     /// # Parameters
     ///
@@ -294,7 +295,7 @@ impl QRCode {
     /// # Errors
     ///
     /// Returns an error if the encoding format is not `"utf-8"`.
-    pub fn set_encoding_format(&self, format: &str) -> Result<Self, &'static str> {
+    pub fn with_encoding_format(&self, format: &str) -> Result<Self, &'static str> {
         if format != "utf-8" {
             return Err("Unsupported encoding format");
         }
@@ -307,13 +308,13 @@ impl QRCode {
         })
     }
 
-    /// Retrieves the encoding format of the QR code.
+    /// The encoding format of the QR code.
     ///
     /// # Returns
     ///
     /// A string slice representing the encoding format.
     #[must_use]
-    pub fn get_encoding_format(&self) -> &str {
+    pub fn encoding_format(&self) -> &str {
         &self.encoding_format
     }
 }

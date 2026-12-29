@@ -27,7 +27,7 @@ fn main() {
     ];
 
     support::task_with_output("Batch-generate 5 product QR codes", || {
-        let codes = QRCode::batch_generate_qr_codes(products.clone());
+        let codes = QRCode::from_strings(products.clone());
         codes
             .iter()
             .enumerate()
@@ -60,7 +60,7 @@ fn main() {
     // ── Save batch to files ────────────────────────────────────────────
     support::with_temp_dir("batch", |dir| {
         support::task_with_output("Export batch as individual PNG files", || {
-            let codes = QRCode::batch_generate_qr_codes(products.clone());
+            let codes = QRCode::from_strings(products.clone());
             let mut lines = Vec::new();
             for (i, qr) in codes.iter().enumerate() {
                 let img = qr.to_png(256);

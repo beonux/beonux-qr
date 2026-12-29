@@ -101,7 +101,7 @@ mod tests {
     #[test]
     fn a_colour_goes_to_dark_modules_only() {
         let qrcode = QRCode::new(vec![0, 1, 2, 3]);
-        let red_qrcode = qrcode.colorize(Rgba([255, 0, 0, 255]));
+        let red_qrcode = qrcode.colorized(Rgba([255, 0, 0, 255]));
 
         let image: RgbaImage = red_qrcode;
         for (x, y, pixel) in image.enumerate_pixels() {
@@ -118,7 +118,7 @@ mod tests {
     #[test]
     fn a_code_has_the_size_it_was_changed_to() {
         let qrcode = QRCode::new(vec![0, 1, 2, 3]);
-        let resized_qrcode = qrcode.resize(42, 42);
+        let resized_qrcode = qrcode.resized(42, 42);
 
         let image: RgbaImage = resized_qrcode;
         assert_eq!(image.dimensions(), (42, 42));
@@ -159,7 +159,7 @@ mod tests {
     fn the_macro_keeps_the_format() {
         let qrcode = QRCode::new(b"some data".to_vec());
         let qr_with_format = set_encoding_format!(qrcode, "utf-8").unwrap();
-        assert_eq!(qr_with_format.get_encoding_format(), "utf-8");
+        assert_eq!(qr_with_format.encoding_format(), "utf-8");
     }
 
     // ── EC level tests ──────────────────────────────────────────────────
@@ -219,7 +219,7 @@ mod tests {
         let mut map = HashMap::new();
         map.insert("en".to_string(), "Hello".to_string());
         map.insert("es".to_string(), "Hola".to_string());
-        let qr = QRCode::create_multilanguage(&map, "es");
+        let qr = QRCode::from_translations(&map, "es");
         assert_eq!(String::from_utf8_lossy(&qr.data), "Hola");
     }
 
@@ -229,7 +229,7 @@ mod tests {
         let mut map = HashMap::new();
         map.insert("en".to_string(), "Hello".to_string());
         map.insert("es".to_string(), "Hola".to_string());
-        let qr = QRCode::create_multilanguage(&map, "fr");
+        let qr = QRCode::from_translations(&map, "fr");
         assert_eq!(String::from_utf8_lossy(&qr.data), "Hello");
     }
 
@@ -238,7 +238,7 @@ mod tests {
         use std::collections::HashMap;
         let mut map = HashMap::new();
         map.insert("ja".to_string(), "Konnichiwa".to_string());
-        let qr = QRCode::create_multilanguage(&map, "fr");
+        let qr = QRCode::from_translations(&map, "fr");
         assert_eq!(String::from_utf8_lossy(&qr.data), "Konnichiwa");
     }
 
