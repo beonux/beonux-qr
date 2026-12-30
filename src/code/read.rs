@@ -53,9 +53,7 @@ fn words(code: &QrCode, mask: u32) -> Vec<u8> {
             u8::from((code[(x, y)] == Color::Dark) != mask::turns(mask, x, y))
         })
         .collect();
-    let (whole, _) = bits.as_chunks::<8>();
-    whole
-        .iter()
+    bits.chunks_exact(8)
         .map(|w| w.iter().fold(0, |b, bit| b << 1 | bit))
         .collect()
 }

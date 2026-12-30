@@ -52,23 +52,23 @@ jobs:
 
   # Verify minimum supported Rust version compiles
   msrv:
-    name: MSRV (1.89.0)
+    name: Oldest Rust
     runs-on: ubuntu-latest
     env:
       # rust-toolchain.toml pins `stable`, and rustup prefers that file
       # over the toolchain installed below, so without this the job
       # built on stable and proved nothing about the floor.
-      RUSTUP_TOOLCHAIN: "1.89.0"
+      RUSTUP_TOOLCHAIN: "1.85.1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust 1.89.0
+      - name: Install Rust 1.85.1
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          toolchain: "1.89.0"
+          toolchain: "1.85.1"
 
       - name: The MSRV toolchain is the one in use
-        run: rustc --version | grep -F 'rustc 1.89.0 '
+        run: rustc --version | grep -F 'rustc 1.85.1 '
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
