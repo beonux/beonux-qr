@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=beonux-qr
+pkgver=0.0.8
+pkgrel=1
+pkgdesc='Write a text as a QR code: PNG, SVG or on the terminal'
+arch=('x86_64' 'aarch64')
+url='https://github.com/beonux/beonux-qr'
+license=('MIT OR Apache-2.0')
+depends=('gcc-libs' 'glibc')
+makedepends=('cargo')
+# Cargo strips the program.
+options=('!debug' '!lto')
+source=("$url/releases/download/v$pkgver/qrc-$pkgver.tar.gz"
+        "$url/releases/download/v$pkgver/qrc-$pkgver-crates.tar.gz")
+# scripts/release.sh writes the checksums of a release into its own copy of this file.
+sha256sums=('SKIP' 'SKIP')
+
+export CARGO_NET_OFFLINE=true
+
+# No folder of the computer that builds stays in the program.
+_enter() {
+    cd "$srcdir/qrc-$pkgver"
+    export RUSTFLAGS="--remap-path-prefix=$srcdir=/usr/src"
+}
+
+build() {
+    _enter
+    make build
+}
+
+check() {
+    _enter
+    cargo test --frozen
+}
+
+package() {
+    _enter
+    make install PREFIX=/usr DESTDIR="$pkgdir"
+}

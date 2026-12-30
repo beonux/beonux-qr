@@ -3,6 +3,7 @@
 
 # make check     everything that must pass before a push; CI runs the same
 # make seeds     every kept input once through its fuzz target, with normal Rust
+# make install   put the program, its manual page and the licences under DESTDIR
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
@@ -10,9 +11,25 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
+.PHONY: check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
+
+PREFIX ?= /usr/local
+DESTDIR ?=
 
 check: fmt lint test doc deny complexity dependencies names
+
+build:
+	cargo build --release --locked
+
+install: build
+	install -Dm0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
+	install -Dm0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
+	install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+
+verify-install:
+	$(MAKE) --no-print-directory install PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	python3 -I scripts/check_install.py target/stage
+	python3 -I scripts/check_manual.py man/qrc.1 target/stage/usr/bin/qrc
 
 fmt:
 	cargo fmt --all -- --check
@@ -36,6 +53,8 @@ complexity:
 names:
 	python3 -I scripts/check_names.py
 	python3 -I scripts/check_unsafe.py
+	python3 -I scripts/check_links.py
+	python3 -I scripts/check_versions.py --readme ""
 
 dependencies:
 	python3 -I scripts/dependency_check.py

@@ -1,0 +1,54 @@
+.\" SPDX-FileCopyrightText: 2022-2026 QRC contributors
+.\" SPDX-License-Identifier: Apache-2.0 OR MIT
+.TH QRC 1 2026-12-30 "qrc 0.0.8" "User Commands"
+.SH NAME
+qrc \- write a text as a QR code
+.SH SYNOPSIS
+.B qrc
+.RI [ OPTION ...]
+<
+.I TEXT
+.SH DESCRIPTION
+The program reads a text from standard input and writes its QR code to standard output.
+On a terminal it draws the code there, otherwise it writes an SVG.
+.PP
+The text comes from standard input only.
+Every program on a computer can read the command lines of the others, and a code for Wi-Fi holds a password.
+.PP
+One line ending at the end of the text is left out.
+A code holds up to 7,089 digits, or 2,953 bytes, at the level L.
+.SH OPTIONS
+.TP
+.BR "\-\-format " { svg | png | terminal }
+What to write.
+A PNG does not go to a terminal.
+.TP
+.BI \-\-size " PIXELS"
+Width and height of the picture, with the light border that a scanner needs.
+Without it, 512.
+The most is 4096.
+.TP
+.BR "\-\-level " { L | M | Q | H }
+How much of the code may be damaged: about 7, 15, 25 or 30 percent.
+Without it, M.
+.TP
+.BR "\-\-shape " { square | rounded | circle | diamond }
+The shape of the small squares.
+The three large ones stay solid, as scanners need them.
+.TP
+.B \-\-help
+Show the options.
+.TP
+.B \-\-version
+Show the version.
+.SH EXIT STATUS
+0 when the code is written, 1 when something is wrong.
+The reason goes to standard error.
+.SH EXAMPLES
+.nf
+printf 'https://example.com' | qrc
+printf 'https://example.com' | qrc \-\-format svg > code.svg
+printf 'WIFI:T:WPA;S:Home;P:secret;;' | qrc \-\-format png \-\-size 1024 > wifi.png
+.fi
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-qr/issues
