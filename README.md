@@ -17,6 +17,7 @@
   <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" /></a>
   <a href="docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.89.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-qr"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-qr?style=for-the-badge&label=scorecard" alt="OpenSSF Scorecard" /></a>
+  <a href="https://www.bestpractices.dev/projects/19059"><img src="https://img.shields.io/cii/percentage/19059?style=for-the-badge&amp;label=OpenSSF%20Best%20Practices&amp;logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
 </p>
 
 ---
@@ -63,7 +64,9 @@ The repository is `beonux-qr`; the crate and the program are called `qrc`.
 cargo add qrc
 ```
 
-### As a program
+### As a program, from 0.0.9 on
+
+Version 0.0.8 on crates.io is the library alone. Until 0.0.9 is there, build the program from source.
 
 ```bash
 cargo install qrc
@@ -76,7 +79,7 @@ The text comes only from standard input, because every program on a computer can
 ### Build from source
 
 ```bash
-git clone https://github.com/beonux/beonux-qr.git
+git clone --branch feat/v0.0.9 https://github.com/beonux/beonux-qr.git
 cd beonux-qr
 cargo build --release
 ```
@@ -125,8 +128,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-wiki](https://github.com/beonux/beonux-wiki) | The handbook, from the first start to troubleshooting. | Discover |
 | [beonux-typography](https://github.com/beonux/beonux-typography) | How Beonux uses type, as a website in English and French. | Discover |
 | [beonux-core](https://github.com/beonux/beonux-core) | The system image, its installer and its image tests. | Install |
-| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. beonux-core replaces it. | Install |
-| [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. beonux-core replaces it. | Install |
+| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. Archived: beonux-core does this now. | Install |
+| [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. Archived: beonux-core does this now. | Install |
 | [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
 | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
 | [beonux-settings](https://github.com/beonux/beonux-settings) | System Settings, one app for every setting. | Desktop |
