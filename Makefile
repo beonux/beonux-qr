@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 
 # make check     everything that must pass before a push; CI runs the same
+# make seeds     every kept input once through its fuzz target, with normal Rust
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes
@@ -9,7 +10,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check fmt lint test doc deny complexity dependencies names fuzz coverage bench proofs anneal licences
+.PHONY: check fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
 
 check: fmt lint test doc deny complexity dependencies names
 
@@ -20,7 +21,7 @@ fmt:
 lint:
 	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
-test:
+test: seeds
 	cargo test --workspace --all-features --locked
 
 doc:
@@ -39,10 +40,14 @@ names:
 dependencies:
 	python3 -I scripts/dependency_check.py
 
+seeds:
+	bash scripts/check_seeds.sh
+
 fuzz:
-	cargo +nightly fuzz build
-	for target in encode draw; do \
-	  cargo +nightly fuzz run $$target -- -max_total_time=60 -max_len=4000 || exit 1; \
+	@for target in draw encode; do \
+		mkdir -p fuzz/found/$$target; \
+		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
+			-max_total_time=60 -max_len=4000 || exit 1; \
 	done
 
 coverage:

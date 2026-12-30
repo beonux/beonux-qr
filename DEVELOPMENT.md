@@ -12,6 +12,7 @@
 | `make coverage` | [`cargo-llvm-cov`](https://crates.io/crates/cargo-llvm-cov) |
 | `make proofs` | [Lean](https://lean-lang.org) through `elan`; `proofs/lean-toolchain` names the version |
 | `make anneal` | [`cargo-anneal`](https://crates.io/crates/cargo-anneal) 0.2.0-alpha.19, then once `cargo anneal setup` (3.7 GB on disk); Linux with `bwrap` |
+| `make seeds` | Rust, and a C++ compiler for libFuzzer |
 | `make fuzz` | nightly Rust and [`cargo-fuzz`](https://crates.io/crates/cargo-fuzz) |
 
 ## Where things are
