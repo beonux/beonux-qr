@@ -110,7 +110,7 @@ struct Bits {
 impl Bits {
     fn push(&mut self, value: u32, count: usize) {
         for i in (0..count).rev() {
-            if self.length.is_multiple_of(8) {
+            if self.length % 8 == 0 {
                 self.bytes.push(0);
             }
             if let (Some(last), 1) = (self.bytes.last_mut(), value >> i & 1) {
