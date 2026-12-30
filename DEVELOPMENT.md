@@ -15,6 +15,10 @@
 | `make seeds` | Rust, and a C++ compiler for libFuzzer |
 | `make fuzz` | nightly Rust and [`cargo-fuzz`](https://crates.io/crates/cargo-fuzz) |
 
+`make verify-install` installs into `target/stage`, tries the program there and compares the manual page with its help. `scripts/release.sh qrc source` writes the archives of a release into `dist/` and sends nothing.
+
+`pre-commit install --hook-type pre-commit --hook-type pre-push` runs the checks of `.pre-commit-config.yaml`. An editor that knows containers opens `.devcontainer`, which has what `make check` and `make coverage` need.
+
 ## Where things are
 
 | Folder | Holds |
@@ -24,6 +28,7 @@
 | `src/compose.rs`, `art.rs` | Logos, watermarks, several codes in one picture, codes in pictures |
 | `src/payload/` | Texts for contacts, networks and payments |
 | `src/main.rs` | The program |
+| `man/`, `pkg/` | The manual page, and recipes for packages |
 | `proofs/QrcProofs/` | The Lean proofs, about models of the functions |
 | `proofs/anneal/` | The Anneal proof, about the Rust code of `src/code/step.rs` |
 | `fuzz/` | Fuzz targets and the inputs that they start from |
@@ -39,6 +44,7 @@ The proofs speak of tables and lists that are written in the Lean files. Tests w
 ## A release
 
 1. The branch `feat/v<next>` holds everything for the release.
-2. Raise `version` in `Cargo.toml` by 0.0.1, turn `Unreleased` in the changelog into the version with its date, and update `CITATION.cff`.
-3. Merge it into `main` with green CI.
-4. The maintainer signs and pushes the tag; `release.yml` builds and publishes.
+2. Raise `version` in `Cargo.toml` by 0.0.1 and turn `Unreleased` in the changelog into the version with its date. `make names` names every other file that must follow.
+3. Start the workflow Release by hand. It is a trial: it builds everything, keeps the files with the run and sends nothing.
+4. Merge into `main`, and wait until its checks are green.
+5. The maintainer signs and pushes the tag. `release.yml` checks the signature, builds, makes a draft on GitHub and publishes the crate.
