@@ -7,6 +7,9 @@
 //!
 //! Run: `cargo run --example basic`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[path = "support.rs"]
 mod support;
 

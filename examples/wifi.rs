@@ -5,6 +5,9 @@
 //!
 //! Run: `cargo run --example wifi`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::payload::wifi::{WifiNetwork, WifiSecurity};
 use qrc::QRCode;
 

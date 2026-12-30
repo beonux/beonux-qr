@@ -3,6 +3,9 @@
 
 //! Structured payload builders: Wi-Fi, MeCard and EMVCo merchant payments.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::payload::emvco::{MerchantAccount, MerchantPayment};
 use qrc::payload::mecard::MeCard;
 use qrc::payload::wifi::{WifiNetwork, WifiSecurity};

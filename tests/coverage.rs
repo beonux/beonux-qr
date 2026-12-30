@@ -6,6 +6,9 @@
 //! `wasm` feature is on) the WASM bindings — so the suite covers 100% of the
 //! library surface, not just the happy paths in `tests/qr.rs`.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{ImageBuffer, Rgba, RgbaImage};
 use qrc::payload::vcard::BusinessCard;
 use qrc::{BlendOptions, EcLevel, ModuleShape, QRCode};

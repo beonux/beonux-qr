@@ -3,6 +3,8 @@
 
 //! Programs written for 0.0.8 still build and get the same pictures.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![allow(deprecated)]
 
 use image::{Rgba, RgbaImage};

@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
+//! Codes of every kind, and what they hold.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[cfg(test)]
 mod tests {
     use image::{Rgba, RgbaImage};
