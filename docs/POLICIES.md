@@ -4,7 +4,7 @@
 
 ## Minimum toolchain
 
-Rust 1.89.0, written as `rust-version` in `Cargo.toml` and built in CI with exactly that version. It rises when a dependency needs it or a fault cannot be fixed without it, and the changelog names it.
+The Rust of Debian Stable, now 1.85. It is written as `rust-version` in `Cargo.toml`, and CI builds with exactly Debian's 1.85.1. It rises when Debian Stable does, and the changelog names it. A dependency that needs more stays at its last version that does not.
 
 ## Versions
 

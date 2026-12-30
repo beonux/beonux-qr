@@ -36,6 +36,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Changed
 
+- **The oldest Rust is now 1.85** (was 1.89), the version of Debian Stable.
+  The crate `image` goes back from 0.25.10 to 0.25.9 for it.
 - **Functions are named by what they return.** The old names still work and
   say the new one when a program is built: `encoding_format` (was
   `get_encoding_format`), `with_encoding_format` (`set_encoding_format`),
