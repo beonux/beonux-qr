@@ -5,6 +5,9 @@
 //!
 //! Run: `cargo run --example mecard`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::payload::mecard::MeCard;
 use qrc::QRCode;
 

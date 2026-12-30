@@ -5,6 +5,9 @@
 //! lines that hold a word. Without a benchmark crate: the median of many
 //! short rounds is enough to compare two versions on one machine.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{ImageBuffer, Rgba};
 use qrc::{BlendOptions, EcLevel, ModuleShape, QRCode, QrCode};
 use std::hint::black_box;

@@ -9,6 +9,9 @@
 //!
 //! Run: `cargo run --example multilingual`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[path = "support.rs"]
 mod support;
 

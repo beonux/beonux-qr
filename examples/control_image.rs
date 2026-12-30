@@ -9,6 +9,9 @@
 //!
 //!   cargo run --example control_image
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::{EcLevel, QRCode};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

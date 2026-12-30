@@ -3,6 +3,9 @@
 
 //! The program `qrc`, from standard input to standard output.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::{EcLevel, ModuleShape, QRCode};
 use std::io::Write as _;
 use std::process::{Command, Output, Stdio};

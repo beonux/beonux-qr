@@ -3,6 +3,9 @@
 
 //! What a scanner needs, and what went wrong up to 0.0.8.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{ImageBuffer, Rgba, RgbaImage};
 use qrc::{Color, ModuleShape, QRCode, QrCode};
 

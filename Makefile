@@ -34,6 +34,7 @@ complexity:
 
 names:
 	python3 -I scripts/check_names.py
+	python3 -I scripts/check_unsafe.py
 
 dependencies:
 	python3 -I scripts/dependency_check.py

@@ -3,6 +3,9 @@
 
 //! Offline art-QR primitives: ControlNet control image + image blend.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{ImageBuffer, Rgba, RgbaImage};
 use qrc::{BlendOptions, EcLevel, QRCode};
 

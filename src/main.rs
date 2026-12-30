@@ -7,6 +7,9 @@
 //! can be read by every program on the computer, and a Wi-Fi code holds a
 //! password.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::{EcLevel, ModuleShape, QRCode};
 use std::io::{self, IsTerminal, Read, Write};
 use std::process::ExitCode;

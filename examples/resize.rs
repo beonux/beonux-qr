@@ -8,6 +8,9 @@
 //!
 //! Run: `cargo run --example resize`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #[path = "support.rs"]
 mod support;
 

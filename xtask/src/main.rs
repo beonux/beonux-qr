@@ -10,6 +10,9 @@
 //!   test    — Run tests
 //!   clippy  — Run clippy lints
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use std::{
     env,
     process::{self, Command},

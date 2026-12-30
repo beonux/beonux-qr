@@ -11,6 +11,9 @@
 //!   cargo run --example art_qr                 # procedural gradient background
 //!   cargo run --example art_qr -- photo.png    # your own background
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{ImageBuffer, Rgba, RgbaImage};
 use qrc::{BlendOptions, EcLevel, QRCode};
 

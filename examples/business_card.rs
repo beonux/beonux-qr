@@ -13,6 +13,9 @@
 //!   cargo run --example business_card -- path/to/logo.png
 //! …or with no argument to use a placeholder mark.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use image::{imageops, ImageBuffer, Rgba, RgbaImage};
 use qrc::payload::vcard::BusinessCard;
 use qrc::{EcLevel, QRCode};

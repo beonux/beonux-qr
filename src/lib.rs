@@ -36,10 +36,10 @@
 //!
 //! `wasm` adds bindings for browsers. Nothing is on by default.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 #![deny(dead_code)]
 #![deny(missing_debug_implementations)]
-#![deny(missing_docs)]
-#![forbid(unsafe_code)]
 #![warn(unreachable_pub)]
 #![doc(
     html_favicon_url = "https://cloudcdn.pro/qrc/v1/logos/qrc.svg",

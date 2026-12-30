@@ -4,6 +4,9 @@
 //! Whatever is encoded must be read back the same. The first byte is the
 //! level, the rest the data.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;

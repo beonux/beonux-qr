@@ -5,6 +5,9 @@
 //!
 //! Run: `cargo run --example vcard`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::payload::vcard::BusinessCard;
 use qrc::QRCode;
 

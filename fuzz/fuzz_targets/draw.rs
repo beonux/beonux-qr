@@ -5,6 +5,9 @@
 //! the size, one for the shape, one for the opacity of a watermark, the
 //! rest is the data.
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;

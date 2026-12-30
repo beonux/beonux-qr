@@ -6,6 +6,9 @@
 //!
 //! Run: `cargo run --example emvco`
 
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
 use qrc::payload::emvco::{MerchantAccount, MerchantPayment};
 use qrc::QRCode;
 
