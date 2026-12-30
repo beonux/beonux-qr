@@ -1,0 +1,16 @@
+Source: beonux-qr
+Section: graphics
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Build-Depends: cargo (>= 1.85) | rustup
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-qr
+Rules-Requires-Root: no
+
+Package: beonux-qr
+Architecture: any
+Depends: ${shlibs:Depends}
+Description: write a text as a QR code
+ The program qrc reads a text from standard input and writes its QR code as a
+ PNG, as an SVG or on the terminal. The text never stands in the command line,
+ where other programs could read it.

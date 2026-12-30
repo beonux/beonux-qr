@@ -14,6 +14,8 @@ path = [
     ".cargo/**",
     ".clusterfuzzlite/**",
     ".pre-commit-config.yaml",
+    ".editorconfig",
+    "pkg/debian/**",
     "CITATION.cff",
     "Cargo.toml",
     "Cargo.lock",

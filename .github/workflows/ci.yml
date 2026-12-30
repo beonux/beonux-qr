@@ -120,6 +120,7 @@ jobs:
       - run: cargo install --locked rust-code-analysis-cli --version =0.0.25
       - run: cargo install --locked cargo-deny --version =0.22.3
       - run: make check
+      - run: make verify-install
 
   # Every line, function and region is reached by a test, or this fails.
   coverage:
