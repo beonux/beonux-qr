@@ -12,6 +12,7 @@ homepage = "https://qrclib.com"
 keywords = ["barcode", "mini-functions", "qr", "qrc", "qrcode"]
 license = "MIT OR Apache-2.0"
 name = "qrc"
+readme = "README.md"
 repository = "https://github.com/beonux/beonux-qr"
 rust-version = "1.85"
 version = "0.0.8"
