@@ -11,7 +11,7 @@ A release has these files, and `SHA256SUMS` over all of them:
 | File | What it is |
 | :--- | :--- |
 | `qrc-VERSION.tar.gz` | The source, as Git has it at the tag |
-| `qrc-VERSION-crates.tar.gz` | Every crate it needs. It unpacks over the source, and then nothing is fetched |
+| `qrc-VERSION-crates.tar.gz` | Every crate it needs. Unpack it after the source, over it. Then nothing is fetched |
 | `TARGET.tar.gz` | The program for 21 targets, with the README and the licences. On most of them nothing is run before a release |
 | `qrc-VERSION.spdx.json` | The list of parts, with licences and checksums |
 | `PKGBUILD` | The recipe for Arch, with the checksums of this release |
