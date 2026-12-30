@@ -15,6 +15,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **The program `qrc`** (`cargo install qrc`): text from standard input,
   code to standard output as SVG, PNG or on the terminal. The text never
   stands in the command line, where other programs could read it.
+- **`make install`** with a manual page, recipes for Arch and Debian, a
+  threat model, and a list of parts with each release.
 - **`QRCode::to_terminal`** draws the code with half blocks.
 
 ### Fixed
