@@ -13,3 +13,4 @@ tarpaulin-report.html
 fuzz/found/
 fuzz/artifacts/
 fuzz/coverage/
+dist/
