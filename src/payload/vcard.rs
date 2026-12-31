@@ -23,7 +23,7 @@
 
 /// Escapes a value for inclusion in a vCard property per RFC 2426 §5:
 /// backslash, comma and semicolon are escaped, and newlines become `\n`.
-fn escape(value: &str) -> String {
+pub(super) fn escape(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for ch in value.chars() {
         match ch {
