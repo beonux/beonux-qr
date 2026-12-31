@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 pkgname=beonux-qr
-pkgver=0.0.8
+pkgver=0.0.9
 pkgrel=1
 pkgdesc='Write a text as a QR code: PNG, SVG or on the terminal'
 arch=('x86_64' 'aarch64')

@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/beonux/beonux-qr"
 url: "https://qrclib.com"
 license: "Apache-2.0 OR MIT"
-version: 0.0.8
+version: 0.0.9
 abstract: >-
   A Rust library and a program that encode and draw QR codes
   without unsafe code.

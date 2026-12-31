@@ -79,7 +79,7 @@ The text comes only from standard input, because every program on a computer can
 ### Build from source
 
 ```bash
-git clone --branch feat/v0.0.9 https://github.com/beonux/beonux-qr.git
+git clone https://github.com/beonux/beonux-qr.git
 cd beonux-qr
 cargo build --release
 ```

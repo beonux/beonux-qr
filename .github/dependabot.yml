@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    ignore:
+      # From 0.25.10 it needs Rust 1.88. We promise 1.85, the version of Debian Stable.
+      - dependency-name: "image"
+        versions: [">= 0.25.10"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

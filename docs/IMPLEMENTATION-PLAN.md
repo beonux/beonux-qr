@@ -2,7 +2,7 @@
 
 # Plan of QRC
 
-As of 30 December 2026. Version 0.0.8 is on crates.io. The branch `feat/v0.0.9` holds the next one, with an encoder of its own and the program `qrc`; the [changelog](../CHANGELOG.md) lists what changed.
+As of 31 December 2026. Version 0.0.8 is on crates.io. The branch `night/2026-12-31` holds the next one, with an encoder of its own and the program `qrc`; the [changelog](../CHANGELOG.md) lists what changed.
 
 ## Done for 0.0.9
 
@@ -23,5 +23,5 @@ As of 30 December 2026. Version 0.0.8 is on crates.io. The branch `feat/v0.0.9` 
 
 ## What the owner decides
 
-- When 0.0.9 comes out. Then `version` in Cargo.toml goes up, and `make names` tells every other file that must follow.
+- When 0.0.9 comes out. Every file names it already, because the commit of the last trial release is the one that gets the tag.
 - The tag. It builds the files, makes a draft on GitHub and publishes the crate, which cannot be taken back.

@@ -8,13 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
-## [Unreleased]
+## [0.0.9] - Unreleased
 
 ### Highlights
 
 * **An encoder of its own**: each step from text to code is tested, fuzzed and, as a model, proved.
 * **A small program**: `qrc` writes a code as PNG, SVG or on the terminal, and reads the text where no other program can see it.
 * **Fewer packages**: two direct ones are left.
+
+### Changes
+
+- `wasm-bindgen` 0.2.131, which needs one package less. `image` stays at 0.25.9: the next one needs Rust 1.88, and this crate promises 1.85.
 
 ### Added
 
@@ -174,6 +178,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - Prior releases generated PNG/JPG/GIF/SVG QR codes with colour customisation,
   watermarks, logo overlays, batch generation, and convenience macros.
 
+[0.0.9]: https://github.com/beonux/beonux-qr/compare/v0.0.8...v0.0.9
 [0.0.8]: https://github.com/beonux/beonux-qr/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/beonux/beonux-qr/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/beonux/beonux-qr/compare/v0.0.5...v0.0.6
