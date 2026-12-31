@@ -26,8 +26,9 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - **Designs.** `QRCode::designed` draws a code in one of 24 palettes (the themes and accents of Beonux, the system colours of
   macOS), in a figure (circle, heart, hexagon, shield, speech bubble, the b of Beonux) and with a caption such as "Scan to play".
   Colours that a scanner cannot tell apart are refused. `qrc` has `--outline`, `--palette`, `--eyes` and `--caption`.
-- **The b of Beonux is a code.** Its strokes are the modules and its hole is empty: the bits that a scanner skips are chosen so
-  that every module there is light, and the error correction stays whole.
+- **A figure is the code itself**: solid ink, with the light modules flowing through it as lines. The hole of the b is empty: the
+  bits that a scanner skips are chosen so that every module there is light, and the error correction stays whole. The eyes of a
+  figure are round and it has no light border, so a strict scanner may not read it.
 - **More kinds of code.** GS1 Digital Link for products (`ProductLink`, with a check of the product number), events for the
   calendar, letters, text messages, calls and places.
 - Six more examples: `gallery`, `campaign`, `product_label`, `scavenger_hunt`, `guest_wifi`, `messages`.

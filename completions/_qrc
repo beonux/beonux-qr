@@ -6,7 +6,7 @@ _arguments \
     '--size[Width and height in pixels]:value:(256 512 1024 2048)' \
     '--level[How much may be damaged]:value:(L M Q H)' \
     '--shape[Shape of the small squares]:value:(square rounded circle diamond)' \
-    '--outline[Figure around the code]:value:(none circle heart hexagon shield bubble beonux)' \
+    '--outline[Figure that the code becomes]:value:(none circle heart hexagon shield bubble beonux)' \
     '--palette[Colours]:value:(black beonux-dusk beonux-porcelain beonux-blue beonux-indigo beonux-slate beonux-rose beonux-coral beonux-gilt beonux-green beonux-graphite macos-blue macos-purple macos-pink macos-red macos-orange macos-yellow macos-green macos-mint macos-teal macos-cyan macos-indigo macos-brown macos-gray)' \
     '--eyes[The three large squares]:value:(square rounded)' \
     '--caption[A line below the code]:words:' \

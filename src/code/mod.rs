@@ -118,6 +118,12 @@ impl QrCode {
         self.level
     }
 
+    /// The middles of the small squares, by which a scanner straightens the
+    /// code.
+    pub(crate) fn small_squares(&self) -> Vec<(usize, usize)> {
+        place::small_squares(self.version)
+    }
+
     /// Modules along one side, without the quiet zone.
     #[must_use]
     pub fn width(&self) -> usize {

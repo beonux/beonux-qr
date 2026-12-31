@@ -9,17 +9,90 @@ use std::fmt::Write as _;
 use std::io::Cursor;
 
 /// What a part looks like.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(super) enum Form {
     /// A rectangle whose corners have these radii, clockwise from the upper
     /// left. Half the side of a square makes a disc.
     Corners([f64; 4]),
     /// A square on its corner.
     Diamond,
+    /// A square without the disc around one of its corners. The number is that
+    /// of the corner opposite, clockwise from the upper left.
+    Fillet(usize),
+    /// Any closed curve.
+    Shape(Shape),
+}
+
+/// A closed curve, clockwise.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Shape {
+    start: (f64, f64),
+    curves: Vec<[(f64, f64); 3]>,
+    /// Points along it, near enough for a straight line from one to the next.
+    edge: Vec<(f64, f64)>,
+}
+
+/// Points along each curve of a [`Shape`].
+const STEPS: u32 = 48;
+
+impl Shape {
+    /// A curve one unit wide that begins in the middle above, at a place and
+    /// as wide as `unit`.
+    pub(super) fn new((top, curves): (f64, Vec<[f64; 6]>), at: (f64, f64), unit: f64) -> Self {
+        let place = |x: f64, y: f64| (at.0 + x * unit, at.1 + y * unit);
+        let start = place(0.5, top);
+        let mut edge = vec![start];
+        let mut placed = Vec::new();
+        for curve in curves {
+            let pair = |i: usize| place(curve[i], curve[i + 1]);
+            let points = [edge[edge.len() - 1], pair(0), pair(2), pair(4)];
+            edge.extend(walk(points));
+            placed.push([1, 2, 3].map(|i: usize| points[i]));
+        }
+        Shape {
+            start,
+            curves: placed,
+            edge,
+        }
+    }
+
+    /// The stretches of a row that lie inside, from left to right.
+    pub(super) fn spans(&self, y: f64) -> Vec<(f64, f64)> {
+        let crossing = |pair: &[(f64, f64)]| {
+            let ((ax, ay), (bx, by)) = (pair[0], pair[1]);
+            ((ay > y) != (by > y)).then_some(ax + (bx - ax) * (y - ay) / (by - ay))
+        };
+        let mut at: Vec<f64> = self.edge.windows(2).filter_map(crossing).collect();
+        at.sort_by(f64::total_cmp);
+        at.chunks_exact(2).map(|pair| (pair[0], pair[1])).collect()
+    }
+
+    fn path(&self) -> String {
+        let mut path = format!("M{} {}", short(self.start.0), short(self.start.1));
+        for curve in &self.curves {
+            let points = curve.map(|(x, y)| format!("{} {}", short(x), short(y)));
+            let _ = write!(path, "C{}", points.join(" "));
+        }
+        path + "z"
+    }
+}
+
+/// Points along a curve with two ends and two points that pull it.
+fn walk(points: [(f64, f64); 4]) -> impl Iterator<Item = (f64, f64)> {
+    let (x, y) = (points.map(|p| p.0), points.map(|p| p.1));
+    let steps = (1..=STEPS).map(|i| f64::from(i) / f64::from(STEPS));
+    steps.map(move |t| (bent(x, t), bent(y, t)))
+}
+
+/// The point at `t` on a curve with two ends and two points that pull it.
+fn bent([a, b, c, d]: [f64; 4], t: f64) -> f64 {
+    let mix = |from: f64, to: f64| from + (to - from) * t;
+    let (first, middle, last) = (mix(a, b), mix(b, c), mix(c, d));
+    mix(mix(first, middle), mix(middle, last))
 }
 
 /// One thing to draw, in modules.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(super) struct Part {
     pub left: f64,
     pub top: f64,
@@ -29,46 +102,81 @@ pub(super) struct Part {
     pub colour: Rgb,
 }
 
+/// How far a round corner stands back from the edge, `down` from its end.
+fn set_back(radius: f64, down: f64) -> f64 {
+    let into = (radius - down).max(0.0);
+    radius - (radius * radius - into * into).sqrt()
+}
+
 impl Part {
-    /// Whether a point of the picture lies in the part.
-    fn covers(&self, x: f64, y: f64) -> bool {
-        let (half_w, half_h) = (self.width / 2.0, self.height / 2.0);
-        let (dx, dy) = (x - self.left - half_w, y - self.top - half_h);
-        let (a, b) = (dx.abs(), dy.abs());
-        match self.form {
-            Form::Diamond => a + b <= half_w,
-            Form::Corners([ul, ur, lr, ll]) => {
-                let r = match (dx > 0.0, dy > 0.0) {
-                    (false, false) => ul,
-                    (true, false) => ur,
-                    (true, true) => lr,
-                    (false, true) => ll,
-                };
-                let past = |away: f64, half: f64| (away - (half - r)).max(0.0);
-                // In the rectangle, and in a corner not beyond its curve.
-                let out = past(a, half_w).hypot(past(b, half_h));
-                a <= half_w && b <= half_h && out <= r + f64::EPSILON
-            }
+    /// The stretches of a row that lie in the part.
+    fn spans(&self, y: f64) -> Vec<(f64, f64)> {
+        let (down, up) = (y - self.top, self.top + self.height - y);
+        if down < 0.0 || up <= 0.0 {
+            return Vec::new();
         }
+        let (left, right) = match &self.form {
+            Form::Shape(shape) => return shape.spans(y),
+            Form::Diamond => [(down - up).abs() / 2.0; 2].into(),
+            Form::Corners(radii) => round_off(*radii, down, up),
+            Form::Fillet(solid) => hollow_out(*solid, self.width, down, up),
+        };
+        vec![(self.left + left, self.left + self.width - right)]
     }
 
-    /// The outline as SVG path commands.
+    /// The outline as SVG path commands, clockwise.
     fn path(&self) -> String {
         let (x, y) = (self.left, self.top);
         let (right, low) = (x + self.width, y + self.height);
-        let Form::Corners([ul, ur, lr, ll]) = self.form else {
-            let h = short(self.width / 2.0);
-            return format!("M{} {}l{h} {h}-{h} {h}-{h}-{h}z", short(x + h), short(y));
-        };
-        let start = format!("M{} {}", short(x + ul), short(y));
-        let sides = [
-            side('H', right - ur, ur, (right, y + ur)),
-            side('V', low - lr, lr, (right - lr, low)),
-            side('H', x + ll, ll, (x, low - ll)),
-            side('V', y + ul, ul, (x + ul, y)),
-        ];
-        start + &sides.concat() + "z"
+        let corners = [(x, y), (right, y), (right, low), (x, low)];
+        match &self.form {
+            Form::Shape(shape) => shape.path(),
+            Form::Diamond => {
+                let h = short(self.width / 2.0);
+                format!("M{} {}l{h} {h}-{h} {h}-{h}-{h}z", short(x + h), short(y))
+            }
+            Form::Fillet(solid) => fillet_path(corners, *solid, self.width),
+            Form::Corners(radii) => corners_path(corners, *radii),
+        }
     }
+}
+
+/// How far a rectangle stands back at the left and at the right in a row that
+/// is `down` from its top and `up` from its foot.
+fn round_off([ul, ur, lr, ll]: [f64; 4], down: f64, up: f64) -> (f64, f64) {
+    let back = |above: f64, below: f64| set_back(above, down).max(set_back(below, up));
+    (back(ul, ll), back(ur, lr))
+}
+
+/// The same for a square of `side` that is there only around its corner
+/// `solid`.
+fn hollow_out(solid: usize, side: f64, down: f64, up: f64) -> (f64, f64) {
+    let rest = side - set_back(side, if solid < 2 { down } else { up });
+    if solid == 0 || solid == 3 {
+        (0.0, rest)
+    } else {
+        (rest, 0.0)
+    }
+}
+
+fn corners_path(corners: [(f64, f64); 4], [ul, ur, lr, ll]: [f64; 4]) -> String {
+    let [(x, y), _, (right, low), _] = corners;
+    let sides = [
+        side('H', right - ur, ur, (right, y + ur)),
+        side('V', low - lr, lr, (right - lr, low)),
+        side('H', x + ll, ll, (x, low - ll)),
+        side('V', y + ul, ul, (x + ul, y)),
+    ];
+    format!("M{} {}{}z", short(x + ul), short(y), sides.concat())
+}
+
+fn fillet_path(corners: [(f64, f64); 4], solid: usize, side: f64) -> String {
+    let at = |i: usize| {
+        let (x, y) = corners[(solid + i) % 4];
+        format!("{} {}", short(x), short(y))
+    };
+    let r = short(side);
+    format!("M{}L{}A{r} {r} 0 0 0 {}z", at(0), at(1), at(3))
 }
 
 /// At most three decimals.
@@ -140,8 +248,8 @@ impl Artwork {
         let height = self.height_for(width);
         let mut picture = ImageBuffer::from_pixel(width, height, opaque(self.paper));
         let scale = f64::from(width) / self.width;
-        for part in &self.parts {
-            paint(&mut picture, part, scale);
+        for same in self.parts.chunk_by(|a, b| a.colour == b.colour) {
+            paint(&mut picture, same, scale);
         }
         picture
     }
@@ -159,22 +267,44 @@ impl Artwork {
     }
 }
 
-/// Lays one part over the picture.
+/// Lays parts of one colour over the picture. What two of them share is laid
+/// once, so that no seam shows where they meet.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
-fn paint(picture: &mut RgbaImage, part: &Part, scale: f64) {
-    let range = |from: f64, size: f64, most: u32| {
-        let end = ((from + size) * scale).ceil() as u32;
-        (from * scale) as u32..end.min(most)
-    };
-    let step = |p: u32, i: u32| (f64::from(p) + (f64::from(i) + 0.5) / f64::from(POINTS)) / scale;
-    for y in range(part.top, part.height, picture.height()) {
-        for x in range(part.left, part.width, picture.width()) {
-            let points = (0..POINTS * POINTS)
-                .filter(|i| part.covers(step(x, i % POINTS), step(y, i / POINTS)))
-                .count() as u32;
-            mix(&mut picture.get_pixel_mut(x, y).0, part.colour, points);
+fn paint(picture: &mut RgbaImage, parts: &[Part], scale: f64) {
+    let (width, height) = picture.dimensions();
+    let mut rows: Vec<Vec<&Part>> = vec![Vec::new(); height as usize];
+    for part in parts {
+        let end = ((part.top + part.height) * scale).ceil() as usize;
+        let range = (part.top * scale) as usize..end.min(rows.len());
+        rows[range].iter_mut().for_each(|row| row.push(part));
+    }
+    for (y, row) in (0..height).zip(rows).filter(|(_, row)| !row.is_empty()) {
+        let points = covered(&row, y, width, scale);
+        for (x, points) in (0..width).zip(points) {
+            mix(&mut picture.get_pixel_mut(x, y).0, parts[0].colour, points);
         }
     }
+}
+
+/// How many points of each pixel in the row `y` lie in one of the parts.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
+fn covered(parts: &[&Part], y: u32, width: u32, scale: f64) -> Vec<u32> {
+    let fine = scale * f64::from(POINTS);
+    // The first point at or after a place in modules.
+    let point = |at: f64| (at * fine - 0.5).ceil().max(0.0) as usize;
+    let mut points = vec![0; width as usize];
+    for i in 0..POINTS {
+        let line = (f64::from(y * POINTS + i) + 0.5) / fine;
+        let mut hit = vec![false; (width * POINTS) as usize];
+        for (from, to) in parts.iter().flat_map(|part| part.spans(line)) {
+            let to = point(to).min(hit.len());
+            hit[point(from).min(to)..to].fill(true);
+        }
+        for (sum, pixel) in points.iter_mut().zip(hit.chunks(POINTS as usize)) {
+            *sum += pixel.iter().map(|hit| u32::from(*hit)).sum::<u32>();
+        }
+    }
+    points
 }
 
 /// Lays a colour over a pixel, as strongly as the points it covers.

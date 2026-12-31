@@ -4,12 +4,12 @@
 //! Codes with colours, a figure around them and a line of text below.
 //!
 //! What a scanner needs stays, whatever the design: dark on light with a
-//! contrast of 4.5 to 1, and nothing on top of the code. A figure is filled
-//! around the code and its four light modules. The b of Beonux is the code.
+//! contrast of 4.5 to 1, and nothing on top of the code. A figure is the code:
+//! solid ink, with the light modules flowing through it.
 //!
 //! ```
 //! use qrc::design::{Design, Outline, Palette};
-//! use qrc::{ModuleShape, QRCode};
+//! use qrc::QRCode;
 //!
 //! let design = Design {
 //!     palette: Palette::named("beonux-porcelain").unwrap(),
@@ -17,13 +17,14 @@
 //!     caption: "Scan to play".to_string(),
 //!     ..Design::default()
 //! };
-//! let code = QRCode::from_string("https://example.com/play".to_string())
-//!     .with_shape(ModuleShape::RoundedSquare);
+//! let code = QRCode::from_string("https://example.com/play".to_string());
 //! let picture = code.designed(&design)?;
 //! assert!(picture.to_svg(600).starts_with("<svg"));
 //! # Ok::<(), qrc::design::DesignError>(())
 //! ```
 
+mod brush;
+mod figure;
 mod letter;
 mod letters;
 mod outline;
@@ -38,7 +39,8 @@ use crate::render::{full_width, in_finder, CORNER, QUIET};
 use crate::{Color, ModuleShape, QRCode, QrCode, QrError};
 use paint::{Form, Part};
 
-/// The form of the three eyes, by which a scanner finds the code.
+/// The form of the three eyes, by which a scanner finds the code, when it has
+/// no figure. In a figure the eyes are always round.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Eyes {
     /// Square, as in the standard: every reader finds them.
@@ -70,10 +72,13 @@ impl Eyes {
 pub struct Design {
     /// The colours.
     pub palette: Palette,
-    /// The figure around the code.
+    /// The figure that the code is.
     pub outline: Outline,
     /// The form of the three eyes.
     pub eyes: Eyes,
+    /// The modules. `None` takes the shape of the code, and in a figure lines
+    /// that flow into each other instead of squares.
+    pub modules: Option<ModuleShape>,
     /// A line below, such as `Scan to play`: up to 24 letters, digits, spaces
     /// and `. , ! ? % & - ' / : +`. Empty for none.
     pub caption: String,
@@ -103,7 +108,7 @@ impl core::fmt::Display for DesignError {
                 f.write_str("the colours must be darker than the paper, by 4.5 to 1")
             }
             DesignError::LongText => f.write_str(
-                "the b holds 18 characters, or a web address of about 25: take a shorter one",
+                "the b holds 18 characters, or a web address of up to 27: take a shorter one",
             ),
             DesignError::LongCaption => write!(f, "a caption has up to {LONGEST} characters"),
             DesignError::Letter(letter) => write!(f, "a caption cannot show {letter:?}"),
@@ -113,86 +118,23 @@ impl core::fmt::Display for DesignError {
 
 impl std::error::Error for DesignError {}
 
+impl Design {
+    /// The modules of a figure, for a code with this shape.
+    fn pattern(&self, shape: ModuleShape) -> ModuleShape {
+        let flowing = if shape == ModuleShape::Square {
+            ModuleShape::RoundedSquare
+        } else {
+            shape
+        };
+        self.modules.unwrap_or(flowing)
+    }
+}
+
 /// The most characters of a caption: more would be too small to read.
 const LONGEST: usize = 24;
 
-/// Paper around the whole figure, in modules.
+/// Paper around a code without a figure, in modules, beyond its quiet zone.
 const MARGIN: usize = 2;
-
-/// Where everything stands, in modules.
-struct Plan {
-    outline: Outline,
-    /// The width of the figure.
-    width: usize,
-    /// The height of the figure.
-    height: usize,
-    /// The left edge of the code with its quiet zone, in the figure.
-    left: usize,
-    /// Its upper edge.
-    top: usize,
-    /// Its side.
-    side: usize,
-}
-
-impl Plan {
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_precision_loss,
-        clippy::cast_sign_loss
-    )] // positive, and below a thousand
-    fn new(outline: Outline, side: usize) -> Self {
-        let place = outline.place();
-        let mut width = (side as f64 / place.side).ceil() as usize;
-        // The same on both sides of the code.
-        width += (width - side) % 2;
-        let unit = width as f64;
-        let top = (place.middle * unit - side as f64 / 2.0).round();
-        Plan {
-            outline,
-            width,
-            height: (place.height * unit).ceil() as usize,
-            left: (width - side) / 2,
-            top: top as usize,
-            side,
-        }
-    }
-
-    /// Whether a module belongs to the code or its light border.
-    fn of_code(&self, (x, y): (usize, usize)) -> bool {
-        let within = |p: usize, from: usize| (from..from + self.side).contains(&p);
-        within(x, self.left) && within(y, self.top)
-    }
-
-    /// Whether a module belongs to the figure, the code included.
-    #[allow(clippy::cast_precision_loss)] // below a thousand
-    fn has(&self, (x, y): (usize, usize)) -> bool {
-        let at = |p: usize| (p as f64 + 0.5) / self.width as f64;
-        x < self.width && self.outline.covers(at(x), at(y))
-    }
-
-    /// Whether a module lies on the outer edge of the figure.
-    fn on_edge(&self, (x, y): (usize, usize)) -> bool {
-        let before = |p: usize| p.wrapping_sub(1);
-        let near = [(x + 1, y), (before(x), y), (x, y + 1), (x, before(y))];
-        near.into_iter().any(|at| !self.has(at))
-    }
-
-    /// The dark modules around the code: every edge, and about half of the rest.
-    fn around(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
-        (0..self.width * self.height)
-            .map(|i| (i % self.width, i / self.width))
-            .filter(|&at| self.has(at) && !self.of_code(at))
-            .filter(|&at| self.on_edge(at) || speckled(at.0, at.1))
-    }
-}
-
-/// Whether a module that means nothing is dark: about half are, and the same
-/// ones each time.
-fn speckled(x: usize, y: usize) -> bool {
-    let mixed = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA77);
-    let mixed = (mixed ^ (mixed >> 15)).wrapping_mul(0xC2B2_AE3D);
-    (mixed ^ (mixed >> 13)) & 1 == 1
-}
 
 /// One module at a column and a row.
 #[allow(clippy::cast_precision_loss)] // below a thousand
@@ -239,8 +181,8 @@ fn eyes(design: &Design, code: &QrCode, (left, top): (usize, usize)) -> Vec<Part
 fn caption(
     design: &Design,
     width: usize,
-    margin: usize,
-    top: usize,
+    margin: f64,
+    top: f64,
 ) -> Result<(Vec<Part>, f64), DesignError> {
     let count = design.caption.chars().count();
     match count {
@@ -255,8 +197,8 @@ fn caption(
     for (i, letter) in design.caption.chars().enumerate() {
         for (x, y) in letters::cells(letter).ok_or(DesignError::Letter(letter))? {
             parts.push(Part {
-                left: margin as f64 + left + (i * letters::STEP + x) as f64 * size,
-                top: (top + 1) as f64 + y as f64 * size,
+                left: margin + left + (i * letters::STEP + x) as f64 * size,
+                top: top + 1.0 + y as f64 * size,
                 width: size,
                 height: size,
                 form: Form::Corners([0.0; 4]),
@@ -268,7 +210,7 @@ fn caption(
 }
 
 impl QRCode {
-    /// Draws the code in a [`Design`], with modules of this code's shape.
+    /// Draws the code in a [`Design`].
     ///
     /// # Errors
     ///
@@ -280,31 +222,32 @@ impl QRCode {
         if !design.palette.can_be_scanned() {
             return Err(DesignError::Contrast);
         }
-        if design.outline == Outline::Beonux {
-            return letter::draw(self, design);
+        match design.outline {
+            Outline::None => self.alone(design),
+            Outline::Beonux => letter::draw(self, design),
+            _ => figure::draw(self, design),
         }
-        self.in_figure(design)
     }
 
-    /// The code in the middle of a figure.
+    /// The code alone, with its quiet zone.
     #[allow(clippy::cast_precision_loss)] // below a thousand
-    fn in_figure(&self, design: &Design) -> Result<Artwork, DesignError> {
+    fn alone(&self, design: &Design) -> Result<Artwork, DesignError> {
         let code = self.try_to_qrcode().map_err(DesignError::Code)?;
-        let plan = Plan::new(design.outline, full_width(&code));
-        let corner = (MARGIN + plan.left + QUIET, MARGIN + plan.top + QUIET);
-        let below = 2 * MARGIN + plan.height;
-        let (words, room) = caption(design, plan.width, MARGIN, below - 1)?;
+        let side = full_width(&code);
+        let corner = (MARGIN + QUIET, MARGIN + QUIET);
+        let below = (2 * MARGIN + side) as f64;
+        let (words, room) = caption(design, side, MARGIN as f64, below - 1.0)?;
 
-        let around = plan.around().map(|(x, y)| (x + MARGIN, y + MARGIN));
-        let modules = around.chain(dark_modules(&code, corner));
+        let shape = design.modules.unwrap_or(self.shape);
+        let modules = dark_modules(&code, corner).into_iter();
         let mut parts: Vec<Part> = modules
-            .map(|at| module(self.shape, at, design.palette.ink))
+            .map(|at| module(shape, at, design.palette.ink))
             .collect();
         parts.extend(eyes(design, &code, corner));
         parts.extend(words);
         Ok(Artwork {
-            width: (plan.width + 2 * MARGIN) as f64,
-            height: below as f64 + room,
+            width: (side + 2 * MARGIN) as f64,
+            height: below + room,
             paper: design.palette.paper,
             parts,
         })

@@ -26,7 +26,7 @@ Usage: qrc [OPTIONS] < TEXT
   --shape square|rounded|circle|diamond
 
   --outline circle|heart|hexagon|shield|bubble|beonux
-                               the figure around the code
+                               the figure that the code becomes
   --palette NAME               such as beonux-dusk or macos-blue; a wrong
                                name lists them all
   --eyes square|rounded        the three large squares
@@ -60,7 +60,7 @@ struct Options {
     format: Option<Format>,
     size: u32,
     level: EcLevel,
-    shape: ModuleShape,
+    shape: Option<ModuleShape>,
     /// Set by the first option that a plain code does not have.
     design: Option<Design>,
 }
@@ -98,7 +98,7 @@ fn set(options: &mut Options, option: &str, value: &str) -> Result<(), String> {
         "--format" => options.format = Some(format(value)?),
         "--size" => options.size = size(value)?,
         "--level" => options.level = level(value)?,
-        "--shape" => options.shape = shape(value)?,
+        "--shape" => options.shape = Some(shape(value)?),
         _ => return decorate(options.design.get_or_insert_default(), option, value),
     }
     Ok(())
@@ -136,7 +136,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
         format: None,
         size: 512,
         level: EcLevel::M,
-        shape: ModuleShape::Square,
+        shape: None,
         design: None,
     };
     for pair in apart(args).chunks(2) {
@@ -218,9 +218,11 @@ fn draw(text: Vec<u8>, options: &Options, terminal: bool) -> Result<Vec<u8>, Str
     }
     let code = QRCode::new(text)
         .with_ec_level(options.level)
-        .with_shape(options.shape);
+        .with_shape(options.shape.unwrap_or(ModuleShape::Square));
     if let Some(design) = &options.design {
-        return draw_design(&code, design, format, options.size);
+        let mut design = design.clone();
+        design.modules = options.shape;
+        return draw_design(&code, &design, format, options.size);
     }
     match format {
         Format::Png => plain_png(&code, options.size),
@@ -357,7 +359,7 @@ mod tests {
             format: Some(Format::Png),
             size: 0,
             level: EcLevel::M,
-            shape: ModuleShape::Square,
+            shape: None,
             design: None,
         };
         assert!(draw(b"text".to_vec(), &nothing, false).is_err());

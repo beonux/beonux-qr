@@ -234,20 +234,19 @@ assert_eq!(blue.width(), blue.height());
 
 ### Designs
 
-A design has colours, a figure around the code, and a line below it that says what a scan does.
+A design has colours, a figure that the code becomes, and a line below it that says what a scan does.
 
 ```rust
-use qrc::design::{Design, Eyes, Outline, Palette};
-use qrc::{ModuleShape, QRCode};
+use qrc::design::{Design, Outline, Palette};
+use qrc::QRCode;
 
 let design = Design {
     palette: Palette::named("macos-pink").expect("one of the names"),
     outline: Outline::Heart,
-    eyes: Eyes::Rounded,
     caption: "Scan to play".to_string(),
+    ..Design::default()
 };
 let picture = QRCode::from_string("https://example.com/play".to_string())
-    .with_shape(ModuleShape::RoundedSquare)
     .designed(&design)
     .expect("dark on light, and a short caption");
 
@@ -262,7 +261,9 @@ assert!(picture.to_png_bytes(600).expect("a PNG in memory").starts_with(b"\x89PN
 | `Palette::of` | A colour of your own on white |
 | `Eyes` | `Square`, or `Rounded` on the inside |
 
-A figure is filled around the code and never cuts it. The b of Beonux is the code itself: its strokes are the modules, and its hole is empty because the code says so, not because modules were taken away. Its three outer eyes are round where the letter is; phones read them, but a scanner that looks for square corners may not. That leaves room for 18 characters, or a web address of up to 27 (`beonux.com/app` with `https://`), whose host is written in capitals, at the level L. An accent too light for a scanner, such as yellow, is made darker; a `Palette` with less than 4.5 to 1 between ink and paper is an error. [ADR 0004](docs/adr/0004-designs-around-the-code.md) says which scanners read them. The letter b is the mark of Beonux, which the licence of the code does not cover: use `Outline::Beonux` for Beonux only.
+A figure is the code: solid ink with the light modules flowing through it, and every line and curve measured by the golden ratio. Around the code the modules go on to the edge and mean nothing. The hole in the b of Beonux is empty because the code says so, not because modules were taken away. That leaves room for 18 characters, or a web address of up to 27 (`beonux.com/app` with `https://`), whose host is written in capitals, at the level L.
+
+A figure trades some certainty for its looks. Its eyes are round, and it has no light border of four modules, which the standard asks for. Apple Vision and ZXing read almost every test picture, but a stricter reader may read none, and the b in colours wants a clean, straight scan ([the measurements](docs/adr/0004-designs-around-the-code.md)). Take a design without a figure where every scan counts.
 
 ### Single modules
 

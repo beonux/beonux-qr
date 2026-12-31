@@ -47,8 +47,8 @@ const THEMES: [(&str, Palette); 3] = [
         "beonux-dusk",
         Palette {
             ink: [0x0D, 0x0D, 0x18],
-            eyes: [0x0D, 0x0D, 0x18],
-            paper: [0xAC, 0xB2, 0xFF],
+            eyes: [0x3E, 0x42, 0x9A],
+            paper: [0xF3, 0xF3, 0xFF],
         },
     ),
     (

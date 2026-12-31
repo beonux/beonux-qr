@@ -16,63 +16,142 @@ fn code() -> QRCode {
     QRCode::from_string(TEXT.to_string()).with_shape(ModuleShape::RoundedSquare)
 }
 
-/// The modules of a picture, dark or light, and how many stand in a row. Ten
-/// pixels make a module, whose middle says what it is: dark is what is nearer
+/// The modules of a picture, dark or light, and how many stand in a row. Eleven
+/// pixels make a module, and the one in the middle says what it is: dark is what is nearer
 /// to black than to the paper.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
 fn modules(art: &Artwork) -> (usize, Vec<bool>) {
-    let picture = art.to_image(art.modules_wide() as u32 * 10);
+    let picture = art.to_image(art.modules_wide() as u32 * 11);
     let sum = |pixel: &Rgba<u8>| pixel.0[..3].iter().map(|c| u32::from(*c)).sum::<u32>();
     let paper = sum(picture.get_pixel(0, 0));
-    let (width, height) = (picture.width() / 10, picture.height() / 10);
-    let middle = |i: u32| picture.get_pixel(i % width * 10 + 5, i / width * 10 + 5);
+    let (width, height) = (picture.width() / 11, picture.height() / 11);
+    let middle = |i: u32| picture.get_pixel(i % width * 11 + 5, i / width * 11 + 5);
     let dark = |i: u32| sum(middle(i)) * 4 < paper * 3;
     (width as usize, (0..width * height).map(dark).collect())
 }
 
-/// The plain code with its four light modules around it, row by row.
-fn bordered(code: &QRCode) -> Vec<Vec<bool>> {
+/// Whether a module belongs to an eye of a code or to the light ring around it,
+/// but not to the lines through the middle, which a scanner seeks. Those have
+/// no data, and differ where the eye and its ring are round.
+fn beside_the_middle_of_an_eye(width: usize, x: usize, y: usize) -> bool {
+    let near = |p: usize, from: usize| (from..from + 9).contains(&(p + 1)) && p != from + 3;
+    let eyes = [(0, 0), (width - 7, 0), (0, width - 7)];
+    eyes.iter().any(|eye| near(x, eye.0) && near(y, eye.1))
+}
+
+/// What a design must show of a code alone: every module, and four light ones
+/// around it.
+fn with_border(code: &QRCode) -> Vec<Vec<Option<bool>>> {
     let plain = code.to_qrcode();
-    let side = plain.width() + 8;
-    let inside = |p: usize| (4..side - 4).contains(&p);
-    let dark = |x: usize, y: usize| inside(x) && inside(y) && plain[(x - 4, y - 4)] == Color::Dark;
-    (0..side)
-        .map(|y| (0..side).map(|x| dark(x, y)).collect())
+    let light = vec![Some(false); plain.width() + 8];
+    let row = |y: usize| {
+        let dark = (0..plain.width()).map(|x| Some(plain[(x, y)] == Color::Dark));
+        let border = [Some(false); 4];
+        border.into_iter().chain(dark).chain(border).collect()
+    };
+    let above = vec![light; 4];
+    let rows = (0..plain.width()).map(row);
+    above
+        .iter()
+        .cloned()
+        .chain(rows)
+        .chain(above.clone())
         .collect()
 }
 
-/// Whether the picture of a design holds the whole code with its light
-/// border, at some place.
-fn is_whole(shape: ModuleShape, design: &Design) -> bool {
-    let code = code().with_shape(shape);
+/// What a figure must show of a code: every module, or `None` where a round
+/// eye may differ.
+fn with_round_eyes(code: &QRCode) -> Vec<Vec<Option<bool>>> {
+    let plain = code.to_qrcode();
+    let width = plain.width();
+    let module = |x: usize, y: usize| {
+        let loose = beside_the_middle_of_an_eye(width, x, y);
+        (!loose).then(|| plain[(x, y)] == Color::Dark)
+    };
+    let row = |y: usize| (0..width).map(|x| module(x, y)).collect();
+    (0..width).map(row).collect()
+}
+
+/// Whether the picture of a design holds the whole code at some place: with
+/// its light border when it stands alone, and with round eyes in a figure.
+fn is_whole(code: &QRCode, design: &Design) -> bool {
     let (width, seen) = modules(&code.designed(design).unwrap());
-    let rows = bordered(&code);
+    let rows = if design.outline == Outline::None {
+        with_border(code)
+    } else {
+        with_round_eyes(code)
+    };
+    let same = |(seen, wanted): (&bool, &Option<bool>)| wanted.is_none_or(|dark| dark == *seen);
     let holds = |start: usize| {
         let mut lines = rows.iter().enumerate();
-        lines.all(|(y, row)| seen[start + y * width..].starts_with(row))
+        lines.all(|(y, row)| seen[start + y * width..].iter().zip(row).all(same))
     };
     let last = seen.len() / width - rows.len();
     let left = width - rows.len();
     (0..=last).any(|top| (0..=left).any(|x| holds(top * width + x)))
 }
 
+const SHAPES: [ModuleShape; 4] = [
+    ModuleShape::Square,
+    ModuleShape::RoundedSquare,
+    ModuleShape::Circle,
+    ModuleShape::Diamond,
+];
+
+/// Every figure but the b, which has a code of its own.
+fn figures() -> impl Iterator<Item = (&'static str, Outline)> {
+    let common = |(_, outline): &(&str, Outline)| *outline != Outline::Beonux;
+    Outline::ALL.into_iter().filter(common)
+}
+
 #[test]
-fn every_figure_holds_the_whole_code_and_its_quiet_zone() {
-    use ModuleShape::{Circle, Diamond, RoundedSquare, Square};
-    let around = |(_, outline): &(&str, Outline)| *outline != Outline::Beonux;
-    for (name, outline) in Outline::ALL.into_iter().filter(around) {
+fn every_figure_holds_the_whole_code() {
+    for (name, outline) in figures() {
         for (eye, eyes) in Eyes::ALL {
-            for shape in [Square, RoundedSquare, Circle, Diamond] {
+            for shape in SHAPES {
                 let design = Design {
                     outline,
                     eyes,
+                    modules: Some(shape),
                     caption: "Scan to play".to_string(),
                     ..Design::default()
                 };
-                assert!(is_whole(shape, &design), "{name} {eye} {shape:?}");
+                assert!(is_whole(&code(), &design), "{name} {eye} {shape:?}");
             }
         }
     }
+}
+
+#[test]
+fn a_figure_holds_the_smallest_code_and_one_with_many_small_squares() {
+    for text in ["Hi".to_string(), "many words ".repeat(20)] {
+        let code = QRCode::from_string(text);
+        for (name, outline) in figures() {
+            let design = Design {
+                outline,
+                ..Design::default()
+            };
+            assert!(is_whole(&code, &design), "{name}");
+        }
+    }
+}
+
+#[test]
+fn a_figure_flows_unless_a_shape_is_asked_for() {
+    let drawn = |shape, modules| {
+        let design = Design {
+            outline: Outline::Circle,
+            modules,
+            ..Design::default()
+        };
+        let code = code().with_shape(shape);
+        code.designed(&design).unwrap()
+    };
+    use ModuleShape::{Circle, RoundedSquare, Square};
+    let lines = drawn(RoundedSquare, None);
+    assert_eq!(drawn(Square, None), lines);
+    assert_ne!(drawn(Circle, None), lines);
+    assert_ne!(drawn(Square, Some(Square)), lines);
 }
 
 #[test]
@@ -85,7 +164,7 @@ fn every_palette_shows_the_whole_code() {
             eyes: Eyes::Rounded,
             ..Design::default()
         };
-        assert!(is_whole(ModuleShape::Square, &design), "{name}");
+        assert!(is_whole(&code(), &design), "{name}");
     }
     assert_eq!(Palette::named("beonux-plaid"), None);
 }
@@ -155,6 +234,22 @@ fn a_text_that_is_too_long_has_no_design() {
 }
 
 #[test]
+fn a_figure_refuses_what_a_code_alone_refuses() {
+    let refused = |text: &str, caption: &str| {
+        let design = Design {
+            outline: Outline::Heart,
+            caption: caption.to_string(),
+            ..Design::default()
+        };
+        let code = QRCode::from_string(text.to_string());
+        code.designed(&design).unwrap_err()
+    };
+    let long = refused(&"a".repeat(3000), "");
+    assert_eq!(long, DesignError::Code(QrError::DataTooLong));
+    assert_eq!(refused("text", "Café"), DesignError::Letter('é'));
+}
+
+#[test]
 fn a_design_is_the_same_each_time_and_a_png_needs_a_width() {
     let design = Design {
         outline: Outline::Heart,
@@ -192,10 +287,11 @@ fn an_svg_names_its_colours_and_stays_well_formed() {
 }
 
 /// The modules of the bowl of the letter, row by row, and its width.
-fn bowl(code: &QRCode, eyes: Eyes) -> (usize, Vec<bool>) {
+fn bowl(code: &QRCode, eyes: Eyes, shape: ModuleShape) -> (usize, Vec<bool>) {
     let design = Design {
         outline: Outline::Beonux,
         eyes,
+        modules: Some(shape),
         ..Design::default()
     };
     let (width, seen) = modules(&code.designed(&design).unwrap());
@@ -208,11 +304,10 @@ fn bowl(code: &QRCode, eyes: Eyes) -> (usize, Vec<bool>) {
 
 #[test]
 fn the_letter_b_is_a_code_with_an_empty_hole() {
-    use ModuleShape::{Circle, Diamond, RoundedSquare, Square};
-    for shape in [Square, RoundedSquare, Circle, Diamond] {
+    for shape in SHAPES {
         for (_, eyes) in Eyes::ALL {
-            let code = QRCode::from_string("https://beonux.com".into()).with_shape(shape);
-            let (side, dark) = bowl(&code, eyes);
+            let code = QRCode::from_string("https://beonux.com".into());
+            let (side, dark) = bowl(&code, eyes, shape);
             assert_eq!((side, dark.len()), (37, 37 * 37));
             let empty = (12..25).all(|y| (7..30).all(|x| !dark[y * side + x]));
             assert!(empty, "{shape:?}");

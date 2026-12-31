@@ -185,6 +185,7 @@ fn a_design_has_an_option_for_each_part() {
         palette: Palette::named("beonux-dusk").unwrap(),
         outline: Outline::Beonux,
         eyes: Eyes::Rounded,
+        modules: None,
         caption: "Scan me".to_string(),
     };
     let expected = QRCode::from_string("text".to_string())

@@ -28,6 +28,17 @@ fn centres(version: u8) -> Vec<usize> {
     found
 }
 
+/// The middles of the small squares: every pair of centres, except where a
+/// finder pattern is.
+pub(super) fn small_squares(version: u8) -> Vec<(usize, usize)> {
+    let centres = centres(version);
+    let last = centres.last().copied().unwrap_or(0);
+    let finder = |at: &(usize, usize)| [(6, 6), (6, last), (last, 6)].contains(at);
+    let row = |y: usize| centres.iter().map(move |x| (*x, y));
+    let all = centres.iter().flat_map(|y| row(*y));
+    all.filter(|at| !finder(at)).collect()
+}
+
 /// Codewords a version holds, data and error correction together.
 pub(super) fn words(version: u8) -> usize {
     let v = usize::from(version);
@@ -62,7 +73,9 @@ impl Grid {
         };
         grid.timing();
         grid.finders();
-        grid.alignment(&centres(version));
+        for (cx, cy) in small_squares(version) {
+            grid.small_square(cx, cy);
+        }
         grid.version(version);
         grid.format(0);
         grid.fill(words);
@@ -90,18 +103,6 @@ impl Grid {
                 for x in left.saturating_sub(1)..(left + 8).min(self.width) {
                     let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
                     self.set(x, y, ring != 2 && ring != 4);
-                }
-            }
-        }
-    }
-
-    /// The small squares, except where a finder pattern is.
-    fn alignment(&mut self, centres: &[usize]) {
-        let Some(&last) = centres.last() else { return };
-        for &cy in centres {
-            for &cx in centres {
-                if !matches!((cx, cy), (6, 6)) && (cx, cy) != (6, last) && (cx, cy) != (last, 6) {
-                    self.small_square(cx, cy);
                 }
             }
         }
