@@ -2,7 +2,7 @@ Source: beonux-qr
 Section: graphics
 Priority: optional
 Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
-Build-Depends: cargo (>= 1.85) | rustup
+Build-Depends: cargo (>= 1.85) | rustup, python3
 Standards-Version: 4.7.2
 Homepage: https://github.com/beonux/beonux-qr
 Rules-Requires-Root: no

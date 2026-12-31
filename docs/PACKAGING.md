@@ -56,6 +56,6 @@ Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are
 | `bin/qrc` | The program. It opens no file and no connection |
 | `share/man/man1/qrc.1` | The manual page |
 | `share/bash-completion/completions/`, `share/fish/vendor_completions.d/`, `share/zsh/site-functions/` | What each shell offers on Tab |
-| `share/licenses/beonux-qr/` | The licences |
+| `share/licenses/beonux-qr/` | The licences. The recipes add `crates.txt`, with the licence text of every crate inside the program, as most of them ask |
 
 `make verify-install` compares an installation with this list.

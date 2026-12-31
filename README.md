@@ -366,7 +366,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 ## Documentation
 
 - [API reference](https://docs.rs/qrc)
-- [User manual](docs/USER-MANUAL.md): the program `qrc`, step by step
+- [User manual](docs/USER-MANUAL.md): the program `qrc`, step by step. Also [in the Beonux handbook](https://docs.beonux.com/manuals/qr/) from release 0.0.1 of Beonux on
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the way of a text through the library, and the decisions behind it
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what is stopped, and what is left to you
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
