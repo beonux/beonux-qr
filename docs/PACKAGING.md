@@ -13,7 +13,7 @@ A release has these files, and `SHA256SUMS` over all of them:
 | `qrc-VERSION.tar.gz` | The source, as Git has it at the tag |
 | `qrc-VERSION-crates.tar.gz` | Every crate it needs. Unpack it after the source, over it. Then nothing is fetched |
 | `TARGET.tar.gz` | The program for 21 targets, with the README and the licences. On most of them nothing is run before a release |
-| `qrc-VERSION.spdx.json` | The list of parts, with licences and checksums |
+| `qrc-VERSION.spdx.json`, `qrc-VERSION.cdx.json` | The list of parts, with licences and checksums, as SPDX and as CycloneDX |
 | `PKGBUILD` | The recipe for Arch, with the checksums of this release |
 
 ## Check where it comes from

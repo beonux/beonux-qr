@@ -21,7 +21,17 @@ fn main() {
 
     let qr = QRCode::from_string("https://example.com".to_string());
 
-    // ── Thumbnail (favicon / app icon) ─────────────────────────────────
+    thumbnail(&qr);
+    social_media(&qr);
+    print(&qr);
+    banner(&qr);
+    with_the_macro(&qr);
+
+    support::summary(5);
+}
+
+/// Thumbnail (favicon / app icon).
+fn thumbnail(qr: &QRCode) {
     support::task_with_output("Thumbnail for app icons (64x64)", || {
         let img = qr.resized(64, 64);
         let (w, h) = img.dimensions();
@@ -31,8 +41,10 @@ fn main() {
             "Use case:   Favicon, notification badge".to_string(),
         ]
     });
+}
 
-    // ── Social media (Instagram, Twitter) ──────────────────────────────
+/// Social media (Instagram, Twitter).
+fn social_media(qr: &QRCode) {
     support::task_with_output("Social media post (512x512)", || {
         let img = qr.resized(512, 512);
         let (w, h) = img.dimensions();
@@ -41,8 +53,10 @@ fn main() {
             "Use case:   Instagram story, Twitter post".to_string(),
         ]
     });
+}
 
-    // ── Print (300 DPI, ~4 inches) ─────────────────────────────────────
+/// Print (300 DPI, ~4 inches).
+fn print(qr: &QRCode) {
     support::task_with_output("Print-ready (1200x1200 for 300 DPI)", || {
         let img = qr.resized(1200, 1200);
         let (w, h) = img.dimensions();
@@ -56,8 +70,10 @@ fn main() {
             "Use case:   Flyers, posters, packaging".to_string(),
         ]
     });
+}
 
-    // ── Non-square (banner style) ──────────────────────────────────────
+/// Non-square (banner style).
+fn banner(qr: &QRCode) {
     support::task_with_output("Banner aspect ratio (800x400)", || {
         let img = qr.resized(800, 400);
         let (w, h) = img.dimensions();
@@ -67,8 +83,10 @@ fn main() {
             "Use case:   Email banner, horizontal placement".to_string(),
         ]
     });
+}
 
-    // ── Using the resize! macro ────────────────────────────────────────
+/// Using the resize! macro.
+fn with_the_macro(qr: &QRCode) {
     support::task_with_output("Square resize via resize! macro (256x256)", || {
         let img = qrc::resize!(qr, 256);
         let (w, h) = img.dimensions();
@@ -77,6 +95,4 @@ fn main() {
             "Macro:      resize!(qr, 256)".to_string(),
         ]
     });
-
-    support::summary(5);
 }
