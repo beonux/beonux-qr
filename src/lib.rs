@@ -225,7 +225,7 @@ impl QRCode {
     /// * `data_map`: A `HashMap` mapping language codes (`String`) to data (`String`).
     /// * `language`: The preferred language code (e.g. `"en"`).
     ///
-    /// Falls back to `"en"`, then the first value in the map, then an empty string.
+    /// Falls back to `"en"`, then the first language in alphabetical order, then an empty string.
     ///
     /// # Returns
     ///
@@ -235,7 +235,7 @@ impl QRCode {
         let selected_data = data_map
             .get(language)
             .or_else(|| data_map.get("en"))
-            .or_else(|| data_map.values().next())
+            .or_else(|| data_map.iter().min().map(|(_, text)| text))
             .map_or("", String::as_str);
         Self::from_string(selected_data.to_string())
     }

@@ -166,7 +166,14 @@ fn many_texts_make_many_codes_and_none_cannot_be_combined() {
     map.insert("fr".to_string(), "Bonjour".to_string());
     assert_eq!(QRCode::from_translations(&map, "fr").data, b"Bonjour");
     // A missing language falls back (covers the else branch).
-    let _ = QRCode::from_translations(&map, "de");
+    // Neither German nor English: the first language of the alphabet, each time.
+    map.remove("en");
+    map.insert("es".to_string(), "Hola".to_string());
+    map.insert("it".to_string(), "Ciao".to_string());
+    for _ in 0..50 {
+        let again: HashMap<String, String> = map.clone().into_iter().collect();
+        assert_eq!(QRCode::from_translations(&again, "de").data, b"Hola");
+    }
 
     assert!(!QRCode::compressed("a long string ".repeat(20).as_str()).is_empty());
 }
@@ -216,19 +223,25 @@ fn a_business_card_escapes_signs_that_have_a_meaning() {
 
 #[cfg(feature = "wasm")]
 #[test]
-fn a_web_page_gets_every_format_or_nothing() {
+fn a_web_page_gets_every_format_or_the_reason() {
     use qrc::wasm::WasmQRCode;
     let mut qr = WasmQRCode::new(URL);
-    for lvl in ["L", "M", "Q", "H", "x"] {
-        qr.set_ec_level(lvl); // "x" hits the default arm
+    for level in ["L", "M", "Q", "H"] {
+        qr.set_ec_level(level).unwrap();
     }
-    for shape in ["square", "rounded", "circle", "diamond", "x"] {
-        qr.set_shape(shape); // "x" hits the default arm
+    for shape in ["square", "rounded", "circle", "diamond"] {
+        qr.set_shape(shape).unwrap();
     }
-    assert!(qr.to_svg(128).contains("<svg"));
-    assert!(!qr.to_png_bytes(128).is_empty());
-    assert!(!qr.to_jpg(128).is_empty());
-    // width 0 -> inner Err -> the binding's `unwrap_or_default` returns empty.
-    assert!(qr.to_png_bytes(0).is_empty());
-    assert!(qr.to_jpg(0).is_empty());
+    assert!(qr.to_svg(128).unwrap().contains("<svg"));
+    assert!(qr.to_png_bytes(128).unwrap().starts_with(b"\x89PNG"));
+    assert!(qr.to_jpg(128).unwrap().starts_with(b"\xff\xd8"));
+
+    assert!(qr.set_ec_level("x").unwrap_err().contains("L, M, Q, H"));
+    assert!(qr.set_shape("star").unwrap_err().contains("diamond"));
+    assert!(qr.to_png_bytes(0).is_err());
+    assert!(qr.to_jpg(0).is_err());
+    let long = WasmQRCode::new(&"x".repeat(3000));
+    assert_eq!(long.to_svg(128).unwrap_err(), "data too long");
+    assert_eq!(long.to_png_bytes(128).unwrap_err(), "data too long");
+    assert_eq!(long.to_jpg(128).unwrap_err(), "data too long");
 }
