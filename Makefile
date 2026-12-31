@@ -6,12 +6,13 @@
 # make install   put the program, its manual page and the licences under DESTDIR
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
-# make bench     how long each step takes
+# make bench     how long each step takes and the most memory, each with a limit
+# make wasm      the library as a module for browsers
 # make proofs    what is proved about the encoder, checked by Lean
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -77,6 +78,7 @@ names:
 	python3 -I scripts/check_unsafe.py
 	python3 -I scripts/check_links.py
 	python3 -I scripts/check_form.py
+	python3 -I scripts/check_plan.py
 	python3 -B -m unittest discover -q -s tests
 	python3 -I scripts/check_versions.py --readme ""
 
@@ -87,7 +89,7 @@ seeds:
 	bash scripts/check_seeds.sh
 
 fuzz:
-	@for target in draw encode; do \
+	@for target in draw encode payment; do \
 		mkdir -p fuzz/found/$$target; \
 		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
 			-max_total_time=60 -max_len=4000 || exit 1; \
@@ -98,7 +100,13 @@ coverage:
 	  --fail-under-lines 100 --fail-under-functions 100 --fail-under-regions 100
 
 bench:
-	RUSTFLAGS='--cfg fuzzing' cargo bench --target-dir target/bench
+	RUSTFLAGS='--cfg fuzzing' cargo bench --bench qrc --target-dir target/bench
+	cargo build --release --locked
+	python3 -I scripts/check_memory.py target/release/qrc
+
+wasm:
+	cargo rustc --lib --release --locked --features wasm --crate-type cdylib \
+		--target wasm32-unknown-unknown --target-dir target/wasm
 
 proofs:
 	! grep -rnwE 'sorry|admit|axiom|native_decide' proofs --include='*.lean' --exclude-dir=.lake

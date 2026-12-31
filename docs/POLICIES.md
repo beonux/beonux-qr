@@ -20,7 +20,7 @@ A function that can panic says so under "Panics" in its documentation. The drawi
 
 ## Dependencies
 
-Two direct ones: `image` with only the formats PNG, JPEG, GIF and ICO, and `miniz_oxide`; `wasm-bindgen` comes in only with the feature `wasm`. `dependency-baseline.txt` holds the number of packages in the lock files, and CI fails when it grows. `cargo deny` checks licences, sources and known faults.
+Two direct ones: `image` with only the formats PNG, JPEG, GIF and ICO, and `miniz_oxide`; `wasm-bindgen` comes in only with the feature `wasm`. `dependency-baseline.txt` holds the number of packages in the lock files, and CI fails when it grows. `miniz_oxide` stays at the version that `png` takes, so that there is one copy. `cargo deny` checks licences, sources and known faults.
 
 ## Platforms
 
@@ -33,6 +33,8 @@ CI runs the tests on Linux, macOS and Windows. The release also builds for the t
 | Unit and integration tests | Every line, function and region; all 160 pairs of version and level read back | A camera and a printed code |
 | Fuzz target `encode` | Random data at every level, read back | Pictures |
 | Fuzz target `draw` | The drawing functions with random sizes and data | Whether a scanner reads the result |
+| Fuzz target `payment` | Payment fields, refused or read back as given | Whether a bank accepts the payment |
+| Comparison with qrcodegen | The modules of all 160 pairs of version and level, for bytes | Digits, letters and mixed texts |
 | Lean proofs, Anneal | See below | The drawing, the masks, the order of the blocks |
 | `cargo deny`, `cargo audit` | Known faults, licences and sources of dependencies | Unknown faults |
 

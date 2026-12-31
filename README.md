@@ -88,7 +88,7 @@ cargo build --release
 
 | Feature | Default | Enables |
 | :--- | :---: | :--- |
-| `wasm` | no | `qrc::wasm`: bindings for browsers through `wasm-bindgen` |
+| `wasm` | no | `qrc::wasm`: bindings for browsers through `wasm-bindgen`; `make wasm` builds the module, and `wasm-bindgen --target web` writes the JavaScript for it |
 
 ---
 
@@ -270,7 +270,7 @@ assert!(svg.starts_with("<svg"));
 | `BusinessCard` | `payload::vcard` | vCard 3.0 |
 | `WifiNetwork` | `payload::wifi` | `WIFI:` text to join a network |
 | `MeCard` | `payload::mecard` | A short contact |
-| `MerchantPayment` | `payload::emvco` | EMVCo merchant payment with its check sum |
+| `MerchantPayment` | `payload::emvco` | EMVCo merchant payment with its check sum, or an error that names the field |
 
 ### Macros
 
@@ -343,8 +343,9 @@ make check      # format, clippy, tests, docs, licences, complexity, dependencie
 make coverage   # every line, function and region is reached by a test
 make proofs     # the Lean proofs
 make anneal     # the Anneal proof about the Rust code
-make fuzz       # both fuzz targets, one minute each (nightly)
-make bench      # how long each step takes
+make fuzz       # the three fuzz targets, one minute each (nightly)
+make bench      # how long each step takes and the most memory, with limits
+make wasm       # the module for browsers
 make licences   # every file names its licence
 ```
 

@@ -29,4 +29,4 @@ Say what happens, with which input and which version, and how to repeat it. One 
 
 ## How it is checked
 
-Tests that reach every line, two fuzz targets, `cargo deny`, `cargo audit` and the Lean proofs in `proofs/` run in CI. [`docs/POLICIES.md`](docs/POLICIES.md) says what each of them covers.
+Tests that reach every line, three fuzz targets, `cargo deny`, `cargo audit` and the Lean proofs in `proofs/` run in CI. [`docs/POLICIES.md`](docs/POLICIES.md) says what each of them covers.

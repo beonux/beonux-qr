@@ -1,9 +1,22 @@
 version: 2
 updates:
   - package-ecosystem: "cargo"
-    directory: "/"
+    directories:
+      - "/"
+      - "/fuzz"
     schedule:
       interval: "daily"
+    ignore:
+      # The crate `png` takes 0.8. With 0.9 there would be two copies of it;
+      # this rule goes when `png` moves on.
+      - dependency-name: "miniz_oxide"
+        versions: [">=0.9"]
+
+  # The image that ClusterFuzzLite builds in.
+  - package-ecosystem: "docker"
+    directory: "/.clusterfuzzlite"
+    schedule:
+      interval: "weekly"
 
   - package-ecosystem: "github-actions"
     directory: "/"

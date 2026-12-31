@@ -11,7 +11,8 @@
 //! * [`QRCode::blended_with`](crate::QRCode::blended_with) weaves a supplied
 //!   background image through the code's data modules while keeping finder
 //!   patterns, the quiet zone, and a centre dot in every module solid, so the
-//!   result stays scannable without any model at all.
+//!   result can be scanned with most pictures and without any model. A busy
+//!   one can still hide the code: test each result.
 //!
 //! Pair both with the highest error-correction level
 //! ([`with_ec_level`](crate::QRCode::with_ec_level) + `EcLevel::H`) so the
@@ -58,7 +59,7 @@ pub(crate) fn control_image(code: &QrCode, size: u32) -> RgbaImage {
     canvas
 }
 
-/// Weaves `background` into `code`, returning a branded, scannable image. The
+/// Weaves `background` into `code`, returning a branded image. The
 /// background is resized to the output dimensions; an empty background is
 /// treated as a blank light canvas.
 pub(crate) fn blend(code: &QrCode, background: &RgbaImage, opts: &BlendOptions) -> RgbaImage {

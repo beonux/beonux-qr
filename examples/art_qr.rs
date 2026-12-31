@@ -5,7 +5,7 @@
 //!
 //! A background (a procedural gradient here, or a file you pass in) shows
 //! through the data modules while finder patterns, the quiet zone, and a centre
-//! dot per module keep it scannable. High error correction keeps the blended
+//! dot per module help scanners. High error correction keeps the blended
 //! regions recoverable.
 //!
 //!   cargo run --example art_qr                 # procedural gradient background
@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     art.save("art_qr.png")?;
 
     println!(
-        "Wrote art_qr.png ({}x{}) — a scannable, image-blended QR code.",
+        "Wrote art_qr.png ({}x{}) — an image-blended QR code: test it with a phone.",
         art.width(),
         art.height()
     );

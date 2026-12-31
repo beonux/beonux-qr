@@ -126,7 +126,8 @@ impl QRCode {
     }
 
     /// Weaves a `background` image through the code's data modules, returning a
-    /// branded, scannable "art QR" with no model required.
+    /// branded "art QR" with no model required. Whether a scanner still reads it
+    /// depends on the picture: test each one.
     ///
     /// Finder patterns, the quiet zone, and a centre dot in every module stay
     /// solid; everything else blends the background toward the module colour by

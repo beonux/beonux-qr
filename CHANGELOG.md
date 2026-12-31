@@ -16,8 +16,17 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 * **A small program**: `qrc` writes a code as PNG, SVG or on the terminal, and reads the text where no other program can see it.
 * **Fewer packages**: two direct ones are left.
 
+### Security
+
+- **A payment field can no longer reach into the next one.** Up to 0.0.8 a merchant name of 100 characters or more could
+  set the amount of a payment code. `to_emvco` now returns an `EmvcoError` for a value that its field cannot hold.
+
 ### Added
 
+- Every version and level is compared with the codes of another encoder, qrcodegen, in the tests.
+- `make bench` has a limit for each step and for the memory of the widest picture, and fails above it.
+- A third fuzz target reads payments back.
+- `qrc` takes `-h`, `--help` in any place, and `--name=value`.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another tool, qrencode and the crate `qrcode` among them.
@@ -37,6 +46,16 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Fixed
 
+- **`qrc` wrote pictures too small to scan.** A PNG with fewer than two pixels for each module is now an error that names
+  the size it needs.
+- **`qrc` crashed on an argument that is not UTF-8.**
+- **A contact without `name()` had no `N` property**, which vCard 3.0 requires. The address of a website is no longer
+  escaped, which changed addresses with a comma or a semicolon.
+- **The macros needed `QRCode` to be imported.** They work by their path alone now.
+- **`from_translations` picked a random language** when neither the wanted one nor English was there. It takes the first in
+  alphabetical order.
+- **The browser module stopped for good on a text that is too long**, and took an unknown level or shape without a word.
+  Its functions throw the reason now.
 - **Pictures could often not be scanned.** `to_png`, `to_image`, `to_jpg`,
   `to_gif`, `resize` and `to_svg` with a shape drew the code without the
   quiet zone of four light modules that scanners need. All of them now have
@@ -54,6 +73,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Changed
 
+- **`MerchantPayment::to_emvco` returns a `Result`**, and `MerchantPayment` has no `Display` any more: a text that could be
+  wrong must not be written without a word.
 - **The oldest Rust is now 1.85** (was 1.89), the version of Debian Stable.
   The crate `image` goes back from 0.25.10 to 0.25.9 for it.
 - **Functions are named by what they return.** The old names still work and
