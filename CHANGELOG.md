@@ -10,8 +10,18 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ## [Unreleased]
 
+### Highlights
+
+* **An encoder of its own**: each step from text to code is tested, fuzzed and, as a model, proved.
+* **A small program**: `qrc` writes a code as PNG, SVG or on the terminal, and reads the text where no other program can see it.
+* **Fewer packages**: two direct ones are left.
+
 ### Added
 
+- A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
+  used and taken away on Debian, Ubuntu, Fedora and Arch Linux before a release.
+- `KEYS.asc` has the owner's keys, and `docs/VERIFYING.md` says how to check a commit, a tag and a file with them.
+- bash, fish and zsh offer the options on Tab.
 - `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
   report gets an answer within 14 days.
 - **The program `qrc`** (`cargo install qrc`): text from standard input,
