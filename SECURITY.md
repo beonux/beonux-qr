@@ -10,7 +10,7 @@ Only the latest release gets fixes.
 
 Use [GitHub's private vulnerability reporting](https://github.com/beonux/beonux-qr/security/advisories/new). Do not open a public issue.
 
-Say what happens, with which input and which version, and how to repeat it. One person maintains this project and answers as soon as possible, usually within a week. A confirmed fault is fixed in the next release, and the advisory names you if you like.
+Say what happens, with which input and which version, and how to repeat it. One person maintains this project and answers within 14 days. A confirmed fault is fixed in the next release, and the advisory names you if you like.
 
 ## What counts
 
