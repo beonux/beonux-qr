@@ -18,6 +18,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Added
 
+- `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another tool, qrencode and the crate `qrcode` among them.
 - CI checks the form of every page.

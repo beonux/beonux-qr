@@ -35,7 +35,10 @@ uninstall:
 		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish" \
 		"$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1" \
 		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
-	rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr"
+	rm -f "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr/MIT.txt" \
+		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr/Apache-2.0.txt"
+	@# A folder goes only when it is empty: what somebody else put there stays.
+	@rmdir "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" 2>/dev/null || true
 
 verify-install:
 	rm -rf target/stage
@@ -43,8 +46,12 @@ verify-install:
 	python3 -I scripts/check_install.py target/stage
 	python3 -I scripts/check_manual.py man/qrc.1 target/stage/usr/bin/qrc
 	python3 -I scripts/check_completions.py target/stage/usr/bin/qrc
+	@touch target/stage/usr/share/licenses/beonux-qr/of-somebody-else
+	$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	@rm target/stage/usr/share/licenses/beonux-qr/of-somebody-else # it stayed, or this fails
 	$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	python3 -I scripts/check_install.py target/stage --gone
+	@test ! -e target/stage/usr/share/licenses/beonux-qr
 
 fmt:
 	cargo fmt --all -- --check

@@ -16,6 +16,7 @@ ExclusiveArch:  x86_64 aarch64
 BuildRequires:  cargo >= 1.85
 BuildRequires:  gcc
 BuildRequires:  make
+BuildRequires:  python3
 
 %description
 The program qrc reads a text from standard input and writes its QR code as a
@@ -23,7 +24,9 @@ PNG, as an SVG or on the terminal. The text never stands in the command line,
 where other programs could read it.
 
 %prep
-%setup -q -b 1 -n qrc-%{version}
+%setup -q -n qrc-%{version}
+# The crates come after the source, because both bring a .cargo/config.toml.
+tar -C .. -xf %{SOURCE1}
 
 %build
 export CARGO_NET_OFFLINE=true RUSTFLAGS="--remap-path-prefix=$PWD=/usr/src/%{name}"
@@ -36,6 +39,8 @@ cargo test --frozen
 %install
 export CARGO_NET_OFFLINE=true RUSTFLAGS="--remap-path-prefix=$PWD=/usr/src/%{name}"
 make install PREFIX=%{_prefix} DESTDIR=%{buildroot}
+# Most crates ask that their licence goes along with the program.
+python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/crates.txt
 
 %files
 %license %{_datadir}/licenses/%{name}

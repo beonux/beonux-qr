@@ -9,7 +9,7 @@ arch=('x86_64' 'aarch64')
 url='https://github.com/beonux/beonux-qr'
 license=('MIT OR Apache-2.0')
 depends=('gcc-libs' 'glibc')
-makedepends=('cargo')
+makedepends=('cargo' 'python')
 # Cargo strips the program.
 options=('!debug' '!lto')
 source=("$url/releases/download/v$pkgver/qrc-$pkgver.tar.gz"
@@ -38,4 +38,6 @@ check() {
 package() {
     _enter
     make install PREFIX=/usr DESTDIR="$pkgdir"
+    # Most crates ask that their licence goes along with the program.
+    python3 -I scripts/crate_licences.py > "$pkgdir/usr/share/licenses/$pkgname/crates.txt"
 }
