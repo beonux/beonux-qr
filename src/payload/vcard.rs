@@ -1,10 +1,10 @@
-// Copyright © 2022-2026 QR Code Library (QRC). All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Business-card (vCard) payloads.
 //!
-//! [`BusinessCard`] builds an [RFC 6350](https://www.rfc-editor.org/rfc/rfc6350)
-//! / vCard 3.0 string that QR scanners recognise as a contact, prompting "add
+//! [`BusinessCard`] builds a vCard 3.0 string
+//! ([RFC 2426](https://www.rfc-editor.org/rfc/rfc2426)) that QR scanners recognise as a contact, prompting "add
 //! to contacts" rather than showing raw text. Encode the result like any other
 //! string:
 //!
@@ -21,9 +21,9 @@
 //! assert!(qr.try_to_qrcode().is_ok());
 //! ```
 
-/// Escapes a value for inclusion in a vCard property per RFC 6350 §3.4:
+/// Escapes a value for inclusion in a vCard property per RFC 2426 §5:
 /// backslash, comma and semicolon are escaped, and newlines become `\n`.
-fn escape(value: &str) -> String {
+pub(super) fn escape(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for ch in value.chars() {
         match ch {
@@ -138,24 +138,28 @@ impl BusinessCard {
     pub fn to_vcard(&self) -> String {
         let mut s = String::from("BEGIN:VCARD\r\nVERSION:3.0\r\n");
 
-        // Structured name (N): Family;Given;;;
-        if self.first_name.is_some() || self.last_name.is_some() {
-            let last = self.last_name.as_deref().unwrap_or_default();
-            let first = self.first_name.as_deref().unwrap_or_default();
-            s.push_str(&format!("N:{};{};;;\r\n", escape(last), escape(first)));
-        }
+        // Structured name (N): Family;Given;;; and vCard 3.0 requires it, so
+        // without the parts the whole name stands in the first.
+        let last = self.last_name.as_ref().unwrap_or(&self.full_name);
+        let first = self.first_name.as_deref().unwrap_or_default();
+        s.push_str(&format!("N:{};{};;;\r\n", escape(last), escape(first)));
 
         s.push_str(&format!("FN:{}\r\n", escape(&self.full_name)));
 
         for (prop, value) in [
             ("ORG", &self.organization),
             ("TITLE", &self.title),
-            ("URL", &self.url),
             ("NOTE", &self.note),
         ] {
             if let Some(v) = value {
                 s.push_str(&format!("{prop}:{}\r\n", escape(v)));
             }
+        }
+        if let Some(url) = &self.url {
+            // An address, not a text: nothing is escaped (RFC 2426, 3.6.8).
+            // It has no control characters, and a line ending would end it.
+            let url = url.replace(char::is_control, "");
+            s.push_str(&format!("URL:{url}\r\n"));
         }
         if let Some(phone) = &self.phone {
             s.push_str(&format!("TEL;TYPE=CELL:{}\r\n", escape(phone)));

@@ -1,6 +1,12 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Element: MeCard contact payloads — `MeCard`.
 //!
 //! Run: `cargo run --example mecard`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use qrc::payload::mecard::MeCard;
 use qrc::QRCode;

@@ -1,18 +1,21 @@
-# Release Pipeline — build cross-platform binaries and publish on tag push
+# A signed tag builds the program for every target, makes a draft of a release, and publishes the
+# crate. Started by hand, or by a pull request that changes these files, this is a trial: the same
+# files, kept with the run, and nothing else.
 
 name: Release
 
 on:
   push:
     tags: ["v*"]
-  # A pull request that changes this file builds every target, so a
-  # broken build shows before a tag; Release and Publish stay tag-only.
+    branches: ["night/**"]
+    paths: [".github/workflows/release.yml", "scripts/release.sh", "scripts/release_notes.py", "scripts/sbom.py", "scripts/cyclonedx.py", "scripts/crate_licences.py", "scripts/try_package.sh", "pkg/**", "Makefile"]
   pull_request:
-    paths: [".github/workflows/release.yml"]
+    paths: [".github/workflows/release.yml", "scripts/release.sh", "scripts/release_notes.py", "scripts/sbom.py", "scripts/cyclonedx.py", "scripts/crate_licences.py", "scripts/try_package.sh", "pkg/**", "Makefile"]
+  workflow_dispatch:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Read-only by default; a job that writes asks for it itself.
 permissions:
@@ -22,7 +25,50 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  gate:
+    name: The tag is right
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to ask how the checks of this commit ended
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every file names the same version
+        run: python3 -I scripts/check_versions.py --readme ""
+      - name: The tag is signed and names that version, and all checks of its commit passed
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repository="repos/$GITHUB_REPOSITORY"
+          test "$GITHUB_REF_NAME" = "v$(python3 -I scripts/check_versions.py --print)"
+          tag=$(gh api "$repository/git/ref/tags/$GITHUB_REF_NAME" --jq 'select(.object.type == "tag").object.sha')
+          test "$(gh api "$repository/git/tags/$tag" --jq .verification.verified)" = true
+          runs=$(gh api "$repository/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
+          test "$runs" -gt 0
+
+  source:
+    name: Source and list of parts
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: scripts/release.sh qrc source
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-source
+          path: dist/
+          retention-days: 7
+
   build:
+    needs: gate
     name: Build (${{ matrix.target }})
 
     strategy:
@@ -105,20 +151,20 @@ jobs:
 
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ matrix.target }}
 
       - name: Install cross
-        uses: taiki-e/install-action@cross
+        uses: taiki-e/install-action@fb39d18318c0d304f161f9407bbb31b53c6039e9 # cross
 
       # The runner's MinGW is 64-bit only; the 32-bit linker comes from
       # the MSYS2 install the Windows image ships.
@@ -145,64 +191,113 @@ jobs:
 
       - name: Package binary
         run: |
-          mkdir -p target/package
-          tar czf target/package/${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release .
+          stage="target/package/qrc-$TARGET"
+          mkdir -p "$stage"
+          suffix=""
+          case "$TARGET" in *windows*) suffix=".exe" ;; esac
+          cp "target/$TARGET/release/qrc$suffix" README.md LICENSE-APACHE LICENSE-MIT "$stage/"
+          tar czf "target/package/$TARGET.tar.gz" -C target/package "qrc-$TARGET"
         shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.target }}.tar.gz
+          name: part-${{ matrix.target }}
           path: target/package/${{ matrix.target }}.tar.gz
 
-  release:
-    name: Release
-    needs: [build]
-    if: startsWith(github.ref, 'refs/tags/')
+  sums:
+    name: Checksums
+    needs: [source, build]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
+    timeout-minutes: 5
     steps:
-      - name: Checkout sources
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-
-      - name: Extract version from tag
-        id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-        shell: bash
-
-      - name: Download all artifacts
-        uses: actions/download-artifact@v8
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: artifacts/
+          pattern: part-*
+          path: dist/
+          merge-multiple: true
+      - run: scripts/release.sh qrc sums
+      - name: What the page of the release will say
+        run: scripts/release.sh qrc notes >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          retention-days: 7
 
-      - name: Generate changelog
+  # Each package is built, installed, used and taken away on its own system.
+  packages:
+    name: Package (${{ matrix.system }})
+    needs: sums
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: Debian
+            image: debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+          - system: Ubuntu
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+          - system: Fedora
+            image: fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
+          - system: Arch Linux
+            image: archlinux:base-devel@sha256:b24d40a3edadc14246e3a45f250e92e4f3b64a2ba56d0ba9af91e22e3f5f9dd8
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist/
+      - name: Build, install, ask and take away
+        env:
+          IMAGE: ${{ matrix.image }}
         run: |
-          {
-            echo "## Release v${{ steps.version.outputs.version }} — $(date +'%Y-%m-%d')"
-            echo ""
-            PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD)
-            git log --pretty=format:'- %s' --reverse "${PREV_TAG}..HEAD"
-            echo ""
-          } > CHANGELOG.md
-        shell: bash
+          version=$(python3 -I scripts/check_versions.py --print)
+          docker run --rm -v "$PWD/dist:/dist:ro" -v "$PWD/scripts:/scripts:ro" "$IMAGE" \
+            /scripts/try_package.sh /dist beonux-qr qrc "$version" qrc "qrc $version" --version
 
-      - name: Create release
-        uses: softprops/action-gh-release@v3
+  release:
+    name: Draft of the release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the draft
+      id-token: write # who built the files
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: QR Code (QRC) v${{ steps.version.outputs.version }}
-          body_path: CHANGELOG.md
-          draft: true
-          files: artifacts/**/*.tar.gz
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist/
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f "tag_name=$GITHUB_REF_NAME" --jq .body > "$RUNNER_TEMP/changes.md"
+          scripts/release.sh qrc notes "$RUNNER_TEMP/changes.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "qrc ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" dist/*
 
   crate:
     name: Publish to crates.io
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/')
+    # Never from a run that was started by hand, not even from one on a tag.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -211,13 +306,13 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       # Trusted publishing: swaps this job's GitHub OIDC identity for a
       # temporary crates.io token, revoked by the action's post step when
@@ -225,7 +320,7 @@ jobs:
       # crate (repo + release.yml).
       - name: Authenticate with crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
 
       - name: Publish
         run: cargo publish

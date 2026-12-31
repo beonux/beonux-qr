@@ -1,4 +1,4 @@
-// Copyright © 2022-2026 QR Code Library (QRC). All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Offline "art QR" primitives.
@@ -8,25 +8,21 @@
 //! * [`QRCode::to_control_image`](crate::QRCode::to_control_image) exports a
 //!   clean, high-contrast, square control image — the input a Stable Diffusion
 //!   QR ControlNet (e.g. *QR Code Monster*) expects.
-//! * [`QRCode::blend_image`](crate::QRCode::blend_image) weaves a supplied
+//! * [`QRCode::blended_with`](crate::QRCode::blended_with) weaves a supplied
 //!   background image through the code's data modules while keeping finder
 //!   patterns, the quiet zone, and a centre dot in every module solid, so the
-//!   result stays scannable without any model at all.
+//!   result can be scanned with most pictures and without any model. A busy
+//!   one can still hide the code: test each result.
 //!
 //! Pair both with the highest error-correction level
 //! ([`with_ec_level`](crate::QRCode::with_ec_level) + `EcLevel::H`) so the
 //! blended regions stay recoverable.
 
+use crate::render::{draw_scaled, full_width, in_finder, QUIET, WHITE};
+use crate::QrCode;
 use image::{imageops, ImageBuffer, Rgba, RgbaImage};
-use qrcode::{Color, QrCode};
 
-/// Quiet-zone width, in modules (the QR specification mandates 4).
-const QUIET: u32 = 4;
-
-const BLACK: [u8; 4] = [0, 0, 0, 255];
-const WHITE: [u8; 4] = [255, 255, 255, 255];
-
-/// Tuning for [`QRCode::blend_image`](crate::QRCode::blend_image).
+/// Tuning for [`QRCode::blended_with`](crate::QRCode::blended_with).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BlendOptions {
     /// Pixels per module in the output image.
@@ -50,96 +46,58 @@ impl Default for BlendOptions {
     }
 }
 
-/// Renders `code` to a square, centred, high-contrast control image with a
-/// generous quiet zone. The modules are integer-scaled to fill `size` as
-/// closely as possible; if they cannot fit, the canvas grows to the next whole
-/// module rather than distorting them.
+/// Renders `code` to a square, centred, high-contrast control image. The
+/// modules are integer-scaled to fill `size` as closely as possible; if they
+/// cannot fit, the canvas grows rather than distorting them.
+#[allow(clippy::cast_possible_truncation)] // at most 185 modules
 pub(crate) fn control_image(code: &QrCode, size: u32) -> RgbaImage {
-    let n = code.width() as u32;
-    let total = n + 2 * QUIET;
-    let module_px = (size / total).max(1);
-    let qr_dim = module_px * total;
-    let dim = size.max(qr_dim);
-    let offset = (dim - qr_dim) / 2;
-
-    let mut img: RgbaImage = ImageBuffer::from_pixel(dim, dim, Rgba(WHITE));
-    for y in 0..n {
-        for x in 0..n {
-            if code[(x as usize, y as usize)] != Color::Dark {
-                continue;
-            }
-            let px0 = offset + (x + QUIET) * module_px;
-            let py0 = offset + (y + QUIET) * module_px;
-            for dy in 0..module_px {
-                for dx in 0..module_px {
-                    img.put_pixel(px0 + dx, py0 + dy, Rgba(BLACK));
-                }
-            }
-        }
-    }
-    img
+    let picture = draw_scaled(code, (size / full_width(code) as u32).max(1));
+    let side = size.max(picture.width());
+    let edge = i64::from((side - picture.width()) / 2);
+    let mut canvas = ImageBuffer::from_pixel(side, side, WHITE);
+    imageops::replace(&mut canvas, &picture, edge, edge);
+    canvas
 }
 
-/// Weaves `background` into `code`, returning a branded, scannable image. The
+/// Weaves `background` into `code`, returning a branded image. The
 /// background is resized to the output dimensions; an empty background is
 /// treated as a blank light canvas.
 pub(crate) fn blend(code: &QrCode, background: &RgbaImage, opts: &BlendOptions) -> RgbaImage {
-    let n = code.width() as u32;
-    let total = n + 2 * QUIET;
-    let m = opts.module_size.max(1);
-    let dim = total * m;
-
-    let bg: RgbaImage = if background.width() == 0 || background.height() == 0 {
-        ImageBuffer::from_pixel(dim, dim, Rgba(WHITE))
-    } else {
-        imageops::resize(background, dim, dim, imageops::FilterType::Lanczos3)
-    };
-
-    let mut out: RgbaImage = ImageBuffer::new(dim, dim);
-    let center = (m as f32 - 1.0) / 2.0;
-    let dot_r = m as f32 * opts.dot_ratio.clamp(0.0, 1.0) / 2.0;
-
-    for my in 0..total {
-        for mx in 0..total {
-            let is_quiet = mx < QUIET || my < QUIET || mx >= QUIET + n || my >= QUIET + n;
-            let (dx_mod, dy_mod) = (mx.wrapping_sub(QUIET), my.wrapping_sub(QUIET));
-            let dark_module = !is_quiet && code[(dx_mod as usize, dy_mod as usize)] == Color::Dark;
-            let finder = !is_quiet && in_finder(dx_mod as usize, dy_mod as usize, n as usize);
-            let tint = if dark_module { BLACK } else { WHITE };
-
-            for dy in 0..m {
-                for dx in 0..m {
-                    let (px, py) = (mx * m + dx, my * m + dy);
-                    let pixel = if is_quiet || finder {
-                        Rgba(tint)
-                    } else {
-                        let ddx = dx as f32 - center;
-                        let ddy = dy as f32 - center;
-                        if (ddx * ddx + ddy * ddy).sqrt() <= dot_r {
-                            Rgba(tint) // solid centre dot
-                        } else {
-                            mix(*bg.get_pixel(px, py), tint, opts.strength)
-                        }
-                    };
-                    out.put_pixel(px, py, pixel);
-                }
-            }
+    let size = opts.module_size.max(1);
+    let mut picture = draw_scaled(code, size);
+    if background.width() == 0 || background.height() == 0 {
+        return picture;
+    }
+    let side = picture.width();
+    let background = imageops::resize(background, side, side, imageops::FilterType::Lanczos3);
+    for (x, y, pixel) in picture.enumerate_pixels_mut() {
+        let module = ((x / size) as usize, (y / size) as usize);
+        if is_data(module, code.width()) && !in_dot((x % size, y % size), size, opts.dot_ratio) {
+            *pixel = mix(*background.get_pixel(x, y), *pixel, opts.strength);
         }
     }
-    out
+    picture
 }
 
-/// Whether data coordinate `(x, y)` lies in one of the three 7×7 finder
-/// patterns, which are always rendered solidly so detection stays robust.
-fn in_finder(x: usize, y: usize, size: usize) -> bool {
-    const F: usize = 7;
-    let (left, right) = (x < F, x >= size - F);
-    let (top, bottom) = (y < F, y >= size - F);
-    (top && (left || right)) || (bottom && left)
+/// Whether a pixel of a module `size` wide lies in its solid middle.
+#[allow(clippy::cast_precision_loss)] // a module is a few pixels wide
+fn in_dot((x, y): (u32, u32), size: u32, ratio: f32) -> bool {
+    let away = |p: u32| p as f32 + 0.5 - size as f32 / 2.0;
+    away(x).hypot(away(y)) <= size as f32 * ratio.clamp(0.0, 1.0) / 2.0
+}
+
+/// Whether a module, counted from the edge of the quiet zone, may carry the
+/// picture: not the quiet zone, and not a finder pattern.
+fn is_data((x, y): (usize, usize), width: usize) -> bool {
+    match (x.checked_sub(QUIET), y.checked_sub(QUIET)) {
+        (Some(x), Some(y)) => x < width && y < width && !in_finder(x, y, width),
+        _ => false,
+    }
 }
 
 /// Linearly blends `bg` toward `tint` by `strength`.
-fn mix(bg: Rgba<u8>, tint: [u8; 4], strength: f32) -> Rgba<u8> {
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // 0 to 255
+fn mix(bg: Rgba<u8>, tint: Rgba<u8>, strength: f32) -> Rgba<u8> {
     let s = strength.clamp(0.0, 1.0);
     let ch = |b: u8, t: u8| ((1.0 - s) * f32::from(b) + s * f32::from(t)) as u8;
     Rgba([

@@ -1,11 +1,17 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Minimal xtask runner for the qrc workspace.
 //!
 //! Usage: `cargo xtask <task>`
 //!
 //! Available tasks:
-//!   ci      — Run the full CI pipeline (fmt check, clippy, tests)
-//!   test    — Run tests
-//!   clippy  — Run clippy lints
+//!   ci      `make check`: all that must pass before a push
+//!   test    the tests
+//!   clippy  the lints
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use std::{
     env,
@@ -15,7 +21,7 @@ use std::{
 fn main() {
     let task = env::args().nth(1).unwrap_or_default();
     let result = match task.as_str() {
-        "ci" => ci(),
+        "ci" => run("make", &["check"]),
         "test" => run("cargo", &["test", "--all-features"]),
         "clippy" => run(
             "cargo",
@@ -37,23 +43,6 @@ fn main() {
         eprintln!("Task failed: {e}");
         process::exit(1);
     }
-}
-
-fn ci() -> Result<(), String> {
-    run("cargo", &["fmt", "--all", "--", "--check"])?;
-    run(
-        "cargo",
-        &[
-            "clippy",
-            "--all-targets",
-            "--all-features",
-            "--",
-            "-D",
-            "warnings",
-        ],
-    )?;
-    run("cargo", &["test", "--all-features"])?;
-    Ok(())
 }
 
 fn run(cmd: &str, args: &[&str]) -> Result<(), String> {

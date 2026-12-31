@@ -1,12 +1,18 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Offline "art QR": blend an image through the code — no AI model needed.
 //!
 //! A background (a procedural gradient here, or a file you pass in) shows
 //! through the data modules while finder patterns, the quiet zone, and a centre
-//! dot per module keep it scannable. High error correction keeps the blended
+//! dot per module help scanners. High error correction keeps the blended
 //! regions recoverable.
 //!
 //!   cargo run --example art_qr                 # procedural gradient background
 //!   cargo run --example art_qr -- photo.png    # your own background
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use image::{ImageBuffer, Rgba, RgbaImage};
 use qrc::{BlendOptions, EcLevel, QRCode};
@@ -25,11 +31,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         strength: 0.7,
         ..BlendOptions::default()
     };
-    let art = qr.blend_image(&background, &opts);
+    let art = qr.blended_with(&background, &opts);
     art.save("art_qr.png")?;
 
     println!(
-        "Wrote art_qr.png ({}x{}) — a scannable, image-blended QR code.",
+        "Wrote art_qr.png ({}x{}) — an image-blended QR code: test it with a phone.",
         art.width(),
         art.height()
     );

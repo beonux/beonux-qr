@@ -1,4 +1,4 @@
-// Copyright © 2022-2026 QR Code Library (QRC). All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Structured payload builders.
@@ -9,11 +9,30 @@
 //! dependencies.
 
 pub mod emvco;
+pub mod event;
+pub mod link;
 pub mod mecard;
+pub mod message;
 pub mod vcard;
 pub mod wifi;
 
-pub use emvco::{MerchantAccount, MerchantPayment};
+pub use emvco::{EmvcoError, MerchantAccount, MerchantPayment};
+pub use event::Event;
+pub use link::ProductLink;
 pub use mecard::MeCard;
 pub use vcard::BusinessCard;
 pub use wifi::{WifiNetwork, WifiSecurity};
+
+/// `text` for a part of an address: all but letters, digits and `-._~` as
+/// `%XX` (RFC 3986).
+fn percent(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}

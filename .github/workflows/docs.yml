@@ -28,10 +28,15 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@bc5f32fbf640915cb3fb56a9cf907f308f80fcc6 # v0.0.8
     with:
       type: rust
       redirect-crate: qrc
       host: cloudflare
+      worker-name: qrclib-docs
       domain: docs.qrclib.com
-    secrets: inherit
+    # GitHub does not hand inherited secrets to a workflow of another
+    # owner, so each one is named.
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Add a watermark image to a QR code.
 //!
@@ -7,6 +7,9 @@
 //! corner of a QR code, useful for branding while keeping scannability.
 //!
 //! Run: `cargo run --example watermark`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;

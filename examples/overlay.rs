@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Overlay a logo on top of a QR code.
 //!
@@ -8,6 +8,9 @@
 //! remain scannable.
 //!
 //! Run: `cargo run --example overlay`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -38,8 +41,8 @@ fn main() {
         });
 
         // ── Overlay using the method ───────────────────────────────────
-        support::task_with_output("Overlay logo via QRCode::overlay_image", || {
-            let img = qr.overlay_image(&logo);
+        support::task_with_output("Overlay logo via QRCode::overlaid_with", || {
+            let img = qr.overlaid_with(&logo);
             let (w, h) = img.dimensions();
             img.save(dir.join("overlay_method.png")).unwrap();
             vec![

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
 //! Export a ControlNet-ready control image.
 //!
 //! Feed `control.png` to Stable Diffusion + a QR ControlNet (e.g. *QR Code
@@ -5,6 +8,9 @@
 //! correction gives the model the most room to hide art behind.
 //!
 //!   cargo run --example control_image
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 use qrc::{EcLevel, QRCode};
 

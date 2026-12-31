@@ -4,71 +4,99 @@
   <img src="https://cloudcdn.pro/qrc/v1/logos/qrc.svg" alt="QRC logo" width="128" />
 </p>
 
-<h1 align="center">QR Code Library (QRC)</h1>
+<h1 align="center">QRC</h1>
 
 <p align="center">
-  <strong>Generate and style QR codes as PNG, JPG, GIF, and SVG — fast, dependency-light, and 100% safe Rust.</strong>
+  Text in, QR code out: PNG, JPEG, GIF, SVG or your terminal. A Rust library and a program, with zero <code>unsafe</code> code.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sebastienrousseau/qrc/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/qrc/ci.yml?style=for-the-badge&logo=github" alt="Build" /></a>
-  <a href="https://crates.io/crates/qrc"><img src="https://img.shields.io/crates/v/qrc.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Crates.io" /></a>
-  <a href="https://docs.rs/qrc"><img src="https://img.shields.io/badge/docs.rs-qrc-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs.rs" /></a>
-  <a href="https://lib.rs/crates/qrc"><img src="https://img.shields.io/badge/lib.rs-v0.0.8-orange.svg?style=for-the-badge" alt="lib.rs" /></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/crates/l/qrc.svg?style=for-the-badge" alt="License" /></a>
+  <a href="https://github.com/beonux/beonux-qr/actions"><img src="https://img.shields.io/github/actions/workflow/status/beonux/beonux-qr/ci.yml?branch=main&style=for-the-badge&label=build&logo=github" alt="Build" /></a>
+  <a href="https://crates.io/crates/qrc"><img src="https://img.shields.io/crates/v/qrc.svg?style=for-the-badge&color=fc8d62&logo=rust" alt="Registry" /></a>
+  <a href="https://docs.rs/qrc"><img src="https://img.shields.io/badge/docs.rs-qrc-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" /></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" /></a>
+  <a href="docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.85-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.85" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-qr"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-qr?style=for-the-badge&label=scorecard" alt="OpenSSF Scorecard" /></a>
+  <a href="https://www.bestpractices.dev/projects/19059"><img src="https://img.shields.io/cii/percentage/19059?style=for-the-badge&amp;label=OpenSSF%20Best%20Practices&amp;logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
 </p>
 
 ---
 
 ## Contents
 
-- [Install](#install) — add it and start generating
-- [Quick Start](#quick-start) — a QR code in 4 lines
-- [Overview](#overview) — what QRC does
-- [Features](#features) — v0.0.6 capability matrix
-- [Library Usage](#library-usage) — formats, styling, watermarks
-- [Structured Payloads](#structured-payloads) — vCard, Wi-Fi, MeCard, EMVCo
-- [Macros](#macros) — 11 convenience macros
-- [Examples](#examples) — 20 focused examples
-- [Development](#development) — build, test, lint
-- [Security](#security) — safety guarantees
-- [Documentation](#documentation)
+**Getting started**
+
+- [Install](#install): Cargo, source, the program
+- [Requirements](#requirements): toolchain floor, platforms
+- [Quick Start](#quick-start): a code in four lines
+
+**The beonux-qr ecosystem**
+
+- [The beonux-qr ecosystem](#the-beonux-qr-ecosystem): the repositories around this one
+
+**Library reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance): what is supported and what is not
+- [Ecosystem comparison](#ecosystem-comparison): how the crate compares with its neighbours
+- [Benchmarks](#benchmarks): measured numbers with the host stated
+- [Features](#features): drawing, styling, payloads, macros
+- [Configuration](#configuration): level, shape, limits
+- [Examples](#examples): runnable example index
+
+**Operational**
+
+- [When not to use QRC](#when-not-to-use-qrc): limitations
+- [Development](#development): make targets, fuzzing, proofs, CI
+- [Security](#security): guarantees and what they rest on
+- [Documentation](#documentation): all reference docs
+- [Stability guarantees](#stability-guarantees): versions, output, minimum toolchain
 - [License](#license)
 
 ---
 
 ## Install
 
-```toml
-[dependencies]
-qrc = "0.0.8"
-```
+### As a Rust library
 
-…or from the command line:
+The repository is `beonux-qr`; the crate and the program are called `qrc`.
 
 ```bash
 cargo add qrc
 ```
 
-### Cargo features
+### As a program, from 0.0.9 on
 
-| Feature  | Default | Pulls in                         | Adds                                               |
-| :------- | :-----: | :------------------------------- | :------------------------------------------------- |
-| *(core)* |    ✓    | `image`, `qrcode`, `miniz_oxide` | QR generation, PNG/JPG/GIF/SVG, payloads, macros   |
-| `wasm`   |         | `wasm-bindgen`, `js-sys`         | WebAssembly bindings (`qrc::wasm`) for the browser |
+Version 0.0.8 on crates.io is the library alone. Until 0.0.9 is there, build the program from source.
 
-The core API needs **no default features**. The `image` dependency is compiled
-with only the `png`, `jpeg`, `gif`, and `ico` codecs, keeping the tree lean.
+```bash
+cargo install qrc
+printf 'https://example.com' | qrc                     # on the terminal
+printf 'https://example.com' | qrc --format svg > code.svg
+```
+
+The text comes only from standard input, because every program on a computer can read the command lines of the others, and a Wi-Fi code holds a password. `qrc --help` lists the options.
 
 ### Build from source
 
 ```bash
-git clone https://github.com/sebastienrousseau/qrc.git
-cd qrc
+git clone --branch feat/v0.0.9 https://github.com/beonux/beonux-qr.git
+cd beonux-qr
 cargo build --release
 ```
 
-Requires **Rust 1.89.0+** (MSRV). Tested on Linux, macOS, and Windows.
+### Cargo features
+
+| Feature | Default | Enables |
+| :--- | :---: | :--- |
+| `wasm` | no | `qrc::wasm`: bindings for browsers through `wasm-bindgen`; `make wasm` builds the module, and `wasm-bindgen --target web` writes the JavaScript for it |
+
+---
+
+## Requirements
+
+- **Rust 1.85 or newer,** the version of Debian Stable. `rust-version` in `Cargo.toml` is the floor, and a CI job builds on exactly 1.85.1 ([`docs/POLICIES.md`](docs/POLICIES.md)).
+- **Linux, macOS or Windows.** CI runs the tests on all three.
+- **The standard library.** The crate is not `no_std`.
 
 ---
 
@@ -77,307 +105,335 @@ Requires **Rust 1.89.0+** (MSRV). Tested on Linux, macOS, and Windows.
 ```rust
 use qrc::QRCode;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Build a QR code from any string.
-    let qr = QRCode::from_string("https://example.com".to_string());
+let code = QRCode::from_string("https://example.com".to_string());
 
-    // `to_png` returns an `ImageBuffer`, so it has `.save`.
-    qr.to_png(512).save("qrcode.png")?;
+let svg: String = code.to_svg(512);
+let png: Vec<u8> = code.to_png_bytes(512).expect("a PNG in memory");
+println!("{}", code.to_terminal());
 
-    // `to_svg` returns a `String` — write it yourself (scales infinitely).
-    std::fs::write("qrcode.svg", qr.to_svg(512))?;
-
-    Ok(())
-}
+assert!(svg.starts_with("<svg") && png.starts_with(b"\x89PNG"));
 ```
+
+Every picture has the light border of four modules that scanners need, inside the width you ask for.
 
 ---
 
-## Overview
+## The beonux-qr ecosystem
 
-QRC turns strings, byte vectors, or raw data into QR code images. It renders to
-four formats, lets you pick the error-correction level and module shape, and
-ships builders for structured payloads (contacts, Wi-Fi, payments) — all with
-zero `unsafe`.
+Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, or read the [USB guide](https://github.com/beonux/beonux-core/blob/main/docs/LIVE-ISO.md) to try it on your computer.
 
-- **4 output formats** — PNG, JPG, GIF, SVG
-- **Styling** — 4 error-correction levels and 4 module shapes
-- **Structured payloads** — vCard, Wi-Fi, MeCard, EMVCo merchant payments
-- **Colour customisation** — any RGBA colour for dark modules
-- **Watermarks & overlays** — corner watermark or centre logo
-- **Batch generation** — many codes in one call
-- **Zero unsafe code** — `#![forbid(unsafe_code)]` crate-wide
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [beonux.github.io](https://github.com/beonux/beonux.github.io) | The website, beonux.com. | Discover |
+| [beonux-wiki](https://github.com/beonux/beonux-wiki) | The handbook, from the first start to troubleshooting. | Discover |
+| [beonux-typography](https://github.com/beonux/beonux-typography) | How Beonux uses type, as a website in English and French. | Discover |
+| [beonux-core](https://github.com/beonux/beonux-core) | The system image, its installer and its image tests. | Install |
+| [beonux-mac](https://github.com/beonux/beonux-mac) | A Mac app that puts Beonux beside macOS. In preparation. | Install |
+| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. Archived: beonux-core does this now. | Install |
+| [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. Archived: beonux-core does this now. | Install |
+| [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
+| [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
+| [beonux-settings](https://github.com/beonux/beonux-settings) | System Settings, one app for every setting. | Desktop |
+| [beonux-ai](https://github.com/beonux/beonux-ai) | The offline assistant, off until you turn it on. | Desktop |
+| [beonux-fonts](https://github.com/beonux/beonux-fonts) | Beonux Sans, its terminal cut, and fonts for other languages. | Desktop |
+| [beonux-icons](https://github.com/beonux/beonux-icons) | The icons, for light and dark. | Desktop |
+| [beonux-wallpapers](https://github.com/beonux/beonux-wallpapers) | The wallpapers, each for light and dark. | Desktop |
+| [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | The picture while the computer starts. | Desktop |
+| [beonux-common](https://github.com/beonux/beonux-common) | The code that the Beonux apps share. In preparation. | Apps |
+| [beonux-preview](https://github.com/beonux/beonux-preview) | Pictures and PDF files. In preparation. | Apps |
+| [beonux-video](https://github.com/beonux/beonux-video) | Video Player. In preparation. | Apps |
+| [beonux-music](https://github.com/beonux/beonux-music) | Audio Player. In preparation. | Apps |
+| [beonux-terminal](https://github.com/beonux/beonux-terminal) | Terminal, for people who type commands. In preparation. | Apps |
+| [beonux-calculator](https://github.com/beonux/beonux-calculator) | Calculator, with exact fractions, units and a list of sums. In preparation. | Apps |
+| [beonux-calendar](https://github.com/beonux/beonux-calendar) | Calendar, kept in one file on the computer. In preparation. | Apps |
+| [beonux-clock](https://github.com/beonux/beonux-clock) | Clock: world times, alarms, a stopwatch and timers. In preparation. | Apps |
+| [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
+| [beonux-passkey](https://github.com/beonux/beonux-passkey) | Passkeys kept on the computer. In preparation. | System |
+| [beonux-decisions](https://github.com/beonux/beonux-decisions) | The rules for updates and for going back, with their proofs. | System |
+| [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Updates: look for one, try it, keep it or go back. | Maintenance |
+| [beonux-recovery](https://github.com/beonux/beonux-recovery) | Tools that repair a computer that does not start. | Maintenance |
+| [beonux-press](https://github.com/beonux/beonux-press) | Pictures, artwork and facts for reviewers. | Project |
+| [beonux-inventory](https://github.com/beonux/beonux-inventory) | Search everything that Beonux is made of. | System |
+| [beonux-i18n](https://github.com/beonux/beonux-i18n) | The words of every translation, their style rules and one check. | Project |
+| [.github](https://github.com/beonux/.github) | The page of the organisation and the rules of the community. | Project |
+
+---
+
+## Capabilities at a glance
+
+| Area | Capability | Status |
+| :--- | :--- | :--- |
+| Codes | QR code model 2, versions 1 to 40, levels L, M, Q and H | Supported |
+| Data | Digits, alphanumeric and bytes, mixed so that the code is as small as it can be | Supported |
+| Data | UTF-8 marked as such (ECI 26) | Supported |
+| Data | Kanji mode, FNC1, structured append, other character sets | Not supported |
+| Codes | Micro QR, rMQR | Not supported |
+| Output | PNG, JPEG, GIF, SVG, terminal, single modules | Supported |
+| Style | Four module shapes, dark colour, logo in the centre, watermark | Supported |
+| Payloads | vCard, Wi-Fi, MeCard, EMVCo merchant payment | Supported |
+| Reading | Finding codes in photographs | Not supported |
+
+---
+
+## Ecosystem comparison
+
+What each project's own README shows, read on 2026-12-28. A dash means that the README does not mention it, not that it is impossible.
+
+| Project | SVG | Raster pictures | Terminal | Module shapes | Micro QR | Payload builders |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`qrc`** | Yes | Yes | Yes | Yes | No | Yes |
+| `qrcode` | Yes | Yes | Yes | - | Yes | - |
+| `fast_qr` | Yes | Yes | Yes | Yes | - | - |
+| `qrcodegen` | - | - | - | - | - | - |
+
+`qrcodegen` gives the modules and leaves the drawing to you; it exists in six languages. No speed is compared here, because we have not measured the others. [Coming from another tool](docs/COMPARISON.md) puts the calls of qrencode and `qrcode` beside ours.
+
+---
+
+## Benchmarks
+
+Median of 31 rounds of 8 ms each, single thread, on an AMD Ryzen AI 9 HX 370 with rustc 1.100.1 and Linux, on 2026-12-28. The computer was in normal use, so read them as orders of magnitude.
+
+| Scenario | Result |
+| :--- | ---: |
+| Encode 20 bytes | 40 µs |
+| Encode 300 bytes | 441 µs |
+| Encode 2,900 bytes | 4.8 ms |
+| Encode 7,000 digits | 5.5 ms |
+| Draw SVG | 143 µs |
+| Draw PNG, 512 pixels | 4.0 ms |
+| Draw JPEG, 512 pixels | 8.2 ms |
+| Draw GIF, 512 pixels | 6.9 ms |
+| Draw on the terminal | 123 µs |
+
+Run `make bench` for your own computer. The code is in [`benches/qrc.rs`](benches/qrc.rs).
 
 ---
 
 ## Features
 
-| | |
-| :--- | :--- |
-| **Formats** | PNG, JPG, GIF (raster via `image`), SVG (vector via `qrcode`) |
-| **Error correction** | `EcLevel::{L, M, Q, H}` via `with_ec_level` (default `M`) |
-| **Module shapes** | `ModuleShape::{Square, RoundedSquare, Circle, Diamond}` via `with_shape` |
-| **Payloads** | `payload::{vcard, wifi, mecard, emvco}` — dependency-free string builders |
-| **Colours** | Custom RGBA dark modules on a white background |
-| **Watermarks / Overlays** | Alpha-blended corner watermark; centre logo overlay |
-| **Resizing** | Arbitrary width/height scaling |
-| **Batch / Combine** | `Vec<String>` → `Vec<QRCode>`; merge codes side-by-side |
-| **Macros** | 11 convenience macros |
-| **Safety** | `#![forbid(unsafe_code)]`, `#![deny(missing_docs)]` |
-| **MSRV** | Rust 1.89.0 |
-| **Runtime deps** | 3 (`image`, `qrcode`, `miniz_oxide`) |
-
----
-
-## Library Usage
-
-<details>
-<summary><b>Generate all four formats</b></summary>
+### Pictures
 
 ```rust
-use qrc::QRCode;
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let qr = QRCode::from_string("https://docs.rs/qrc".to_string());
-
-    // `to_png` / `to_image` return an `ImageBuffer` → use `.save`.
-    qr.to_png(512).save("qrcode.png")?;
-
-    // `to_jpg` / `to_gif` return ALREADY-ENCODED bytes (`Vec<u8>`) → write them.
-    std::fs::write("qrcode.jpg", qr.to_jpg(512)?)?;
-    std::fs::write("qrcode.gif", qr.to_gif(512)?)?;
-
-    // `to_svg` returns a `String`.
-    std::fs::write("qrcode.svg", qr.to_svg(512))?;
-
-    Ok(())
-}
-```
-
-</details>
-
-<details>
-<summary><b>Pick error-correction level and module shape</b></summary>
-
-```rust
-use qrc::{QRCode, EcLevel, ModuleShape};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let qr = QRCode::from_string("https://example.com".to_string())
-        .with_ec_level(EcLevel::H)        // ~30% recovery — best for logos/print
-        .with_shape(ModuleShape::Circle); // Square | RoundedSquare | Circle | Diamond
-
-    qr.to_png(512).save("styled.png")?;
-    Ok(())
-}
-```
-
-</details>
-
-<details>
-<summary><b>Colorize a QR code</b></summary>
-
-```rust
-use qrc::QRCode;
 use image::Rgba;
+use qrc::{EcLevel, ModuleShape, QRCode};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let qr = QRCode::from_string("https://example.com".to_string());
+let code = QRCode::from_string("https://example.com".to_string())
+    .with_ec_level(EcLevel::H)
+    .with_shape(ModuleShape::Circle);
 
-    // `colorize` returns an `RgbaImage` → use `.save`.
-    qr.colorize(Rgba([0, 102, 204, 255])).save("blue_qrcode.png")?;
-    Ok(())
-}
+let jpg: Vec<u8> = code.to_jpg(512).expect("a JPEG in memory");
+let gif: Vec<u8> = code.to_gif(512).expect("a GIF in memory");
+let blue: image::RgbaImage = code.colorized(Rgba([0, 51, 153, 255]));
+
+assert!(jpg.starts_with(&[0xFF, 0xD8]) && gif.starts_with(b"GIF89a"));
+assert_eq!(blue.width(), blue.height());
 ```
 
-</details>
+`to_png`, `to_image`, `resized`, `colorized`, `overlaid_with` and `blended_with` return an `RgbaImage` of the [`image`](https://crates.io/crates/image) crate. Add `image = "0.25"` to your own dependencies to name its types.
 
-<details>
-<summary><b>Add a watermark</b></summary>
+### Designs
+
+A design has colours, a figure that the code becomes, and a line below it that says what a scan does.
 
 ```rust
-use qrc::QRCode;
-use image::{ImageBuffer, Rgba};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut img = QRCode::from_string("https://example.com".to_string()).to_png(512);
-
-    // A 20×20 crimson logo, alpha-blended into the corner.
-    let logo = ImageBuffer::from_fn(20, 20, |_, _| Rgba([220, 20, 60, 255]));
-    QRCode::add_image_watermark(&mut img, &logo);
-
-    img.save("watermarked.png")?;
-    Ok(())
-}
-```
-
-</details>
-
-<details>
-<summary><b>Batch generation</b></summary>
-
-```rust
+use qrc::design::{Design, Outline, Palette};
 use qrc::QRCode;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let urls = vec![
-        "https://example.com/1".to_string(),
-        "https://example.com/2".to_string(),
-    ];
+let design = Design {
+    palette: Palette::named("macos-pink").expect("one of the names"),
+    outline: Outline::Heart,
+    caption: "Scan to play".to_string(),
+    ..Design::default()
+};
+let picture = QRCode::from_string("https://example.com/play".to_string())
+    .designed(&design)
+    .expect("dark on light, and a short caption");
 
-    for (i, qr) in QRCode::batch_generate_qr_codes(urls).iter().enumerate() {
-        qr.to_png(256).save(format!("qr_{i}.png"))?;
-    }
-    Ok(())
-}
+assert!(picture.to_svg(600).starts_with("<svg"));
+assert!(picture.to_png_bytes(600).expect("a PNG in memory").starts_with(b"\x89PNG"));
 ```
 
-</details>
-
----
-
-## Structured Payloads
-
-`qrc::payload` builds the exact text conventions scanners act on — so a scan
-offers "Add to Contacts" or "Join Wi-Fi" instead of showing raw text. The
-builders are plain strings with no extra dependencies.
-
-```rust
-use qrc::QRCode;
-use qrc::payload::vcard::BusinessCard;
-use qrc::payload::wifi::{WifiNetwork, WifiSecurity};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Contact card (RFC 6350 / vCard 3.0).
-    let card = BusinessCard::new("Jane Doe")
-        .organization("Acme, Inc.")
-        .title("CEO")
-        .email("jane@acme.example")
-        .url("https://acme.example");
-    QRCode::from_string(card.to_vcard()).to_png(512).save("contact.png")?;
-
-    // Wi-Fi join code.
-    let wifi = WifiNetwork::new("Acme Guest")
-        .security(WifiSecurity::Wpa)
-        .password("hunter2");
-    QRCode::from_string(wifi.to_qr_string()).to_png(512).save("wifi.png")?;
-
-    Ok(())
-}
-```
-
-| Builder | Module | Emits |
-| :--- | :--- | :--- |
-| `BusinessCard` | `payload::vcard` | RFC 6350 vCard 3.0 |
-| `WifiNetwork` | `payload::wifi` | `WIFI:` join string |
-| `MeCard` | `payload::mecard` | Compact contact |
-| `MerchantPayment` | `payload::emvco` | EMVCo MPM + CRC-16/CCITT |
-
----
-
-## Macros
-
-11 convenience macros for common operations:
-
-| Macro | Description |
+| Part | Values |
 | :--- | :--- |
-| `qr_code!(data)` | Create a new QR code |
-| `qr_code_to!(data, format, width)` | Create in a specific format (png/jpg/gif) |
-| `add_image_watermark!(img, watermark)` | Add a watermark to a QR image |
-| `resize!(qrcode, size)` | Resize to square dimensions |
-| `set_encoding_format!(qr, format)` | Set the encoding format |
-| `overlay_image!(qr, image)` | Overlay a logo at the centre |
-| `batch_generate_qr!(data_list)` | Generate multiple QR codes |
-| `compress_data_macro!(data)` | Compress data via Zlib |
-| `combine_qr_codes!(codes)` | Combine codes side-by-side |
-| `create_dynamic_qr!(data)` | Create a dynamic (URL-based) QR code |
-| `create_multilanguage_qr!("en" => "Hello", ...)` | Multi-language QR code |
+| `Outline` | `None`, `Circle`, `Heart`, `Hexagon`, `Shield`, `Bubble`, `Beonux` |
+| `Palette::named` | `black`, `beonux-dusk`, `beonux-porcelain`; `beonux-` with `blue`, `indigo`, `slate`, `rose`, `coral`, `gilt`, `green`, `graphite`; `macos-` with `blue`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`, `mint`, `teal`, `cyan`, `indigo`, `brown`, `gray` |
+| `Palette::of` | A colour of your own on white |
+| `Eyes` | `Square`, or `Rounded` on the inside |
 
-See the [`macros` example](examples/macros.rs) for full usage.
+A figure is the code: solid ink with the light modules flowing through it, and every line and curve measured by the golden ratio. Around the code the modules go on to the edge and mean nothing. The hole in the b of Beonux is empty because the code says so, not because modules were taken away. That leaves room for 18 characters, or a web address of up to 27 (`beonux.com/app` with `https://`), whose host is written in capitals, at the level L.
+
+A figure trades some certainty for its looks. Its eyes are round, and it has no light border of four modules, which the standard asks for. Apple Vision and ZXing read almost every test picture, but a stricter reader may read none, and the b in colours wants a clean, straight scan ([the measurements](docs/adr/0004-designs-around-the-code.md)). Take a design without a figure where every scan counts.
+
+### Single modules
+
+```rust
+use qrc::{Color, EcLevel, QrCode};
+
+let code = QrCode::new(b"https://example.com", EcLevel::M).expect("short enough");
+let row: String = (0..code.width())
+    .map(|x| if code[(x, 0)] == Color::Dark { '#' } else { '.' })
+    .collect();
+
+assert!(row.starts_with("#######."), "the edge of the first large square");
+```
+
+This is the code without its border. Leave four light modules around it when you draw it.
+
+### Payloads
+
+`qrc::payload` writes the texts that phones act on, with the special characters escaped, so that a scan offers to save a contact or to join a network.
+
+```rust
+use qrc::payload::wifi::{WifiNetwork, WifiSecurity};
+use qrc::QRCode;
+
+let network = WifiNetwork::new("Cafe; upstairs")
+    .security(WifiSecurity::Wpa)
+    .password("correct horse");
+let text = network.to_qr_string();
+let svg = QRCode::from_string(text.clone()).to_svg(512);
+
+assert!(text.contains(r"S:Cafe\; upstairs;"), "the semicolon is escaped");
+assert!(svg.starts_with("<svg"));
+```
+
+| Builder | Module | Writes |
+| :--- | :--- | :--- |
+| `BusinessCard` | `payload::vcard` | vCard 3.0 |
+| `WifiNetwork` | `payload::wifi` | `WIFI:` text to join a network |
+| `MeCard` | `payload::mecard` | A short contact |
+| `MerchantPayment` | `payload::emvco` | EMVCo merchant payment with its check sum, or an error that names the field |
+| `ProductLink` | `payload::link` | GS1 Digital Link: product number, batch, serial number and last day in one web address |
+| `Event` | `payload::event` | An event for the calendar |
+| `email`, `sms`, `call`, `place` | `payload::message` | A letter, a text message, a call, a place on the map |
+
+### Macros
+
+`qr_code!`, `qr_code_with_ec!`, `qr_code_to!`, `add_image_watermark!`, `resize!`, `set_encoding_format!`, `overlay_image!`, `batch_generate_qr!`, `compress_data_macro!`, `combine_qr_codes!`, `create_multilanguage_qr!` and the deprecated `create_dynamic_qr!`. Each calls the method of the same purpose; [`examples/macros.rs`](examples/macros.rs) shows them.
+
+---
+
+## Configuration
+
+| Setting | Values | Default |
+| :--- | :--- | :--- |
+| `with_ec_level` | `EcLevel::L`, `M`, `Q`, `H`: about 7, 15, 25 or 30 percent of the code may be damaged | `M` |
+| `with_shape` | `ModuleShape::Square`, `RoundedSquare`, `Circle`, `Diamond` | `Square` |
+
+The largest code holds this much:
+
+| Level | Digits | Alphanumeric | Bytes |
+| :--- | ---: | ---: | ---: |
+| L | 7,089 | 4,296 | 2,953 |
+| M | 5,596 | 3,391 | 2,331 |
+| Q | 3,993 | 2,420 | 1,663 |
+| H | 3,057 | 1,852 | 1,273 |
+
+`QRCode::try_to_qrcode` and `QrCode::new` return `QrError::DataTooLong` for more. The functions that draw panic, so check first when the data comes from outside:
+
+```rust
+use qrc::{QRCode, QrError};
+
+let code = QRCode::from_string("x".repeat(3_000));
+assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
+```
 
 ---
 
 ## Examples
 
-```bash
-cargo run --example basic
-cargo run --example vcard
-```
+`cargo run --example basic` runs one of them. `business_card`, `art_qr` and `control_image` leave a picture in the folder that you start them in; the others keep to the temporary folder.
 
-| Example | Purpose |
+| Example | Shows |
 | :--- | :--- |
-| `basic` | Construction from bytes, strings, and vectors |
-| `formats` | Export to PNG, JPG, GIF, and SVG |
-| `colorize` | Custom RGBA module colours |
-| `resize` | Print, web, and thumbnail sizing |
-| `watermark` | Alpha-blended watermark logos |
-| `overlay` | Centre-placed logo |
-| `compress` | Zlib-compress data before encoding |
-| `batch` | Generate many codes from a URL list |
-| `combine` | Merge codes into one image |
-| `encoding` | Set and validate encoding formats |
-| `dynamic` | Updatable URL-based codes |
-| `multilingual` | Language-aware codes from a translation map |
-| `macros` | All 11 convenience macros |
-| `vcard` | vCard contact card |
-| `wifi` | Wi-Fi join code |
-| `mecard` | Compact MeCard contact |
-| `emvco` | EMVCo merchant payment |
-| `business_card` | Branded vCard QR — centred logo + quiet zone, stays scannable |
-| `control_image` | Export a ControlNet control image (for SD QR art) |
-| `art_qr` | Offline image-blended "art QR" — no model needed |
+| `basic` | Codes from bytes, strings and vectors |
+| `formats` | PNG, JPEG, GIF and SVG |
+| `colorize` | A colour of your own |
+| `resize` | Sizes for print, web and icons |
+| `watermark`, `overlay` | A picture in the corner, a logo in the centre |
+| `batch`, `combine` | Many codes; several in one picture |
+| `compress`, `encoding` | Compressed data; the encoding setting |
+| `gallery` | Every figure and every palette |
+| `campaign` | Posters with a caption: an app, a try-on, a playlist, a discount |
+| `product_label` | A code for the till and the shopper, with batch and last day |
+| `scavenger_hunt` | One code for each prize |
+| `guest_wifi` | A sign for a table |
+| `messages` | Letters, text messages, calls, places and events |
+| `dynamic` | A printed code whose destination can change |
+| `multilingual` | One text of several languages |
+| `macros` | All macros |
+| `vcard`, `wifi`, `mecard`, `emvco` | One payload each |
+| `business_card` | A contact with a logo |
+| `control_image`, `art_qr` | A code mixed into a picture |
+
+---
+
+## When not to use QRC
+
+- **To read codes.** The crate only makes them.
+- **For Micro QR or Kanji mode.** [`qrcode`](https://crates.io/crates/qrcode) makes Micro QR codes.
+- **Without the standard library.** [`qrcodegen`](https://crates.io/crates/qrcodegen) returns plain modules and draws nothing.
+- **For art that must scan.** `blended_with` mixes a code into a picture; whether phones still read it depends on the picture. Test each one.
 
 ---
 
 ## Development
 
 ```bash
-cargo build                # build the library
-cargo test                 # unit, integration, and doc-tests
-cargo clippy --all-targets # lint with Clippy
-cargo fmt --all            # format with rustfmt
-cargo bench                # Criterion benchmarks
-cargo xtask ci             # full local CI (fmt + clippy + test)
+make check      # format, clippy, tests, docs, licences, complexity, dependencies
+make coverage   # every line, function and region is reached by a test
+make proofs     # the Lean proofs
+make anneal     # the Anneal proof about the Rust code
+make fuzz       # the three fuzz targets, one minute each (nightly)
+make bench      # how long each step takes and the most memory, with limits
+make wasm       # the module for browsers
+make licences   # every file names its licence
 ```
 
-### CI
-
-| Workflow | Trigger | Purpose |
-| :--- | :--- | :--- |
-| `ci.yml` | push, PR | fmt, clippy, test (3 OS), MSRV, cargo-deny, security audit |
-| `document.yml` | push to `main` | Build and deploy API docs |
-| `release.yml` | tag `v*` | Cross-platform binaries, crates.io publish |
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for PR guidelines.
+All of them but `make fuzz` run in CI for every pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 
 ## Security
 
-- `#![forbid(unsafe_code)]` across the entire codebase
-- `#![deny(missing_docs)]` — every public item is documented
-- `cargo audit` (RustSec) and `cargo deny` (licenses, advisories, bans) in CI
-- SPDX license headers on all source files
-- 3 runtime dependencies — minimal attack surface
+- **No `unsafe` code.** `#![forbid(unsafe_code)]` holds for the whole crate.
+- **Two direct dependencies**: `image`, with only four of its formats, and `miniz_oxide`. A count of all packages in the lock file is kept, and CI fails when it grows.
+- **Read back.** Tests read codes of every version and level with a reader of their own, and a fuzz target does the same with random data.
+- **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. [Anneal](https://github.com/google/anneal) proves one function as the compiler sees it: `step`, the arithmetic behind every check bit, is right for every polynomial and never panics. The drawing, the masks and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
+
+Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## Documentation
 
-Full API reference: **[docs.rs/qrc](https://docs.rs/qrc)**.
+- [API reference](https://docs.rs/qrc)
+- [User manual](docs/USER-MANUAL.md): the program `qrc`, step by step. Also [in the Beonux handbook](https://docs.beonux.com/manuals/qr/) from release 0.0.1 of Beonux on
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the way of a text through the library, and the decisions behind it
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what is stopped, and what is left to you
+- [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
+- [Check who signed it](docs/VERIFYING.md): commits, tags and files
+- [Coming from another tool](docs/COMPARISON.md): the same calls, side by side
+- [Decisions](docs/adr/README.md): what was decided, and why
+- [`docs/PACKAGING.md`](docs/PACKAGING.md): for people who package the program
+- [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md): what is done and what is left
+- [`docs/POLICIES.md`](docs/POLICIES.md): versions, minimum toolchain, dependencies
+- [`CHANGELOG.md`](CHANGELOG.md): what changed in each release
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to change something here
 
 ---
 
-## Changelog
+## Stability guarantees
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes, including the breaking changes in 0.0.6.
+- **Versions** go up in steps of 0.0.1. Before 1.0 any release may change the API; the changelog says so.
+- **The modules of a code** may change between releases when a better choice is found. Every one stays a valid code for the same data.
+- **The minimum toolchain** rises only in a release that names it in the changelog.
 
 ---
 
 ## License
 
-Dual-licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) or [MIT](https://opensource.org/licenses/MIT), at your option.
+Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the [MIT license](LICENSE-MIT), at your option. Unless you say otherwise, what you contribute is licensed the same way, without further terms.
 
-Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
-
-<p align="right"><a href="#contents">Back to Top</a></p>
+QR Code is a registered trademark of DENSO WAVE INCORPORATED.

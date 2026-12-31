@@ -8,6 +8,127 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
+## [Unreleased]
+
+### Highlights
+
+* **An encoder of its own**: each step from text to code is tested, fuzzed and, as a model, proved.
+* **A small program**: `qrc` writes a code as PNG, SVG or on the terminal, and reads the text where no other program can see it.
+* **Fewer packages**: two direct ones are left.
+
+### Security
+
+- **A payment field can no longer reach into the next one.** Up to 0.0.8 a merchant name of 100 characters or more could
+  set the amount of a payment code. `to_emvco` now returns an `EmvcoError` for a value that its field cannot hold.
+
+### Added
+
+- **Designs.** `QRCode::designed` draws a code in one of 24 palettes (the themes and accents of Beonux, the system colours of
+  macOS), in a figure (circle, heart, hexagon, shield, speech bubble, the b of Beonux) and with a caption such as "Scan to play".
+  Colours that a scanner cannot tell apart are refused. `qrc` has `--outline`, `--palette`, `--eyes` and `--caption`.
+- **A figure is the code itself**: solid ink, with the light modules flowing through it as lines. The hole of the b is empty: the
+  bits that a scanner skips are chosen so that every module there is light, and the error correction stays whole. The eyes of a
+  figure are round and it has no light border, so a strict scanner may not read it.
+- **More kinds of code.** GS1 Digital Link for products (`ProductLink`, with a check of the product number), events for the
+  calendar, letters, text messages, calls and places.
+- Six more examples: `gallery`, `campaign`, `product_label`, `scavenger_hunt`, `guest_wifi`, `messages`.
+- `make api` compares the interface with the last release in CI, and fails when a break has no entry here.
+- `make demo` records the demo of the README from a recipe.
+- Every version and level is compared with the codes of another encoder, qrcodegen, in the tests.
+- `make bench` has a limit for each step and for the memory of the widest picture, and fails above it.
+- A third fuzz target reads payments back.
+- `qrc` takes `-h`, `--help` in any place, and `--name=value`.
+- `make uninstall` takes away each file by its name, and a folder only when it is empty.
+- A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
+- [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another tool, qrencode and the crate `qrcode` among them.
+- CI checks the form of every page.
+- A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
+  used and taken away on Debian, Ubuntu, Fedora and Arch Linux before a release.
+- `KEYS.asc` has the owner's keys, and `docs/VERIFYING.md` says how to check a commit, a tag and a file with them.
+- bash, fish and zsh offer the options on Tab.
+- `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
+  report gets an answer within 14 days.
+- **The program `qrc`** (`cargo install qrc`): text from standard input,
+  code to standard output as SVG, PNG or on the terminal. The text never
+  stands in the command line, where other programs could read it.
+- **`make install`** with a manual page, recipes for Arch and Debian, a
+  threat model, and a list of parts with each release.
+- **`QRCode::to_terminal`** draws the code with half blocks.
+
+### Fixed
+
+- **`qrc` wrote pictures too small to scan.** A PNG with fewer than two pixels for each module is now an error that names
+  the size it needs.
+- **`qrc` crashed on an argument that is not UTF-8.**
+- **A contact without `name()` had no `N` property**, which vCard 3.0 requires. The address of a website is no longer
+  escaped, which changed addresses with a comma or a semicolon.
+- **The macros needed `QRCode` to be imported.** They work by their path alone now.
+- **`from_translations` picked a random language** when neither the wanted one nor English was there. It takes the first in
+  alphabetical order.
+- **The browser module stopped for good on a text that is too long**, and took an unknown level or shape without a word.
+  Its functions throw the reason now.
+- **Pictures could often not be scanned.** `to_png`, `to_image`, `to_jpg`,
+  `to_gif`, `resize` and `to_svg` with a shape drew the code without the
+  quiet zone of four light modules that scanners need. All of them now have
+  it, inside the width asked for.
+- **Circles and diamonds could mostly not be scanned.** The three finder
+  patterns are now solid in every shape.
+- **Letters with accents came out wrong in some scanners.** Text outside
+  ASCII is now marked as UTF-8 in the code (ECI 26).
+- **`create_dynamic` pointed to a stranger's address.** It put the data
+  behind the placeholder `https://your-api-endpoint.com/`, so scanning such
+  a code sent the data there. It now encodes just the data, and is
+  deprecated together with `create_dynamic_qr!`.
+- **`add_image_watermark` stopped the program** when the watermark was
+  larger than the picture. It is now cut off.
+
+### Changed
+
+- **Breaking: `MerchantPayment::to_emvco` returns a `Result`**, and `MerchantPayment` has no `Display` any more: a text that could be
+  wrong must not be written without a word.
+- **The oldest Rust is now 1.85** (was 1.89), the version of Debian Stable.
+  The crate `image` goes back from 0.25.10 to 0.25.9 for it.
+- **Functions are named by what they return.** The old names still work and
+  say the new one when a program is built: `encoding_format` (was
+  `get_encoding_format`), `with_encoding_format` (`set_encoding_format`),
+  `from_translations` (`create_multilanguage`), `from_strings`
+  (`batch_generate_qr_codes`), `compressed` (`compress_data`), `combined`
+  (`combine_qr_codes`), `colorized` (`colorize`), `resized` (`resize`),
+  `overlaid_with` (`overlay_image`) and `blended_with` (`blend_image`). The
+  macros keep their names.
+- **Breaking: the features `js-sys` and `wasm-bindgen` are gone.** Cargo had made them from optional packages. `wasm` is the one to use.
+- **Breaking: QR codes are encoded by this crate itself.** The `qrcode`
+  crate is gone. `QrCode`, `Color`, `EcLevel` and `QrError` are now types of
+  `qrc`; `QrCode::version` returns a number, and the only `QrError` is
+  `DataTooLong`.
+- **Breaking: `combined` (was `combine_qr_codes`) returns a picture** (`RgbaImage`) with the
+  codes side by side. It used to return a `QRCode` of raw pixels, which could
+  never be encoded.
+- **`make check` runs every check**, and CI runs the same: complexity and
+  the number of packages are held by baselines that only shrink. Two fuzz
+  targets run on ClusterFuzzLite, and every action is pinned by its commit.
+- **100 % of lines, functions and regions are tested**, held by
+  `make coverage` in CI, and `make bench` also times the reader.
+- **The repository is now `beonux/beonux-qr`.** The crate stays `qrc`.
+- **Proofs in Lean** for the error correction, the format and version codes,
+  the padding and the choice of modes. Tests compare their tables with those
+  of the library. The arithmetic behind the check bits is one function now,
+  `step`, and Anneal proves it on the compiled Rust code.
+- **The documentation is written anew**, and the examples in the README run
+  as tests. It said 11 macros where there are 12, named a benchmark crate that
+  is not used, and did not mention the program.
+- **Every file names its licence**, held by `make licences` in CI. "All rights
+  reserved" is gone from the sources; it never fitted an open licence.
+- **OpenSSF Scorecard** measures the repository after each merge and weekly.
+- **Dependabot no longer merges into `main` by itself.**
+- **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
+  for a small benchmark of our own, and `js-sys` was not used.
+- **The shared `docs.yml` is pinned to pipelines v0.0.8**
+  (`bc5f32f`) by full commit SHA instead of `@main`, so a change to the
+  pipelines default branch no longer reaches this repository's docs
+  build unreviewed. v0.0.8 also writes a Content-Security-Policy for
+  every Cloudflare-hosted docs site.
+
 ## [0.0.8] - 2026-12-06
 
 ### Changed
@@ -86,8 +207,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 - Prior releases generated PNG/JPG/GIF/SVG QR codes with colour customisation,
   watermarks, logo overlays, batch generation, and convenience macros.
 
-[0.0.8]: https://github.com/sebastienrousseau/qrc/compare/v0.0.7...v0.0.8
-[0.0.7]: https://github.com/sebastienrousseau/qrc/compare/v0.0.6...v0.0.7
-[0.0.6]: https://github.com/sebastienrousseau/qrc/compare/v0.0.5...v0.0.6
-[0.0.5]: https://github.com/sebastienrousseau/qrc/releases/tag/v0.0.5
-[#41]: https://github.com/sebastienrousseau/qrc/issues/41
+[0.0.8]: https://github.com/beonux/beonux-qr/compare/v0.0.7...v0.0.8
+[0.0.7]: https://github.com/beonux/beonux-qr/compare/v0.0.6...v0.0.7
+[0.0.6]: https://github.com/beonux/beonux-qr/compare/v0.0.5...v0.0.6
+[0.0.5]: https://github.com/beonux/beonux-qr/releases/tag/v0.0.5
+[#41]: https://github.com/beonux/beonux-qr/issues/41

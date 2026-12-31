@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Multi-language QR codes for international audiences.
 //!
@@ -8,6 +8,9 @@
 //! international event materials.
 //!
 //! Run: `cargo run --example multilingual`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -18,7 +21,16 @@ use std::collections::HashMap;
 fn main() {
     support::header("qrc -- multilingual");
 
-    // ── Using the method directly ──────────────────────────────────────
+    from_a_map();
+    from_the_macro();
+    in_a_chosen_language();
+    for_a_museum();
+
+    support::summary(4);
+}
+
+/// Using the method directly.
+fn from_a_map() {
     support::task_with_output("Create multilingual QR via HashMap", || {
         let mut translations = HashMap::new();
         translations.insert("en".to_string(), "Welcome to our store!".to_string());
@@ -29,15 +41,17 @@ fn main() {
         );
         translations.insert("de".to_string(), "Willkommen in unserem Laden!".to_string());
 
-        let qr = QRCode::create_multilanguage(&translations, "en");
+        let qr = QRCode::from_translations(&translations, "en");
         vec![
             format!("Selected:   \"{}\"", String::from_utf8_lossy(&qr.data)),
             "Language:   en (explicit)".to_string(),
             "Use case:   International product packaging".to_string(),
         ]
     });
+}
 
-    // ── Using the macro (default "en") ────────────────────────────────
+/// Using the macro (default "en").
+fn from_the_macro() {
     support::task_with_output(
         "Create via create_multilanguage_qr! macro (default)",
         || {
@@ -53,8 +67,10 @@ fn main() {
             ]
         },
     );
+}
 
-    // ── Using the macro with explicit language ─────────────────────────
+/// Using the macro with explicit language.
+fn in_a_chosen_language() {
     support::task_with_output("Create via macro with language preference", || {
         let qr = create_multilanguage_qr! {
             "fr";
@@ -67,8 +83,10 @@ fn main() {
             "Language: fr (explicit preference)".to_string(),
         ]
     });
+}
 
-    // ── Museum exhibit example ─────────────────────────────────────────
+/// Museum exhibit example.
+fn for_a_museum() {
     support::task_with_output("Museum exhibit: audio guide links", || {
         let qr = create_multilanguage_qr! {
             "it";
@@ -83,6 +101,4 @@ fn main() {
             "Scenario: Visitor scans, gets audio in their language".to_string(),
         ]
     });
-
-    support::summary(4);
 }

@@ -1,0 +1,77 @@
+.\" SPDX-FileCopyrightText: 2022-2026 QRC contributors
+.\" SPDX-License-Identifier: Apache-2.0 OR MIT
+.TH QRC 1 2026-12-31 "qrc 0.0.9" "User Commands"
+.SH NAME
+qrc \- write a text as a QR code
+.SH SYNOPSIS
+.B qrc
+.RI [ OPTION ...]
+<
+.I TEXT
+.SH DESCRIPTION
+The program reads a text from standard input and writes its QR code to standard output.
+On a terminal it draws the code there, otherwise it writes an SVG.
+.PP
+The text comes from standard input only.
+Every program on a computer can read the command lines of the others, and a code for Wi-Fi holds a password.
+.PP
+One line ending at the end of the text is left out.
+A code holds up to 7,089 digits, or 2,953 bytes, at the level L.
+.SH OPTIONS
+.TP
+.BR "\-\-format " { svg | png | terminal }
+What to write.
+A PNG does not go to a terminal.
+.TP
+.BI \-\-size " PIXELS"
+Width and height of the picture, with the light border that a scanner needs.
+Without it, 512.
+The most is 4096.
+A PNG needs at least two pixels for each small square; a smaller size is an error that names the right one.
+.TP
+.BR "\-\-level " { L | M | Q | H }
+How much of the code may be damaged: about 7, 15, 25 or 30 percent.
+Without it, M.
+.TP
+.BR "\-\-shape " { square | rounded | circle | diamond }
+The shape of the small squares.
+The three large ones stay solid, as scanners need them.
+.TP
+.BR "\-\-outline " { none | circle | heart | hexagon | shield | bubble | beonux }
+The figure that the code becomes. Its eyes are round and it has no light border, so a strict scanner may not read it.
+The code stands in it whole, with its light border; the small squares around it mean nothing.
+The letter b is the code itself, with an empty hole. It holds 18 characters, or a web address of up to 27, at the level L.
+It is the mark of Beonux, and for Beonux only.
+.TP
+.BI \-\-palette " NAME"
+The colours: black, beonux-dusk, beonux-porcelain, or an accent of Beonux or macOS such as beonux-coral or macos-blue.
+A wrong name lists them all.
+A colour that is too light for a scanner is made darker.
+.TP
+.BR "\-\-eyes " { square | rounded }
+The three large squares.
+.TP
+.BI \-\-caption " WORDS"
+A line below the code, of up to 24 letters, digits and simple signs.
+Other programs can read it in the command line, so it is no place for a secret.
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.TP
+.B \-\-version
+Show the version.
+.PP
+A value may also follow an equals sign, as in
+.BR \-\-size=1024 .
+.SH EXIT STATUS
+0 when the code is written, 1 when something is wrong.
+The reason goes to standard error.
+.SH EXAMPLES
+.nf
+printf 'https://example.com' | qrc
+printf 'https://example.com' | qrc \-\-format svg > code.svg
+printf 'WIFI:T:WPA;S:Home;P:secret;;' | qrc \-\-format png \-\-size 1024 > wifi.png
+printf 'https://example.com' | qrc \-\-outline heart \-\-palette macos-pink \-\-caption 'Scan to play' > play.svg
+.fi
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-qr/issues

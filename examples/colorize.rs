@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Brand-coloured QR codes for marketing and identity.
 //!
@@ -7,6 +7,9 @@
 //! brand guidelines while keeping scan reliability.
 //!
 //! Run: `cargo run --example colorize`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -24,7 +27,7 @@ fn main() {
         // ── Corporate blue ─────────────────────────────────────────────
         support::task_with_output("Corporate blue (#0066CC)", || {
             let blue = Rgba([0x00, 0x66, 0xCC, 0xFF]);
-            let img = qr.colorize(blue);
+            let img = qr.colorized(blue);
             let (w, h) = img.dimensions();
             img.save(dir.join("blue.png")).unwrap();
             vec![
@@ -37,7 +40,7 @@ fn main() {
         // ── Crimson red ────────────────────────────────────────────────
         support::task_with_output("Crimson red (#DC143C)", || {
             let red = Rgba([0xDC, 0x14, 0x3C, 0xFF]);
-            let img = qr.colorize(red);
+            let img = qr.colorized(red);
             img.save(dir.join("red.png")).unwrap();
             vec![
                 "Colour: rgba(220, 20, 60, 255)".to_string(),
@@ -48,7 +51,7 @@ fn main() {
         // ── Forest green ───────────────────────────────────────────────
         support::task_with_output("Forest green (#228B22)", || {
             let green = Rgba([0x22, 0x8B, 0x22, 0xFF]);
-            let img = qr.colorize(green);
+            let img = qr.colorized(green);
             img.save(dir.join("green.png")).unwrap();
             vec![
                 "Colour: rgba(34, 139, 34, 255)".to_string(),
@@ -59,7 +62,7 @@ fn main() {
         // ── Dark grey (high contrast) ──────────────────────────────────
         support::task_with_output("Dark grey for print (#333333)", || {
             let grey = Rgba([0x33, 0x33, 0x33, 0xFF]);
-            let img = qr.colorize(grey);
+            let img = qr.colorized(grey);
             img.save(dir.join("grey.png")).unwrap();
             vec![
                 "Colour: rgba(51, 51, 51, 255)".to_string(),

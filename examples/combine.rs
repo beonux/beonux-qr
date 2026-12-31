@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Combine multiple QR codes into a single composite image.
 //!
@@ -7,6 +7,9 @@
 //! such as a multi-part payload or a visual comparison strip.
 //!
 //! Run: `cargo run --example combine`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -22,9 +25,9 @@ fn main() {
         let website = QRCode::from_string("https://example.com".to_string());
         let wifi = QRCode::from_string("WIFI:T:WPA;S:Guest;P:welcome;;".to_string());
 
-        match QRCode::combine_qr_codes(&[contact, website, wifi]) {
+        match QRCode::combined(&[contact, website, wifi]) {
             Ok(combined) => vec![
-                format!("Combined data: {} bytes", combined.data.len()),
+                format!("Picture: {}x{} pixels", combined.width(), combined.height()),
                 "Use case:      Multi-info display card".to_string(),
             ],
             Err(e) => vec![format!("Error: {e}")],
@@ -39,7 +42,7 @@ fn main() {
 
         match combine_qr_codes!([qr1, qr2, qr3]) {
             Ok(combined) => vec![
-                format!("Combined data: {} bytes", combined.data.len()),
+                format!("Picture: {}x{} pixels", combined.width(), combined.height()),
                 "Macro:         combine_qr_codes!([...])".to_string(),
             ],
             Err(e) => vec![format!("Error: {e}")],
@@ -48,7 +51,7 @@ fn main() {
 
     // ── Error handling: empty input ────────────────────────────────────
     support::task_result("Reject empty input gracefully", || {
-        QRCode::combine_qr_codes(&[]).map(|_| "should not reach here")
+        QRCode::combined(&[]).map(|_| "should not reach here")
     })
     .ok();
 

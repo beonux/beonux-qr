@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Batch-generate QR codes for multiple items at once.
 //!
@@ -7,6 +7,9 @@
 //! inventory labels where many QR codes are needed in one pass.
 //!
 //! Run: `cargo run --example batch`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -17,8 +20,7 @@ use std::fs;
 fn main() {
     support::header("qrc -- batch");
 
-    // ── Product catalogue URLs ─────────────────────────────────────────
-    let products = vec![
+    let products = [
         "https://shop.example.com/product/1001".to_string(),
         "https://shop.example.com/product/1002".to_string(),
         "https://shop.example.com/product/1003".to_string(),
@@ -26,8 +28,17 @@ fn main() {
         "https://shop.example.com/product/1005".to_string(),
     ];
 
+    from_a_list(&products);
+    from_the_macro();
+    to_files(&products);
+
+    support::summary(3);
+}
+
+/// Product catalogue: one code for each address.
+fn from_a_list(products: &[String]) {
     support::task_with_output("Batch-generate 5 product QR codes", || {
-        let codes = QRCode::batch_generate_qr_codes(products.clone());
+        let codes = QRCode::from_strings(products.to_vec());
         codes
             .iter()
             .enumerate()
@@ -42,8 +53,10 @@ fn main() {
             })
             .collect()
     });
+}
 
-    // ── Using the macro ────────────────────────────────────────────────
+/// Using the macro.
+fn from_the_macro() {
     support::task_with_output("Same batch via batch_generate_qr! macro", || {
         let urls = vec![
             "https://event.example.com/ticket/A1".to_string(),
@@ -56,11 +69,13 @@ fn main() {
             "Use case:   Event ticket batch".to_string(),
         ]
     });
+}
 
-    // ── Save batch to files ────────────────────────────────────────────
+/// Save batch to files.
+fn to_files(products: &[String]) {
     support::with_temp_dir("batch", |dir| {
         support::task_with_output("Export batch as individual PNG files", || {
-            let codes = QRCode::batch_generate_qr_codes(products.clone());
+            let codes = QRCode::from_strings(products.to_vec());
             let mut lines = Vec::new();
             for (i, qr) in codes.iter().enumerate() {
                 let img = qr.to_png(256);
@@ -73,6 +88,4 @@ fn main() {
             lines
         });
     });
-
-    support::summary(3);
 }

@@ -1,11 +1,14 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
-// Copyright (c) 2022-2026 QRC. All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Basic QR code creation from different data sources.
 //!
 //! Demonstrates the three constructors: `new`, `from_string`, `from_bytes`.
 //!
 //! Run: `cargo run --example basic`
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[path = "support.rs"]
 mod support;
@@ -20,7 +23,7 @@ fn main() {
         let qr = QRCode::new(vec![0x48, 0x65, 0x6C, 0x6C, 0x6F]); // "Hello"
         vec![
             format!("Data length: {} bytes", qr.data.len()),
-            format!("Encoding:    {}", qr.get_encoding_format()),
+            format!("Encoding:    {}", qr.encoding_format()),
         ]
     });
 

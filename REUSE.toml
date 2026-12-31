@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2022-2026 QRC contributors
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Licences of the files that cannot or do not name their own.
+version = 1
+
+[[annotations]]
+path = [
+    "*.md",
+    "docs/**",
+    ".github/**",
+    ".gitattributes",
+    ".gitignore",
+    ".cargo/**",
+    ".clusterfuzzlite/**",
+    ".pre-commit-config.yaml",
+    ".editorconfig",
+    "pkg/debian/**",
+    "CITATION.cff",
+    "Cargo.toml",
+    "Cargo.lock",
+    "*-baseline.txt",
+    "deny.toml",
+    "rustfmt.toml",
+    "rust-toolchain.toml",
+    "xtask/Cargo.toml",
+    "fuzz/Cargo.toml",
+    "fuzz/Cargo.lock",
+    "fuzz/.gitignore",
+    "fuzz/corpus/**",
+    "tests/fixtures/**",
+    "proofs/anneal/*.json",
+    "proofs/lean-toolchain",
+    "proofs/lakefile.toml",
+    "proofs/lake-manifest.json",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2022-2026 QRC contributors"
+SPDX-License-Identifier = "Apache-2.0 OR MIT"

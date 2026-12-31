@@ -12,15 +12,19 @@ homepage = "https://qrclib.com"
 keywords = ["barcode", "mini-functions", "qr", "qrc", "qrcode"]
 license = "MIT OR Apache-2.0"
 name = "qrc"
-repository = "https://github.com/sebastienrousseau/qrc/"
-rust-version = "1.89.0"
-version = "0.0.8"
+readme = "README.md"
+repository = "https://github.com/beonux/beonux-qr"
+rust-version = "1.85"
+version = "0.0.9"
 include = [
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
     "/benches/**",
     "/Cargo.toml",
     "/examples/**",
+    "/proofs/QrcProofs/Field.lean",
+    "/proofs/QrcProofs/Checks.lean",
+    "/proofs/QrcProofs/Codes.lean",
     "/README.md",
     "/src/**",
     "/tests/**",
@@ -28,28 +32,22 @@ include = [
 
 [workspace]
 members = ["xtask"]
+exclude = ["fuzz"]
 
 [package.metadata.docs.rs]
 all-features = true
 
 [dependencies]
-image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "gif", "ico"] }
-js-sys = { version = "0.3", optional = true }
-miniz_oxide = "0.9.1"
+image = { version = "0.25.9", default-features = false, features = ["png", "jpeg", "gif", "ico"] }
+miniz_oxide = "0.8.9"
 wasm-bindgen = { version = "0.2", optional = true }
-
-[dependencies.qrcode]
-default-features = false
-features = ["std", "svg"]
-optional = false
-version = "0.15.0"
-
-[dev-dependencies]
-criterion = "0.8.2"
 
 [features]
 default = []
-wasm = ["wasm-bindgen", "js-sys"]
+wasm = ["dep:wasm-bindgen"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
 
 [lib]
 path = "src/lib.rs"
@@ -175,6 +173,30 @@ path = "examples/business_card.rs"
 [[example]]
 name = "control_image"
 path = "examples/control_image.rs"
+
+[[example]]
+name = "campaign"
+path = "examples/campaign.rs"
+
+[[example]]
+name = "gallery"
+path = "examples/gallery.rs"
+
+[[example]]
+name = "guest_wifi"
+path = "examples/guest_wifi.rs"
+
+[[example]]
+name = "messages"
+path = "examples/messages.rs"
+
+[[example]]
+name = "product_label"
+path = "examples/product_label.rs"
+
+[[example]]
+name = "scavenger_hunt"
+path = "examples/scavenger_hunt.rs"
 
 [[example]]
 name = "art_qr"

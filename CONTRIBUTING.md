@@ -1,58 +1,22 @@
-# Contributing to `QR Code (QRC)`
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
-Welcome! We're thrilled that you're interested in contributing to the `QR Code (QRC)` library. Whether you're looking to evangelize, submit feedback, or contribute code, we appreciate your involvement in making `QR Code (QRC)` a better tool for everyone. Here's how you can get started.
+# Contributing
 
-## Evangelize
+Thank you for helping. Small corrections can go straight into a pull request. Please open an [issue](https://github.com/beonux/beonux-qr/issues) first for a new public function, a dependency or a change in what a code looks like.
 
-One of the simplest ways to help us out is by spreading the word about `QR Code (QRC)`. We believe that a bigger, more involved community makes for a better framework, and that better frameworks make the world a better place. If you know people who might benefit from using `QR Code (QRC)`, please let them know!
+## Before you open a pull request
 
-## How to Contribute
+1. Fork the repository and make a branch.
+2. Change the code, and add a test that fails without the change.
+3. Run `make check` and `make coverage`. If you touch the error correction, the format codes or the choice of modes, run `make proofs` too. [`DEVELOPMENT.md`](DEVELOPMENT.md) says what they need.
+4. Add a line to `CHANGELOG.md` under `Unreleased` if users will notice the change.
+5. Sign off your commits (`git commit -s`). With that you state the [Developer Certificate of Origin](https://developercertificate.org).
 
-If you're interested in making a more direct contribution, there are several ways you can help us improve `QR Code (QRC)`. Here are some guidelines for submitting feedback, bug reports, and code contributions.
+## What we look at
 
-### Feedback
+- Every line, function and region is reached by a test. There are no exceptions to that number.
+- No function grows past the limits of `scripts/complexity_check.py`, and no new dependency comes in without a reason.
+- Sentences are short and say what is so. A number in the documentation comes from a run that others can repeat.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
 
-Your feedback is incredibly valuable to us, and we're always looking for ways to make `QR Code (QRC)` better. If you have ideas, suggestions, or questions about `QR Code (QRC)`, we'd love to hear them. Here's how you can provide feedback:
-
-- Click [here][02] to submit a new feedback.
-- Use a descriptive title that clearly summarizes your feedback.
-- Provide a detailed description of the issue or suggestion.
-- Be patient while we review and respond to your feedback.
-
-### Bug Reports
-
-If you encounter a bug while using `QR Code (QRC)`, please let us know so we can fix it. Here's how you can submit a bug report:
-
-- Click [here][02] to submit a new issue.
-- Use a descriptive title that clearly summarizes the bug.
-- Provide a detailed description of the issue, including steps to reproduce it.
-- Be patient while we review and respond to your bug report.
-
-### Code Contributions
-
-If you're interested in contributing code to `QR Code (QRC)`, we're excited to have your help! Here's what you need to know:
-
-#### Feature Requests
-
-If you have an idea for a new feature or improvement, we'd love to hear it. Here's how you can contribute code for a new feature to `QR Code (QRC)`:
-
-- Fork the repo.
-- Clone the [QR Code (QRC)][01] repo by running:
-  `git clone {repository}`
-- Edit files in the `src/` folder. The `src/` folder contains the source code for `QR Code (QRC)`.
-- Submit a pull request, and we'll review and merge your changes if they fit with our vision for `QR Code (QRC)`.
-
-#### Submitting Code
-
-If you've identified a bug or have a specific code improvement in mind, we welcome your pull requests. Here's how to submit your code changes:
-
-- Fork the repo.
-- Clone the `QR Code (QRC)` repo by running:
-  `git clone {repository}`
-- Edit files in the `src/` folder. The `src/` folder contains the source code for `QR Code (QRC)`.
-- Submit a pull request, and we'll review and merge your changes if they fit with our vision for `QR Code (QRC)`.
-
-We hope that this guide has been helpful in explaining how you can contribute to `QR Code (QRC)`. Thank you for your interest and involvement in our project!
-
-[01]: https://github.com/sebastienrousseau/rlg
-[02]: https://github.com/sebastienrousseau/qrc/issues/new
+By taking part you accept the [Code of Conduct](CODE_OF_CONDUCT.md). What you contribute is licensed under Apache-2.0 OR MIT, like the rest.

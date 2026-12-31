@@ -1,4 +1,4 @@
-// Copyright © 2022-2026 QR Code Library (QRC). All rights reserved.
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 //! Wi-Fi network join payloads.
@@ -41,7 +41,9 @@ impl WifiSecurity {
 }
 
 /// Escapes a value for a Wi-Fi payload: `\`, `;`, `,`, `:` and `"` are
-/// backslash-escaped per the de-facto MeCard-style convention.
+/// backslash-escaped per the de-facto MeCard-style convention. That convention
+/// also asks for quotes around a name of only hexadecimal digits; phones do not
+/// agree on them, so none are written.
 fn escape(value: &str) -> String {
     let mut out = String::with_capacity(value.len());
     for ch in value.chars() {

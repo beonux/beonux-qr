@@ -17,3 +17,5 @@
 *.jpg binary
 *.gif binary
 *.webp binary
+# Bytes as the fuzz run found them.
+fuzz/corpus/** -text

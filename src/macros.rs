@@ -1,6 +1,5 @@
-// Copyright © 2022-2026 QRC. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2022-2026 QRC contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
 
 #[macro_export]
 /// Macro to add a watermark image to a QR code.
@@ -22,7 +21,7 @@
 /// ```
 macro_rules! add_image_watermark {
     ($img:expr, $watermark:expr) => {
-        QRCode::add_image_watermark($img, $watermark)
+        $crate::QRCode::add_image_watermark($img, $watermark)
     };
 }
 
@@ -39,7 +38,7 @@ macro_rules! add_image_watermark {
 /// ```
 macro_rules! qr_code {
     ($data:expr) => {
-        QRCode::new($data)
+        $crate::QRCode::new($data)
     };
 }
 
@@ -58,7 +57,7 @@ macro_rules! qr_code {
 /// ```
 macro_rules! qr_code_with_ec {
     ($data:expr, $ec:expr) => {
-        QRCode::new($data).with_ec_level($ec)
+        $crate::QRCode::new($data).with_ec_level($ec)
     };
 }
 
@@ -82,9 +81,9 @@ macro_rules! qr_code_with_ec {
 macro_rules! qr_code_to {
     ($data:expr, $format:expr, $width:expr) => {
         match $format {
-            "png" => QRCode::from_bytes($data).to_png_bytes($width),
-            "jpg" => QRCode::from_bytes($data).to_jpg($width),
-            "gif" => QRCode::from_bytes($data).to_gif($width),
+            "png" => $crate::QRCode::from_bytes($data).to_png_bytes($width),
+            "jpg" => $crate::QRCode::from_bytes($data).to_jpg($width),
+            "gif" => $crate::QRCode::from_bytes($data).to_gif($width),
             _ => panic!("Invalid format"),
         }
     };
@@ -107,7 +106,7 @@ macro_rules! qr_code_to {
 /// ```
 macro_rules! resize {
     ($qrcode:expr, $size:expr) => {
-        $qrcode.resize($size, $size)
+        $qrcode.resized($size, $size)
     };
 }
 
@@ -127,7 +126,7 @@ macro_rules! resize {
 /// ```
 macro_rules! set_encoding_format {
     ($qr_code:expr, $format:expr) => {
-        $qr_code.set_encoding_format($format)
+        $qr_code.with_encoding_format($format)
     };
 }
 
@@ -150,7 +149,7 @@ macro_rules! set_encoding_format {
 /// ```
 macro_rules! overlay_image {
     ($qr_code:expr, $image_path:expr) => {
-        $qr_code.overlay_image($image_path)
+        $qr_code.overlaid_with($image_path)
     };
 }
 
@@ -168,7 +167,7 @@ macro_rules! overlay_image {
 /// ```
 macro_rules! batch_generate_qr {
     ($data_list:expr) => {
-        QRCode::batch_generate_qr_codes($data_list)
+        $crate::QRCode::from_strings($data_list)
     };
 }
 
@@ -186,7 +185,7 @@ macro_rules! batch_generate_qr {
 /// ```
 macro_rules! compress_data_macro {
     ($data:expr) => {
-        QRCode::compress_data($data)
+        $crate::QRCode::compressed($data)
     };
 }
 
@@ -209,25 +208,21 @@ macro_rules! compress_data_macro {
 /// ```
 macro_rules! combine_qr_codes {
     ($codes:expr) => {
-        QRCode::combine_qr_codes(&$codes)
+        $crate::QRCode::combined(&$codes)
     };
 }
 
 #[macro_export]
-/// Generates a dynamic QR code, which can be updated after creation.
+/// Creates a QR code of the given data, as [`QRCode::create_dynamic`] does.
 ///
-/// # Parameters
-/// - `$initial_data:expr`: The initial data for the QR code.
-///
-/// # Example
-/// ```
-/// use qrc::QRCode;
-/// use qrc::create_dynamic_qr;
-/// create_dynamic_qr!("Initial Data");
-/// ```
+/// [`QRCode::create_dynamic`]: crate::QRCode::create_dynamic
+#[deprecated(
+    since = "0.0.9",
+    note = "a printed code cannot change: use `QRCode::from_string` with an address of your own that redirects"
+)]
 macro_rules! create_dynamic_qr {
     ($initial_data:expr) => {
-        QRCode::create_dynamic($initial_data)
+        $crate::QRCode::create_dynamic($initial_data)
     };
 }
 
@@ -265,7 +260,7 @@ macro_rules! create_multilanguage_qr {
         $(
             data_map.insert($lang.to_string(), $text.to_string());
         )*
-        QRCode::create_multilanguage(&data_map, $lang_pref)
+        $crate::QRCode::from_translations(&data_map, $lang_pref)
     }};
     // Default arm — falls back to "en"
     ($($lang:expr => $text:expr),* $(,)?) => {{
@@ -274,6 +269,6 @@ macro_rules! create_multilanguage_qr {
         $(
             data_map.insert($lang.to_string(), $text.to_string());
         )*
-        QRCode::create_multilanguage(&data_map, "en")
+        $crate::QRCode::from_translations(&data_map, "en")
     }};
 }
