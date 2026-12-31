@@ -185,7 +185,7 @@ What each project's own README shows, read on 2026-12-28. A dash means that the 
 | `fast_qr` | Yes | Yes | Yes | Yes | - | - |
 | `qrcodegen` | - | - | - | - | - | - |
 
-`qrcodegen` gives the modules and leaves the drawing to you; it exists in six languages. No speed is compared here, because we have not measured the others.
+`qrcodegen` gives the modules and leaves the drawing to you; it exists in six languages. No speed is compared here, because we have not measured the others. [Coming from another tool](docs/COMPARISON.md) puts the calls of qrencode and `qrcode` beside ours.
 
 ---
 
@@ -370,6 +370,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what is stopped, and what is left to you
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
 - [Check who signed it](docs/VERIFYING.md): commits, tags and files
+- [Coming from another tool](docs/COMPARISON.md): the same calls, side by side
 - [Decisions](docs/adr/README.md): what was decided, and why
 - [`docs/PACKAGING.md`](docs/PACKAGING.md): for people who package the program
 - [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md): what is done and what is left
