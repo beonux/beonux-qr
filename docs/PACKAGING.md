@@ -2,7 +2,7 @@
 
 # Packaging QRC
 
-For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. That version is not released yet; the addresses below are those that it will have. [`pkg/`](../pkg/) has a recipe for Arch and one for Debian and Ubuntu.
+For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. That version is not released yet; the addresses below are those that it will have. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Debian, Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
 
 ## What you take
 
@@ -55,6 +55,7 @@ Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are
 | :--- | :--- |
 | `bin/qrc` | The program. It opens no file and no connection |
 | `share/man/man1/qrc.1` | The manual page |
+| `share/bash-completion/completions/`, `share/fish/vendor_completions.d/`, `share/zsh/site-functions/` | What each shell offers on Tab |
 | `share/licenses/beonux-qr/` | The licences |
 
 `make verify-install` compares an installation with this list.

@@ -11,7 +11,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench proofs anneal licences
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -25,11 +25,26 @@ install: build
 	install -Dm0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
 	install -Dm0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
 	install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
+	install -Dm0644 completions/qrc.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc"
+	install -Dm0644 completions/qrc.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish"
+	install -Dm0644 completions/_qrc "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
+
+uninstall:
+	rm -f "$(DESTDIR)$(PREFIX)/bin/qrc" \
+		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc" \
+		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish" \
+		"$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1" \
+		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
+	rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr"
 
 verify-install:
+	rm -rf target/stage
 	$(MAKE) --no-print-directory install PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	python3 -I scripts/check_install.py target/stage
 	python3 -I scripts/check_manual.py man/qrc.1 target/stage/usr/bin/qrc
+	python3 -I scripts/check_completions.py target/stage/usr/bin/qrc
+	$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
+	python3 -I scripts/check_install.py target/stage --gone
 
 fmt:
 	cargo fmt --all -- --check

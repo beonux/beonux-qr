@@ -1,0 +1,11 @@
+#compdef qrc
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+_arguments \
+    '--format[What to write]:value:(svg png terminal)' \
+    '--size[Width and height in pixels]:value:(256 512 1024 2048)' \
+    '--level[How much may be damaged]:value:(L M Q H)' \
+    '--shape[Shape of the small squares]:value:(square rounded circle diamond)' \
+    '--help[Show the options]' \
+    '--version[Show the version]' \
+    && return 0
