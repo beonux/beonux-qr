@@ -10,7 +10,7 @@
 printf 'https://example.com' | qrc
 ```
 
-The code stands in the terminal, ready for the camera of a phone. The text always comes from standard input: other programs can read the command lines of a computer, and a code for Wi-Fi holds a password.
+The code stands in the terminal, ready for the camera of a phone. The text always comes from standard input. Other programs can read the command lines of a computer, and a code for Wi-Fi holds a password.
 
 ## A picture
 
