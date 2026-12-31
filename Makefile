@@ -12,7 +12,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -116,6 +116,14 @@ proofs:
 # and checks the proof against that: about two minutes.
 anneal:
 	cargo anneal verify --request proofs/anneal/step.json
+
+# Compares the interface with the release on crates.io. Needs the network.
+api:
+	python3 -I scripts/check_api.py
+
+# Records the demo of the README. Needs vhs, ttyd and ffmpeg.
+demo: build
+	vhs .github/demo.tape
 
 licences:
 	reuse lint --quiet
