@@ -4,7 +4,7 @@
 %global debug_package %{nil}
 
 Name:           beonux-qr
-Version:        0.0.8
+Version:        0.0.9
 Release:        1%{?dist}
 Summary:        Write a text as a QR code: PNG, SVG or on the terminal
 License:        MIT OR Apache-2.0
@@ -51,5 +51,5 @@ python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/
 %{_datadir}/zsh/site-functions/_qrc
 
 %changelog
-* Thu Dec 31 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.8-1
+* Thu Dec 31 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.9-1
 - First package. It is not released yet.
