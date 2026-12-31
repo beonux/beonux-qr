@@ -24,7 +24,23 @@ use qrc::{
 fn main() {
     support::header("qrc -- macros");
 
-    // ── qr_code! ───────────────────────────────────────────────────────
+    quick();
+    with_level();
+    in_one_step();
+    resized();
+    encoded();
+    with_watermark();
+    with_logo();
+    compressed();
+    many();
+    side_by_side();
+    in_languages();
+
+    support::summary(11);
+}
+
+/// qr_code!.
+fn quick() {
     support::task_with_output("qr_code! — Quick QR creation", || {
         let qr = qr_code!("https://crates.io/crates/qrc".into());
         vec![
@@ -32,8 +48,10 @@ fn main() {
             format!("Modules: {}", qr.to_qrcode().width()),
         ]
     });
+}
 
-    // ── qr_code_with_ec! ──────────────────────────────────────────────
+/// qr_code_with_ec!.
+fn with_level() {
     support::task_with_output("qr_code_with_ec! — EC level selection", || {
         let qr = qr_code_with_ec!("High EC".into(), EcLevel::H);
         vec![
@@ -41,8 +59,10 @@ fn main() {
             format!("Modules: {}", qr.to_qrcode().width()),
         ]
     });
+}
 
-    // ── qr_code_to! ───────────────────────────────────────────────────
+/// qr_code_to!.
+fn in_one_step() {
     support::task_with_output("qr_code_to! — Create and convert in one step", || {
         let png = qr_code_to!("Hello QRC".into(), "png", 128).unwrap();
         let jpg = qr_code_to!("Hello QRC".into(), "jpg", 128).unwrap();
@@ -53,8 +73,10 @@ fn main() {
             format!("GIF: {} bytes", gif.len()),
         ]
     });
+}
 
-    // ── resize! ────────────────────────────────────────────────────────
+/// resize!.
+fn resized() {
     support::task_with_output("resize! — Square resize shorthand", || {
         let qr = qr_code!("Resize me".into());
         let img = resize!(qr, 256);
@@ -64,15 +86,19 @@ fn main() {
             img.height()
         )]
     });
+}
 
-    // ── set_encoding_format! ───────────────────────────────────────────
+/// set_encoding_format!.
+fn encoded() {
     support::task_with_output("set_encoding_format! — Set encoding", || {
         let qr = qr_code!("Encode me".into());
         let updated = set_encoding_format!(qr, "utf-8").unwrap();
         vec![format!("Encoding: {}", updated.encoding_format())]
     });
+}
 
-    // ── add_image_watermark! ───────────────────────────────────────────
+/// add_image_watermark!.
+fn with_watermark() {
     support::task_with_output("add_image_watermark! — Brand your QR", || {
         let qr = QRCode::from_string("https://example.com".to_string());
         let mut img = qr.to_png(128);
@@ -80,16 +106,20 @@ fn main() {
         add_image_watermark!(&mut img, &logo);
         vec![format!("Watermarked: {}x{}", img.width(), img.height())]
     });
+}
 
-    // ── overlay_image! ─────────────────────────────────────────────────
+/// overlay_image!.
+fn with_logo() {
     support::task_with_output("overlay_image! — Overlay a logo", || {
         let qr = QRCode::from_string("Overlay test".to_string());
         let logo = ImageBuffer::from_pixel(5, 5, Rgba([0, 0, 255, 255]));
         let img = overlay_image!(qr, &logo);
         vec![format!("Overlaid: {}x{}", img.width(), img.height())]
     });
+}
 
-    // ── compress_data_macro! ───────────────────────────────────────────
+/// compress_data_macro!.
+fn compressed() {
     support::task_with_output("compress_data_macro! — Zlib compression", || {
         let data = "Repeated data for compression test. ".repeat(10);
         let compressed = compress_data_macro!(&data);
@@ -98,8 +128,10 @@ fn main() {
             format!("Compressed: {} bytes", compressed.len()),
         ]
     });
+}
 
-    // ── batch_generate_qr! ─────────────────────────────────────────────
+/// batch_generate_qr!.
+fn many() {
     support::task_with_output("batch_generate_qr! — Multiple QR codes", || {
         let codes = batch_generate_qr!(vec![
             "https://a.example.com".to_string(),
@@ -107,8 +139,10 @@ fn main() {
         ]);
         vec![format!("Generated: {} QR codes", codes.len())]
     });
+}
 
-    // ── combine_qr_codes! ──────────────────────────────────────────────
+/// combine_qr_codes!.
+fn side_by_side() {
     support::task_with_output("combine_qr_codes! — Merge QR codes", || {
         let qr1 = QRCode::from_string("Left".to_string());
         let qr2 = QRCode::from_string("Right".to_string());
@@ -117,8 +151,10 @@ fn main() {
             Err(e) => vec![format!("Error: {e}")],
         }
     });
+}
 
-    // ── create_multilanguage_qr! ───────────────────────────────────────
+/// create_multilanguage_qr!.
+fn in_languages() {
     support::task_with_output("create_multilanguage_qr! — i18n QR", || {
         let qr = create_multilanguage_qr! {
             "en" => "Hello",
@@ -127,6 +163,4 @@ fn main() {
         };
         vec![format!("Selected: {}", String::from_utf8_lossy(&qr.data))]
     });
-
-    support::summary(11);
 }
