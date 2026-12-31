@@ -366,6 +366,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [API reference](https://docs.rs/qrc)
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the way of a text through the library, and the decisions behind it
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what is stopped, and what is left to you
+- [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
 - [`docs/PACKAGING.md`](docs/PACKAGING.md): for people who package the program
 - [`docs/IMPLEMENTATION-PLAN.md`](docs/IMPLEMENTATION-PLAN.md): what is done and what is left
 - [`docs/POLICIES.md`](docs/POLICIES.md): versions, minimum toolchain, dependencies

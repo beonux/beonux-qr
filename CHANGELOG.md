@@ -12,6 +12,8 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Added
 
+- `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
+  report gets an answer within 14 days.
 - **The program `qrc`** (`cargo install qrc`): text from standard input,
   code to standard output as SVG, PNG or on the terminal. The text never
   stands in the command line, where other programs could read it.
