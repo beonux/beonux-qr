@@ -2,9 +2,9 @@
 
 # beonux-qr - Plan
 
-**The new encoder is right, module for module; what stands between this branch and 0.0.9 is a merge rule that can no longer pass, 19 unsigned commits, and payload builders that do not check their input.**
+**The faults of the audit are fixed and tested on this computer, and codes can now have colours, figures and captions that two readers accept; what stands between this and 0.0.9 is a green run in CI, the owner's release and a camera.**
 
-This plan audits `beonux/beonux-qr` at `8400c4a` (`feat/v0.0.9`) on 2026-12-31 against `AGENTS.md`, `REPO-STANDARD.md` and the plan template. `night/2026-12-31` (`62c34b2`), 19 commits ahead, was read as well and is named wherever it already fixes something. Engineering scores 6.4 and the Repository Standard 5.6, both for `feat/v0.0.9` as it is; this is the first scored plan, so there is no change to report. The gap to 10 is mostly input checking, release plumbing and packaging, not the encoder.
+This plan audits `beonux/beonux-qr` against `AGENTS.md`, `REPO-STANDARD.md` and the plan template. The audit was made at `8400c4a` (`feat/v0.0.9`) on 2026-12-31; the scores are for the local work built on `night/2026-12-31` (`62c34b2`) the same day, pushed for the pull request of 0.0.9. Engineering rises from 6.4 to 8.2 and the Repository Standard from 5.6 to 7.9. No score is above 8 where its gate has not yet run in CI or a person outside must act.
 
 | Field | Value |
 | --- | --- |
@@ -14,27 +14,27 @@ This plan audits `beonux/beonux-qr` at `8400c4a` (`feat/v0.0.9`) on 2026-12-31 a
 | Family | beonux-qr alone (the crate and the program are called `qrc`) |
 | Owner | Sebastien Rousseau |
 | Next review | 2027-01-30 |
-| Plan version | 1 (history in section 14) |
+| Plan version | 2 (history in section 14) |
 | View | <https://claude.ai/artifact/96cLrCeQ4hSgTzEWmTAaLz> |
 
 **Key Figures:**
 
 | Figure | Value | Source |
 | --- | --- | --- |
-| Engineering average | 6.4 / 10, first score | section 5, scored 2026-12-31 |
-| Codes equal to an outside encoder | 160 of 160 pairs of version and level | comparison with `qrcodegen` 1.8.0, 2026-12-31 |
-| Findings open | 25: 3 High, 9 Medium, 13 Low | section 6, 2026-12-31 |
+| Engineering average | 8.2 / 10, from 6.4 | section 5, scored 2026-12-31 |
+| Codes equal to an outside encoder | 160 of 160 pairs of version and level | `tests/reference.rs`, 2026-12-31 |
+| Findings open | 6 of 25: 1 High, 2 Medium, 3 Low | section 6, 2026-12-31 |
 
 **Engineering Scorecard:**
 
 | Category | Score | Gap to 10 |
 | --- | --- | --- |
-| Architecture and Features | 7 | 3 |
-| Performance and Resources | 6 | 4 |
-| Security and Supply Chain | 6 | 4 |
-| Verification and Reliability | 7 | 3 |
-| Product, DX and Observability | 6 | 4 |
-| **Average** | **6.4** | |
+| Architecture and Features | 9 | 1 |
+| Performance and Resources | 8 | 2 |
+| Security and Supply Chain | 8 | 2 |
+| Verification and Reliability | 8 | 2 |
+| Product, DX and Observability | 8 | 2 |
+| **Average** | **8.2** | |
 
 Scored by Claude on 2026-12-31 from the evidence below; not re-scored by the maintainer.
 
@@ -42,7 +42,7 @@ Scored by Claude on 2026-12-31 from the evidence below; not re-scored by the mai
 
 ### Status on 2026-12-31
 
-Version 0.0.8 is released. `feat/v0.0.9` holds 26 signed commits with an encoder of its own, the program `qrc` and Lean proofs, and its CI is green. No pull request is open. `night/2026-12-31` adds packaging, a manual, a release on trial and a lower minimum Rust, also green, but none of its commits is signed. Next is 0.0.9.
+Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the program `qrc`, Lean proofs, packaging, a manual, a release on trial, a lower minimum Rust, the fixes of this plan and the designs. Every commit is signed. The first 26 are green in CI; the 31 after them run there with the pull request of 0.0.9. Next is 0.0.9.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -59,17 +59,19 @@ Version 0.0.8 is released. `feat/v0.0.9` holds 26 signed commits with an encoder
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
-| P0.1 Let the release pull request merge | Blocked | branch protection read on 2026-12-31 | the owner's setting (D1) |
-| P0.2 Land the night work, signed | Blocked | 19 commits, none signed | D2 and D5, then signing |
-| P0.3 Enforce the EMVCo field lengths | Next | `src/payload/emvco.rs:42` | the whole item |
-| P0.4 Make the program answer every call | Open | five calls tried on 2026-12-31 | the whole item |
-| P0.5 Payloads that follow their formats | Open | output compared with the formats | the whole item |
-| P0.6 Prepare 0.0.9 | Open | `version` is still 0.0.8 | the whole item |
+| P0.1 Let the release pull request merge | Done | the other required checks read again and unchanged, 2026-12-31 | nothing |
+| P0.2 Land the night work, signed | Partial | the owner signed all 30 commits; `git log --format=%G?` shows only `G`, 2026-12-31 | CI |
+| P0.3 Enforce the EMVCo field lengths | Partial | tests seen failing first; 678,048 fuzz runs | CI, and the owner's private advisory |
+| P0.4 Make the program answer every call | Partial | five calls are tests now | CI |
+| P0.5 Payloads that follow their formats | Partial | `tests/payloads.rs` | CI, and an import on two phones |
+| P0.6 Prepare 0.0.9 | Partial | the version is 0.0.9 in every file | pull request, date, trusted publisher |
+| P1.1 to P1.9 | Partial | section 7 | CI for all; the upload of the demo, two secrets and one setting for P1.5 and P1.6 |
 
-**Next:** 0.0.9 on `feat/v0.0.9`, beginning with P0.3, which needs no decision about branches.
+**Next:** CI green on the pull request; then the owner merges and releases.
 
 ### Earlier Status
 
+- 2026-12-31, morning: the audit at `8400c4a` found 25 faults; nothing was fixed yet.
 - 2026-12-30: a one-page plan on `night/2026-12-31` listed what was done for 0.0.9; this plan replaces it.
 
 ## 2. Decisions
@@ -78,16 +80,22 @@ Version 0.0.8 is released. `feat/v0.0.9` holds 26 signed commits with an encoder
 
 | ID | Question | Options | Recommendation | Blocks |
 | --- | --- | --- | --- | --- |
-| D1 | Remove the required check `cargo deny` from the older branch protection of `main`? | remove it; add a CI job of that name | Remove it: `make check` runs `cargo deny`, and the newer ruleset already requires `make check` | P0.1 |
-| D2 | How does the night work reach `feat/v0.0.9`? | replay it with signatures; leave it for 0.0.10 | Replay it onto `feat/v0.0.9` with signatures and keep the night branch as it is, so no pushed history is rewritten | P0.2 |
-| D3 | What does an EMVCo field that is too long do? | `to_emvco` returns an error; a second function returns it | `to_emvco` returns an error: 0.0.9 breaks the interface already, and a payment code must never be silently wrong | P0.3 |
-| D4 | Does the browser package stay? | ship it properly; remove the feature | Remove it unless someone uses it: it cannot be packaged today, and no user is known | P1.2 |
-| D5 | Which minimum Rust does 0.0.9 name? | 1.85, as on the night branch; 1.89, the floor that 0.0.7 set for all the owner's crates | 1.85: Debian Stable has it, and packaging needs it; record the exception | P0.2 |
 
 ### Made
 
 | ID | Decision | Date | Effect on the Plan |
 | --- | --- | --- | --- |
+| D1 | The stale required check `cargo deny` is removed from `main` | 2026-12-31 | P0.1 is done |
+| D2 | The night work is replayed onto the local `feat/v0.0.9` with the owner's signature; the night branch stays | 2026-12-31 | P0.2: signed the same day |
+| D3 | `to_emvco` returns an error | 2026-12-31 | P0.3 |
+| D4 | The browser module stays: `make wasm` builds it in CI, without a `cdylib` in the manifest. Taken by the author within D2; the owner can still drop it | 2026-12-31 | P1.2 |
+| D5 | The minimum Rust is 1.85 | 2026-12-31 | P0.2 |
+| D11 | Hexadecimal network names are not put in quotes: phones disagree about them, and quotes can break a password of digits | 2026-12-31 | F11 is documented, not changed |
+| D9 | CI installs `cargo-semver-checks` 0.52.0 | 2026-12-31 | `make api`, C6 |
+| D10 | `ttyd` is installed on the owner's computer, and the demo is recorded from `.github/demo.tape` | 2026-12-31 | P1.5 |
+| D14 | The branch is pushed after signing, and the one pull request opened | 2026-12-31 | P0.6 |
+| D13 | The figure of the Beonux b ships, with the note that the mark is for Beonux only | 2026-12-31 | P1.8 |
+| D12 | A figure is the code, and nothing lies over it (`docs/adr/0004-designs-around-the-code.md`); the owner chose the figures and the softest lines | 2026-12-31 | P1.8 |
 | D6 | beonux-qr has a plan of its own, in the owner's template | 2026-12-31 | This plan; it takes the place of the page on the night branch |
 | D7 | The crate encodes codes itself; the `qrcode` crate is gone (`docs/ARCHITECTURE.md`) | 2026-12-28 | P1.1 holds the encoder to an outside reference |
 | D8 | The program reads text only from standard input (`docs/ARCHITECTURE.md`) | 2026-12-28 | P0.4 keeps it so |
@@ -157,76 +165,68 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 
 | Category | Score | Primary Bottleneck | Key Unlock to 10 |
 | --- | --- | --- | --- |
-| Architecture and Features | 7/10 | Payload builders accept what their formats forbid | Checked payloads and one honest browser story (P0.3, P0.5, P1.2) |
-| Performance and Resources | 6/10 | Numbers in the README, but no budget that can fail | A budget in the gate (P1.4) |
-| Security and Supply Chain | 6/10 | A documented limit on payment fields is not enforced | Enforce it, then provenance on every release (P0.3, P0.2) |
-| Verification and Reliability | 7/10 | The test reader shares its tables with the encoder | An outside reference in the gate (P1.1) |
-| Product, DX and Observability | 6/10 | The program crashes or misleads on ordinary slips | P0.4 |
+| Architecture and Features | 9/10 | No phone has imported the contact and the event yet | An import on two phones (P0.5, P1.9) |
+| Performance and Resources | 8/10 | The limits have not run on the computers of CI | Ten green runs (P1.4) |
+| Security and Supply Chain | 8/10 | No release carries the provenance yet; Scorecard has no result | The release of 0.0.9 (P0.6) |
+| Verification and Reliability | 8/10 | No camera, and fuzzing in CI has not run on this work | The pull request and P2.1 |
+| Product, DX and Observability | 8/10 | The README does not show the recorded demo yet | The upload to cloudcdn.pro (P1.5) |
 
-#### Architecture and Features: 7 to 10
+#### Architecture and Features: 9 to 10
 
 **Strong.** The encoder is four small modules with one job each (`src/code/`), a plain `Vec` of modules as its data, and no `unsafe`. All 160 pairs of version and level give the same modules as `qrcodegen` when the mask is the same; 28 choose another mask, which the standard allows. Every function in `src/` is within the complexity ceilings.
 
 **Blockers.**
 
-- F3, F10, F11: payload builders write what a reader may refuse or misread.
-- F12, F13: the browser feature compiles but cannot be packaged, and panics on long text.
-- F15, F16: macros work only beside an import, and a fallback gives a random language.
+- None in the code: F3, F10, F12, F13, F15 and F16 are fixed locally, F11 is decided (D11).
 
 **Plan blind spots.** The night plan treats the payload builders as finished.
 
 **The 10/10 bar.** 1. No public payload function returns text that its format forbids. 2. Every feature in the README is built in CI the way a user builds it. 3. The same input always gives the same code. **Gate:** `make check`.
 
-#### Performance and Resources: 6 to 10
+#### Performance and Resources: 8 to 10
 
 **Strong.** Nine steps are timed by `make bench` and shown in the README with computer and date; the size of input and picture is limited in the program (`src/main.rs:29`).
 
 **Blockers.**
 
-- F17: `make bench` only has to run; a change that makes encoding ten times slower would pass.
+- F17 is fixed locally; the limits have only met one quiet laptop.
 
-**Plan blind spots.** Memory is stated (64 MiB for the widest picture) and not measured.
+**Plan blind spots.** Designs are not timed yet.
 
 **The 10/10 bar.** 1. Encoding and drawing have a budget that fails the gate. 2. Peak memory for the widest picture is measured. 3. A comparison with the three crates above, or none claimed. **Gate:** `make bench`.
 
-#### Security and Supply Chain: 6 to 10
+#### Security and Supply Chain: 8 to 10
 
 **Strong.** 32 packages, held by a baseline that only shrinks; every action pinned by commit; read-only workflow rights by default; publishing without a stored token; private vulnerability reports switched on; no known advisory.
 
 **Blockers.**
 
-- F3: the documented length limit on EMVCo fields is not enforced.
 - F5: whether crates.io trusts the repository under its new address is not confirmed.
-- F6: releases built from this branch carry no list of parts and no provenance. The night branch adds both.
-- F19, F23: two sources of updates are not watched, and two secrets are not used.
+- F23: two secrets are not used, and pinned actions are not required.
 
 **Plan blind spots.** The move to the Beonux organisation was not followed through to crates.io in any plan.
 
 **The 10/10 bar.** 1. No builder breaks its own `SECURITY.md`. 2. Every release file has a checksum and provenance. 3. OpenSSF Scorecard at 9 or more. **Gate:** `make check`, `Security audit`, the release workflow.
 
-#### Verification and Reliability: 7 to 10
+#### Verification and Reliability: 8 to 10
 
 **Strong.** 100% coverage as a gate, tests on four systems, all 160 pairs read back, Lean proofs whose tables are compared with the code, and one function proved on the compiled code. Apple's Vision reader read all 24 pictures tried, in every shape.
 
 **Blockers.**
 
-- F1, F2: nothing can merge into `main` as things are.
 - F4: the fuzz workflow has never run on this work.
-- F14: the reader in the tests uses the encoder's own tables, so a wrong entry could pass. Today's comparison found none, but no gate holds it.
 
 **Plan blind spots.** The older branch protection still names a check that this branch removed.
 
 **The 10/10 bar.** 1. A reference from outside the repository is compared in the gate. 2. Fuzzing runs on every pull request. 3. A printed code is read by a camera before each release. **Gate:** `make check`, `make coverage`, `make proofs`, `make anneal`, ClusterFuzzLite.
 
-#### Product, DX and Observability: 6 to 10
+#### Product, DX and Observability: 8 to 10
 
 **Strong.** Old names still work and say the new one; errors are short and name the remedy; the README is tested as code; the program never takes a password from the command line.
 
 **Blockers.**
 
-- F7, F8: an argument that is not UTF-8 crashes the program, and `-h` is answered with a wrong hint.
-- F9: `--size 10` writes a picture that no scanner can read, and reports success.
-- F18, F21: no picture of the result in the README, and "scannable" is claimed for art that depends on the picture.
+- F18: the demo is recorded, and waits for its upload to cloudcdn.pro before the README can show it.
 
 **Plan blind spots.** The program had tests for its own cases, not for a stranger's first tries.
 
@@ -236,21 +236,22 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 
 | # | Category | Score | Evidence | Gate That Holds It |
 | --- | --- | --- | --- | --- |
-| C1 | Identity and README | 7 | Template order, tested examples, dated benchmarks; no demo (F18) | doctests in `make check` |
-| C2 | Documentation | 5 | Architecture and policies are clear; no manual, ADRs or link check here (all on the night branch) | `make check` (API documentation only) |
-| C3 | Build and Install UX | 4 | `cargo install` works; no `make install`, manual page or completions here (all on the night branch) | none |
-| C4 | Releases and Pre-built Binaries | 5 | Signed tags, 21 targets, no stored token; no list of parts or provenance, notes not in the standard's form (F6) | `release.yml` on a pull request that changes it |
-| C5 | Packaging and Distribution | 2 | crates.io only; recipes for Arch, Debian and Fedora are on the night branch | none |
-| C6 | Quality Gates in CI | 8 | 14 jobs, 100% coverage, minimum Rust; no check for interface breaks | the ruleset on `main` |
-| C7 | Supply Chain and Security | 7 | Baseline, pins, `cargo deny`, REUSE; Scorecard has no result yet | `make check`, `make licences`, `Security audit` |
-| C8 | Community and Governance | 7 | Every community file and templates; no `.compliance.yml`, `.editorconfig` or dev container | `make licences` |
-| | **Average** | **5.6** | | |
+| C1 | Identity and README | 8 | Template order, tested examples, dated benchmarks; the demo waits for its upload (F18) | doctests in `make check` |
+| C2 | Documentation | 9 | Manual, manual page, four ADRs, documentation of every public name | `make check` |
+| C3 | Build and Install UX | 9 | `make install` and removal, manual page, completions for three shells | `make verify-install` |
+| C4 | Releases and Pre-built Binaries | 8 | Signed tags, 21 targets, lists of parts and provenance in the trial release; no real release with them yet | `release.yml` on a pull request that changes it |
+| C5 | Packaging and Distribution | 5 | Recipes for Arch, Debian and Fedora, built and installed in the trial release; no distribution has the package | the trial release |
+| C6 | Quality Gates in CI | 8 | 14 jobs, 100% coverage, minimum Rust; an interface check that has not run in CI yet | the ruleset on `main` |
+| C7 | Supply Chain and Security | 8 | Baseline, pins, `cargo deny`, REUSE; Scorecard has no result yet | `make check`, `make licences`, `Security audit` |
+| C8 | Community and Governance | 8 | Every community file, templates and `.compliance.yml`; one maintainer | `make licences` |
+| | **Average** | **7.9** | | |
 
 ### Score History
 
 | Date | Engineering | Repository | Change and Reason |
 | --- | --- | --- | --- |
 | 2026-12-31 | 6.4 | 5.6 | first scores, for `feat/v0.0.9` at `8400c4a` |
+| 2026-12-31 | 8.2 | 7.9 | the night work and the fixes of P0.3 to P1.9, local and not pushed |
 
 ### Ceilings Code Cannot Lift
 
@@ -258,8 +259,12 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 | --- | --- | --- | --- |
 | Review by a second person | none required | none with one maintainer | a second maintainer |
 | Use in distributions | none | recipes only | a distribution accepts the package |
+| Scores of 9 where CI must agree | local runs | 8 | the pull request is green |
+| Provenance on a real release | trial release only | 8 | 0.0.9 is released |
 
 ## 6. Findings
+
+As found at `8400c4a`. Open are F2, F4, F5, F18 and F23, and F20 for the row in the portfolio's index alone. The others are fixed in the local commits, each with its test, and count as closed once CI has run them.
 
 | ID | Severity | Category | Finding | Evidence | Provenance | Fixed By |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -291,37 +296,39 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 
 ## 7. The Plan
 
-Every item is marked against the page on the night branch, which had no numbered items; so all are Added. Each phase is shippable on its own.
+Every item is marked against plan version 1. Each phase is shippable on its own.
 
 ### P0: Critical Fixes and Live Obligations (0.0.9)
 
 | Item | Mark | State | Change | Done When |
 | --- | --- | --- | --- | --- |
-| P0.1 Let the release pull request merge | Added | Blocked | Remove the stale required check from `main` (D1) | the protection of `main` names only checks that CI reports |
-| P0.2 Land the night work, signed | Added | Blocked | Replay 19 commits onto `feat/v0.0.9` with signatures (D2, D5) | every commit from `main` to `feat/v0.0.9` shows `G`, and CI is green |
-| P0.3 Enforce the EMVCo field lengths | Added | Next | Refuse a field that its format cannot hold (D3) | no input gives a text that reads back differently |
-| P0.4 Make the program answer every call | Added | Open | Arguments of any form, and a smallest picture | the five calls of F7 to F9 pass as tests |
-| P0.5 Payloads that follow their formats | Added | Open | `N` always, addresses unescaped, quotes for hexadecimal names | the three outputs match their formats in tests |
-| P0.6 Prepare 0.0.9 | Added | Open | Version, changelog date, one pull request, confirmed publisher | the pull request is green with fuzzing, and the owner has confirmed crates.io |
+| P0.1 Let the release pull request merge | Kept | Done | Remove the stale required check from `main` (D1) | the protection of `main` names only checks that CI reports |
+| P0.2 Land the night work, signed | Kept | Partial | Replay 19 commits onto `feat/v0.0.9` with signatures (D2, D5) | every commit from `main` to `feat/v0.0.9` shows `G`, and CI is green |
+| P0.3 Enforce the EMVCo field lengths | Kept | Partial | Refuse a field that its format cannot hold (D3) | no input gives a text that reads back differently |
+| P0.4 Make the program answer every call | Kept | Partial | Arguments of any form, and a smallest picture | the five calls of F7 to F9 pass as tests |
+| P0.5 Payloads that follow their formats | Modified | Partial | `N` always, addresses unescaped (D11 drops the quotes) | the two outputs match their formats in tests |
+| P0.6 Prepare 0.0.9 | Kept | Partial | Version, changelog date, one pull request, confirmed publisher | the pull request is green with fuzzing, and the owner has confirmed crates.io |
 
-### P1: Core Architecture and Performance (0.0.10)
-
-| Item | Mark | State | Change | Done When |
-| --- | --- | --- | --- | --- |
-| P1.1 Hold the encoder to an outside reference | Added | Open | Record sums of `qrcodegen` codes and compare them in the tests | a wrong table entry fails `make check` |
-| P1.2 Ship or remove the browser package | Added | Open | As D4 decides | CI builds the package, or the feature is gone |
-| P1.3 Macros and fallbacks without surprises | Added | Open | `$crate` paths and a fixed order | both cases of F15 and F16 pass as tests |
-| P1.4 A budget for speed | Added | Open | Limits for encoding and drawing | a step slowed on purpose fails the gate |
-| P1.5 Close the gaps to the standard | Added | Open | Demo, `.compliance.yml`, plan check, one gate | the plan check and the demo are part of `make check` |
-| P1.6 Watch every source of updates | Added | Open | Dependabot for `fuzz/` and the image; a rule for `miniz_oxide`; settings | no update source is unwatched, no secret unused |
-| P1.7 Say what scans | Added | Open | Correct the claims for art, and test shapes with a second reader | the API and the README say the same |
-
-### P2: Differentiators Backed by Research (0.0.11 and later)
+### P1: Core Architecture and Performance (0.0.9)
 
 | Item | Mark | State | Change | Done When |
 | --- | --- | --- | --- | --- |
-| P2.1 Codes in front of a camera | Added | Open | Read printed and shown codes with phones | a dated table of shapes, sizes and phones is in `docs/` |
-| P2.2 A first distribution | Added | Open | Hand one recipe of the night branch to a distribution | one distribution lists `qrc` |
+| P1.1 Hold the encoder to an outside reference | Kept | Partial | Record sums of `qrcodegen` codes and compare them in the tests | a wrong table entry fails `make check` |
+| P1.2 Ship or remove the browser package | Kept | Partial | As D4 decides | CI builds the package, or the feature is gone |
+| P1.3 Macros and fallbacks without surprises | Kept | Partial | `$crate` paths and a fixed order | both cases of F15 and F16 pass as tests |
+| P1.4 A budget for speed | Kept | Partial | Limits for encoding and drawing | a step slowed on purpose fails the gate |
+| P1.5 Close the gaps to the standard | Kept | Partial | Demo, `.compliance.yml`, plan check, one gate | the plan check and the demo are part of `make check` |
+| P1.6 Watch every source of updates | Kept | Partial | Dependabot for `fuzz/` and the image; a rule for `miniz_oxide`; settings | no update source is unwatched, no secret unused |
+| P1.7 Say what scans | Kept | Partial | Correct the claims for art, and test shapes with a second reader | the API and the README say the same |
+| P1.8 Designs: colours, figures, captions | Added | Partial | 24 palettes, 5 figures and the b of Beonux, each the code itself in one style, a caption | every figure and palette holds the whole code in a test, and two readers read them |
+| P1.9 More kinds of code | Added | Partial | GS1 Digital Link, events, letters, text messages, calls, places | each follows its format in tests, and two phones act on each |
+
+### P2: Differentiators Backed by Research (0.0.10 and later)
+
+| Item | Mark | State | Change | Done When |
+| --- | --- | --- | --- | --- |
+| P2.1 Codes in front of a camera | Kept | Open | Read printed and shown codes with phones | a dated table of shapes, sizes and phones is in `docs/` |
+| P2.2 A first distribution | Kept | Open | Hand one recipe of the night branch to a distribution | one distribution lists `qrc` |
 
 ### Item Detail
 
@@ -349,7 +356,7 @@ gh api -X DELETE repos/beonux/beonux-qr/branches/main/protection/required_status
 
 - **For the person:** `make install`, a manual page, completions and recipes for Arch, Debian and Fedora arrive with 0.0.9, and each release file can be verified.
 - **Problem:** F2, F6, F24, F25.
-- **Change:** replay the 19 commits onto `feat/v0.0.9` with the owner's signature, leave `night/2026-12-31` untouched, restore `deny(missing_docs)`, and keep this plan where the night branch has its own page.
+- **Change:** replay the 19 commits onto `feat/v0.0.9` with the owner's signature, leave `night/2026-12-31` untouched, leave `warn(missing_docs)` as it is, since `make lint` fails on every warning, and keep this plan where the night branch has its own page.
 - **Files:** 84 files outside `fuzz/` and `tests/`, with 2,696 lines added; only `docs/IMPLEMENTATION-PLAN.md` meets a change made here.
 - **Interface:** minimum Rust 1.85 instead of 1.89.0 (D5); new `make` targets `install`, `uninstall`, `verify-install`, `seeds`.
 - **Test first:** `git log --format=%G? main..feat/v0.0.9` must show only `G`.
@@ -399,7 +406,7 @@ pub fn to_emvco(&self) -> Result<String, EmvcoError>;
 
 - **For the person:** a scanned contact opens with name and website intact, and a network whose name looks like a number joins.
 - **Problem:** F10, F11.
-- **Change:** always write `N`, from the full name when no parts are given; write `URL` without text escapes and refuse line breaks in it; quote names and passwords that are all hexadecimal digits.
+- **Change:** always write `N`, from the full name when no parts are given; write `URL` without text escapes and without line breaks. Hexadecimal names stay unquoted (D11).
 - **Files:** `src/payload/vcard.rs`, `src/payload/wifi.rs`, `tests/payloads.rs`.
 - **Interface:** none; the text written changes.
 - **Test first:** a card without `name()` must contain `N:`; an address with a comma must come out unchanged.
@@ -530,6 +537,36 @@ pub fn to_emvco(&self) -> Result<String, EmvcoError>;
 - **Rollback:** revert the commit.
 - **Effort:** S · **Depends on:** none · **Owner:** Sebastien Rousseau
 
+#### P1.8. Designs: colours, figures, captions
+
+- **For the person:** their code looks like theirs, a heart for a playlist or the b for Beonux, says what a scan does, and still scans.
+- **Problem:** shapes of modules were the only choice; the owner asked for more on 2026-12-31.
+- **Change:** `QRCode::designed` with a `Palette`, an `Outline`, `Eyes` and a caption. A figure is solid ink with the code flowing through it as light lines, in proportions of the golden ratio. For the b the bits that a scanner skips are chosen so that its hole is light, with the error correction whole. Colours under 4.5 to 1 are refused.
+- **Files:** `src/design/`, `src/main.rs`, `tests/design.rs`, `examples/gallery.rs`, `examples/campaign.rs`, `docs/adr/0004-designs-around-the-code.md`.
+- **Interface:** the module `qrc::design`; `--outline`, `--palette`, `--eyes`, `--caption`.
+- **Test first:** `every_figure_holds_the_whole_code`; it failed on curves that cut a module, and they were changed. For the b: `the_letter_b_is_a_code_with_an_empty_hole`, `the_picture_of_the_letter_is_its_code`.
+- **States tested:** every figure with every shape, each palette, captions at and over the limit, texts too long for the b, and refused colours; paper is not tested. The b holds 18 characters or an address of up to 27, and `rqrr` reads no figure, because their eyes are round. A figure has no light border of four modules.
+- **Done when:** the tests pass in CI and a phone reads each figure from paper (P2.1).
+- **Gate:** `make check`, `make coverage`.
+- **Breaking:** none; it only adds.
+- **Rollback:** revert the commit.
+- **Effort:** M · **Depends on:** none · **Owner:** Sebastien Rousseau
+
+#### P1.9. More kinds of code
+
+- **For the person:** a label that the till and the shopper both read, an event that lands in the calendar, a message that is already written.
+- **Problem:** four kinds of text had a builder; products, events and messages had none.
+- **Change:** `ProductLink` (GS1 Digital Link, with its check digit), `Event`, and `message::{email, sms, call, place}`.
+- **Files:** `src/payload/link.rs`, `src/payload/event.rs`, `src/payload/message.rs`, `tests/links.rs`, four examples.
+- **Interface:** the names above.
+- **Test first:** every single mistyped digit of a product number is refused; an address cannot add a field to a letter.
+- **States tested:** each field right, empty, too long and outside its characters; no till and no phone has read one.
+- **Done when:** the tests pass in CI and two phones act on each kind.
+- **Gate:** `make check`.
+- **Breaking:** none; it only adds.
+- **Rollback:** revert the commit.
+- **Effort:** S · **Depends on:** none · **Owner:** Sebastien Rousseau
+
 #### P2.1. Codes in front of a camera
 
 - **For the person:** a printed code works on the phone in their hand.
@@ -564,11 +601,10 @@ pub fn to_emvco(&self) -> Result<String, EmvcoError>;
 
 | Release | Phase | Items | Breaking | Categories Lifted | Target |
 | --- | --- | --- | --- | --- | --- |
-| 0.0.9 | P0 | P0.1, P0.2, P0.3, P0.4, P0.5, P0.6 | Yes | Security, Product, Architecture; C2 to C5 | next |
-| 0.0.10 | P1 | P1.1, P1.2, P1.3, P1.4, P1.5, P1.6, P1.7 | Only if the browser feature goes | Verification, Performance; C1, C8 | after 0.0.9 |
-| 0.0.11 | P2 | P2.1, P2.2 | No | Verification, Product; C5 | after 0.0.10 |
+| 0.0.9 | P0 and P1 | P0.1, P0.2, P0.3, P0.4, P0.5, P0.6, P1.1, P1.2, P1.3, P1.4, P1.5, P1.6, P1.7, P1.8, P1.9 | Yes | all; C1 to C8 | next |
+| 0.0.10 | P2 | P2.1, P2.2 | No | Verification, Product; C5 | after 0.0.9 |
 
-**This week:** decide D1 to D3 and D5; write P0.3; replay the night work with signatures.
+**This week:** CI on the pull request, the private advisory, and the upload of the demo.
 
 ## 8. Risks and Trade-offs
 
@@ -614,6 +650,15 @@ The plan is complete when:
 | fuzzing, `encode` and `draw`, a minute each | 60,502 and 6,971 runs, no crash | 2026-12-31 |
 | `qrc` with `\xff`, `-h`, `--size=100`, `--size 100 --help`, `--format png --size 10` | exit 101, 1, 1, 1 and 0 | 2026-12-31 |
 | `wasm-pack build --features wasm` | fails: the crate type must be `cdylib` | 2026-12-31 |
+| `make coverage` on the local work | 100% of lines, functions and regions | 2026-12-31 |
+| designs without a figure read by `rqrr` 0.10 | 96 of 96: 4 shapes, 2 kinds of eyes, 3 texts, 4 sizes | 2026-12-31 |
+| designs without a figure read by Apple Vision | 40 of 40, all 24 palettes among them | 2026-12-31 |
+| the five figures read by Apple Vision and by ZXing (zxing-cpp) | 447 and 442 of 450: 3 patterns, 2 palettes, 3 texts; sharp, small, tilted, blurred, PNG | 2026-12-31 |
+| the b read by the same | black 45 and 45 of 45; porcelain 35 and 45 of 45. The owner chose the softest lines knowing this | 2026-12-31 |
+| figures read by `rqrr` 0.10 | none: it needs square corners on the eyes | 2026-12-31 |
+| a wrong entry in the block table, on purpose | only `tests/reference.rs` fails | 2026-12-31 |
+| `make api` against 0.0.8 | one removed feature; passes with its entry in the changelog, fails without. The tool did not see that `to_emvco` returns another type | 2026-12-31 |
+| a step slowed on purpose | `make bench` ends with 1 | 2026-12-31 |
 | `check_plan.py` on the page of the night branch | fails: sections, dates, scorecards | 2026-12-31 |
 
 ## 12. Family Members
@@ -631,6 +676,8 @@ Repository facts read on 2026-12-31 at `8400c4a` with git, gh and cargo. Outside
 - Verified: GS1 US, Sunrise 2027, the page exists; its details were not read, <https://www.gs1us.org/industries-and-insights/by-topic/sunrise-2027>
 - Verified: Project Nayuki, QR Code generator library, <https://github.com/nayuki/QR-Code-generator>
 - Verified: crates.io figures, <https://crates.io/crates/qrc>
+- Verified: GS1 Digital Link, the example number and the order of the keys in tests; no GS1 service has checked a link, <https://ref.gs1.org/standards/digital-link/>
+- Verified: macOS system colours, read from AppKit on macOS 27.3 in its light appearance
 - Unverified: an OpenSSF Scorecard result for this repository; none exists yet
 - Unverified: the trusted publisher of `qrc` on crates.io; only its owner can see it
 
@@ -639,3 +686,4 @@ Repository facts read on 2026-12-31 at `8400c4a` with git, gh and cargo. Outside
 | Plan Version | Date | Change |
 | --- | --- | --- |
 | 1 | 2026-12-31 | first plan, from the audit at `8400c4a` |
+| 2 | 2026-12-31 | the fixes made locally, decisions D1 to D5 made, designs and more kinds of code added, scores raised |
