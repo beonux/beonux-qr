@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+use qrc::design::{Design, Eyes, Outline, Palette};
 use qrc::{EcLevel, ModuleShape, QRCode};
 use std::io::{self, IsTerminal, Read, Write};
 use std::process::ExitCode;
@@ -23,6 +24,14 @@ Usage: qrc [OPTIONS] < TEXT
   --size PIXELS                width and height of the picture, default 512
   --level L|M|Q|H              error correction, default M
   --shape square|rounded|circle|diamond
+
+  --outline circle|heart|hexagon|shield|bubble|beonux
+                               the figure around the code
+  --palette NAME               such as beonux-dusk or macos-blue; a wrong
+                               name lists them all
+  --eyes square|rounded        the three large squares
+  --caption WORDS              a line below, such as \"Scan to play\"
+
   -h, --help                   show this
   --version
 
@@ -52,6 +61,8 @@ struct Options {
     size: u32,
     level: EcLevel,
     shape: ModuleShape,
+    /// Set by the first option that a plain code does not have.
+    design: Option<Design>,
 }
 
 /// The value called `name` in `choices`.
@@ -70,7 +81,16 @@ fn size(value: &str) -> Result<u32, String> {
 }
 
 /// The options that take a value.
-const WITH_VALUE: [&str; 4] = ["--format", "--size", "--level", "--shape"];
+const WITH_VALUE: [&str; 8] = [
+    "--format",
+    "--size",
+    "--level",
+    "--shape",
+    "--outline",
+    "--palette",
+    "--eyes",
+    "--caption",
+];
 
 /// Sets one option of [`WITH_VALUE`].
 fn set(options: &mut Options, option: &str, value: &str) -> Result<(), String> {
@@ -78,7 +98,23 @@ fn set(options: &mut Options, option: &str, value: &str) -> Result<(), String> {
         "--format" => options.format = Some(format(value)?),
         "--size" => options.size = size(value)?,
         "--level" => options.level = level(value)?,
-        _ => options.shape = shape(value)?,
+        "--shape" => options.shape = shape(value)?,
+        _ => return decorate(options.design.get_or_insert_default(), option, value),
+    }
+    Ok(())
+}
+
+/// Sets one option of a [`Design`].
+fn decorate(design: &mut Design, option: &str, value: &str) -> Result<(), String> {
+    match option {
+        "--outline" => design.outline = choose(option, value, &Outline::ALL)?,
+        "--eyes" => design.eyes = choose(option, value, &Eyes::ALL)?,
+        "--palette" => {
+            let named = |name| Palette::named(name).map(|palette| (name, palette));
+            let all: Vec<_> = Palette::names().filter_map(named).collect();
+            design.palette = choose(option, value, &all)?;
+        }
+        _ => design.caption = value.to_string(),
     }
     Ok(())
 }
@@ -101,6 +137,7 @@ fn parse(args: &[String]) -> Result<Options, String> {
         size: 512,
         level: EcLevel::M,
         shape: ModuleShape::Square,
+        design: None,
     };
     for pair in apart(args).chunks(2) {
         if !pair[0].starts_with("--") {
@@ -159,9 +196,9 @@ fn read(input: &mut dyn Read) -> Result<Vec<u8>, String> {
 }
 
 /// A scanner needs at least two pixels for each module.
-fn wide_enough(size: u32, modules: usize) -> Result<(), String> {
-    let least = (modules + BORDER) * 2;
-    if (size as usize) < least {
+fn wide_enough(size: u32, modules: f64) -> Result<(), String> {
+    let least = modules * 2.0;
+    if f64::from(size) < least {
         return Err(format!(
             "a scanner needs --size {least} or more for this text"
         ));
@@ -182,16 +219,51 @@ fn draw(text: Vec<u8>, options: &Options, terminal: bool) -> Result<Vec<u8>, Str
     let code = QRCode::new(text)
         .with_ec_level(options.level)
         .with_shape(options.shape);
-    let modules = code.try_to_qrcode().map_err(|e| e.to_string())?.width();
-    match format {
-        Format::Svg => Ok(code.to_svg(options.size).into_bytes()),
-        Format::Terminal => Ok(code.to_terminal().into_bytes()),
-        Format::Png => {
-            wide_enough(options.size, modules)?;
-            let picture = code.to_png_bytes(options.size);
-            picture.or(Err("the picture cannot be drawn".to_string()))
-        }
+    if let Some(design) = &options.design {
+        return draw_design(&code, design, format, options.size);
     }
+    match format {
+        Format::Png => plain_png(&code, options.size),
+        _ => plain(&code, format, options.size),
+    }
+}
+
+/// An SVG, or the code for a terminal.
+fn plain(code: &QRCode, format: Format, size: u32) -> Result<Vec<u8>, String> {
+    code.try_to_qrcode().map_err(|e| e.to_string())?;
+    let text = match format {
+        Format::Terminal => code.to_terminal(),
+        _ => code.to_svg(size),
+    };
+    Ok(text.into_bytes())
+}
+
+fn plain_png(code: &QRCode, size: u32) -> Result<Vec<u8>, String> {
+    let modules = code.try_to_qrcode().map_err(|e| e.to_string())?.width();
+    #[allow(clippy::cast_precision_loss)] // at most 185
+    wide_enough(size, (modules + BORDER) as f64)?;
+    png(code.to_png_bytes(size))
+}
+
+fn png<E>(picture: Result<Vec<u8>, E>) -> Result<Vec<u8>, String> {
+    picture.or(Err("the picture cannot be drawn".to_string()))
+}
+
+fn draw_design(
+    code: &QRCode,
+    design: &Design,
+    format: Format,
+    size: u32,
+) -> Result<Vec<u8>, String> {
+    if format == Format::Terminal {
+        return Err("a terminal shows no design: add > code.svg".to_string());
+    }
+    let picture = code.designed(design).map_err(|e| e.to_string())?;
+    if format == Format::Svg {
+        return Ok(picture.to_svg(size).into_bytes());
+    }
+    wide_enough(size, picture.modules_wide())?;
+    png(picture.to_png_bytes(size))
 }
 
 fn run(args: &[String]) -> Result<Vec<u8>, String> {
@@ -270,6 +342,12 @@ mod tests {
         let refused = drawn(&["--format", "png"], true).unwrap_err();
         assert!(refused.contains("> code.png"));
         assert!(drawn(&[], false).unwrap().starts_with(b"<"));
+        assert!(drawn(&["--format", "png"], false)
+            .unwrap()
+            .starts_with(b"\x89PNG"));
+        let design = ["--caption", "Scan me"];
+        assert!(drawn(&design, false).unwrap().starts_with(b"<"));
+        assert!(drawn(&design, true).unwrap_err().contains("> code.svg"));
         assert!(drawn(&["--format", "svg"], true).unwrap().starts_with(b"<"));
     }
 
@@ -280,6 +358,7 @@ mod tests {
             size: 0,
             level: EcLevel::M,
             shape: ModuleShape::Square,
+            design: None,
         };
         assert!(draw(b"text".to_vec(), &nothing, false).is_err());
         let too_long = draw(vec![b'a'; 3000], &nothing, false);

@@ -1,6 +1,6 @@
 .\" SPDX-FileCopyrightText: 2022-2026 QRC contributors
 .\" SPDX-License-Identifier: Apache-2.0 OR MIT
-.TH QRC 1 2026-12-30 "qrc 0.0.8" "User Commands"
+.TH QRC 1 2026-12-31 "qrc 0.0.8" "User Commands"
 .SH NAME
 qrc \- write a text as a QR code
 .SH SYNOPSIS
@@ -37,6 +37,23 @@ Without it, M.
 The shape of the small squares.
 The three large ones stay solid, as scanners need them.
 .TP
+.BR "\-\-outline " { none | circle | heart | hexagon | shield | bubble | beonux }
+The figure around the code.
+The code stands in it whole, with its light border; the small squares around it mean nothing.
+The letter b is the mark of Beonux, and for Beonux only.
+.TP
+.BI \-\-palette " NAME"
+The colours: black, beonux-dusk, beonux-porcelain, or an accent of Beonux or macOS such as beonux-coral or macos-blue.
+A wrong name lists them all.
+A colour that is too light for a scanner is made darker.
+.TP
+.BR "\-\-eyes " { square | rounded }
+The three large squares.
+.TP
+.BI \-\-caption " WORDS"
+A line below the code, of up to 24 letters, digits and simple signs.
+Other programs can read it in the command line, so it is no place for a secret.
+.TP
 .BR \-h ", " \-\-help
 Show the options.
 .TP
@@ -53,6 +70,7 @@ The reason goes to standard error.
 printf 'https://example.com' | qrc
 printf 'https://example.com' | qrc \-\-format svg > code.svg
 printf 'WIFI:T:WPA;S:Home;P:secret;;' | qrc \-\-format png \-\-size 1024 > wifi.png
+printf 'https://example.com' | qrc \-\-outline heart \-\-palette macos-pink \-\-caption 'Scan to play' > play.svg
 .fi
 .SH REPORTING BUGS
 https://github.com/beonux/beonux-qr/issues

@@ -23,6 +23,14 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Added
 
+- **Designs.** `QRCode::designed` draws a code in one of 24 palettes (the themes and accents of Beonux, the system colours of
+  macOS), in a figure (circle, heart, hexagon, shield, speech bubble, the b of Beonux) and with a caption such as "Scan to play".
+  Colours that a scanner cannot tell apart are refused. `qrc` has `--outline`, `--palette`, `--eyes` and `--caption`.
+- **More kinds of code.** GS1 Digital Link for products (`ProductLink`, with a check of the product number), events for the
+  calendar, letters, text messages, calls and places.
+- Six more examples: `gallery`, `campaign`, `product_label`, `scavenger_hunt`, `guest_wifi`, `messages`.
+- `make api` compares the interface with the last release in CI, and fails when a break has no entry here.
+- `make demo` records the demo of the README from a recipe.
 - Every version and level is compared with the codes of another encoder, qrcodegen, in the tests.
 - `make bench` has a limit for each step and for the memory of the widest picture, and fails above it.
 - A third fuzz target reads payments back.
@@ -73,7 +81,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
 ### Changed
 
-- **`MerchantPayment::to_emvco` returns a `Result`**, and `MerchantPayment` has no `Display` any more: a text that could be
+- **Breaking: `MerchantPayment::to_emvco` returns a `Result`**, and `MerchantPayment` has no `Display` any more: a text that could be
   wrong must not be written without a word.
 - **The oldest Rust is now 1.85** (was 1.89), the version of Debian Stable.
   The crate `image` goes back from 0.25.10 to 0.25.9 for it.
@@ -85,6 +93,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
   (`combine_qr_codes`), `colorized` (`colorize`), `resized` (`resize`),
   `overlaid_with` (`overlay_image`) and `blended_with` (`blend_image`). The
   macros keep their names.
+- **Breaking: the features `js-sys` and `wasm-bindgen` are gone.** Cargo had made them from optional packages. `wasm` is the one to use.
 - **Breaking: QR codes are encoded by this crate itself.** The `qrcode`
   crate is gone. `QrCode`, `Color`, `EcLevel` and `QrError` are now types of
   `qrc`; `QrCode::version` returns a number, and the only `QrError` is

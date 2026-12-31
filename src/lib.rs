@@ -68,6 +68,7 @@ pub mod payload;
 /// Offline "art QR" primitives: ControlNet control images and image blending.
 mod art;
 mod compose;
+pub mod design;
 mod old_names;
 mod render;
 mod svg;

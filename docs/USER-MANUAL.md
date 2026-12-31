@@ -27,9 +27,21 @@ Take SVG for a page or for print, as it is sharp at every size. Take PNG where S
 | `--size PIXELS` | Width and height, with the light border that a scanner needs. The most is 4096. A PNG too small to scan is an error | 512 |
 | `--level L`, `M`, `Q`, `H` | How much may be damaged: about 7, 15, 25 or 30 percent. More makes the code larger | `M` |
 | `--shape square`, `rounded`, `circle`, `diamond` | The shape of the small squares | `square` |
+| `--outline circle`, `heart`, `hexagon`, `shield`, `bubble`, `beonux` | The figure around the code. The b is for Beonux only | `none` |
+| `--palette NAME` | The colours, such as `beonux-dusk` or `macos-blue`. A wrong name lists them all | `black` |
+| `--eyes square`, `rounded` | The three large squares | `square` |
+| `--caption WORDS` | A line below, up to 24 letters, digits and simple signs | none |
 | `-h`, `--help`, `--version` | Show the options, or the version | |
 
 bash, fish and zsh offer the options and their values on Tab.
+
+## A design
+
+```sh
+printf 'https://example.com' | qrc --outline heart --palette macos-pink --caption 'Scan to play' > play.svg
+```
+
+Say in the caption what a scan does: "Get the app" is better than a bare code. The caption stands in the command line, so put no secret there. The code is smaller inside a figure: print the picture larger, so that the code itself is still 2 cm wide.
 
 ## Codes for a phone
 
@@ -41,6 +53,9 @@ A phone knows what to do with some texts:
 | Wi-Fi | `WIFI:T:WPA;S:Home;P:secret;;` |
 | A letter | `mailto:somebody@example.com` |
 | A call | `tel:+441632960000` |
+| A text message | `SMSTO:+441632960000:JOIN` |
+| A place | `geo:51.500700,-0.124600` |
+| A product | `https://id.example.com/01/09506000134352` (GS1 Digital Link) |
 
 In the name or the password of a Wi-Fi, write `\` before `\`, `;`, `,`, `:` and `"`.
 

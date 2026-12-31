@@ -232,6 +232,38 @@ assert_eq!(blue.width(), blue.height());
 
 `to_png`, `to_image`, `resized`, `colorized`, `overlaid_with` and `blended_with` return an `RgbaImage` of the [`image`](https://crates.io/crates/image) crate. Add `image = "0.25"` to your own dependencies to name its types.
 
+### Designs
+
+A design has colours, a figure around the code, and a line below it that says what a scan does.
+
+```rust
+use qrc::design::{Design, Eyes, Outline, Palette};
+use qrc::{ModuleShape, QRCode};
+
+let design = Design {
+    palette: Palette::named("macos-pink").expect("one of the names"),
+    outline: Outline::Heart,
+    eyes: Eyes::Rounded,
+    caption: "Scan to play".to_string(),
+};
+let picture = QRCode::from_string("https://example.com/play".to_string())
+    .with_shape(ModuleShape::RoundedSquare)
+    .designed(&design)
+    .expect("dark on light, and a short caption");
+
+assert!(picture.to_svg(600).starts_with("<svg"));
+assert!(picture.to_png_bytes(600).expect("a PNG in memory").starts_with(b"\x89PNG"));
+```
+
+| Part | Values |
+| :--- | :--- |
+| `Outline` | `None`, `Circle`, `Heart`, `Hexagon`, `Shield`, `Bubble`, `Beonux` |
+| `Palette::named` | `black`, `beonux-dusk`, `beonux-porcelain`; `beonux-` with `blue`, `indigo`, `slate`, `rose`, `coral`, `gilt`, `green`, `graphite`; `macos-` with `blue`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`, `mint`, `teal`, `cyan`, `indigo`, `brown`, `gray` |
+| `Palette::of` | A colour of your own on white |
+| `Eyes` | `Square`, or `Rounded` on the inside |
+
+The figure is filled around the code and never cuts it, so nothing is left to error correction. An accent too light for a scanner, such as yellow, is made darker; a `Palette` with less than 4.5 to 1 between ink and paper is an error. [ADR 0004](docs/adr/0004-designs-around-the-code.md) says which scanners read them. The letter b is the mark of Beonux, which the licence of the code does not cover: use `Outline::Beonux` for Beonux only.
+
 ### Single modules
 
 ```rust
@@ -271,6 +303,9 @@ assert!(svg.starts_with("<svg"));
 | `WifiNetwork` | `payload::wifi` | `WIFI:` text to join a network |
 | `MeCard` | `payload::mecard` | A short contact |
 | `MerchantPayment` | `payload::emvco` | EMVCo merchant payment with its check sum, or an error that names the field |
+| `ProductLink` | `payload::link` | GS1 Digital Link: product number, batch, serial number and last day in one web address |
+| `Event` | `payload::event` | An event for the calendar |
+| `email`, `sms`, `call`, `place` | `payload::message` | A letter, a text message, a call, a place on the map |
 
 ### Macros
 
@@ -307,7 +342,7 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 
 ## Examples
 
-`cargo run --example basic` runs one of them. `business_card`, `art_qr` and `control_image` leave a picture in the folder that you start them in; the others keep to a temporary folder.
+`cargo run --example basic` runs one of them. `business_card`, `art_qr` and `control_image` leave a picture in the folder that you start them in; the others keep to the temporary folder.
 
 | Example | Shows |
 | :--- | :--- |
@@ -318,6 +353,12 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 | `watermark`, `overlay` | A picture in the corner, a logo in the centre |
 | `batch`, `combine` | Many codes; several in one picture |
 | `compress`, `encoding` | Compressed data; the encoding setting |
+| `gallery` | Every figure and every palette |
+| `campaign` | Posters with a caption: an app, a try-on, a playlist, a discount |
+| `product_label` | A code for the till and the shopper, with batch and last day |
+| `scavenger_hunt` | One code for each prize |
+| `guest_wifi` | A sign for a table |
+| `messages` | Letters, text messages, calls, places and events |
 | `dynamic` | A printed code whose destination can change |
 | `multilingual` | One text of several languages |
 | `macros` | All macros |

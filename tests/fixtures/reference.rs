@@ -8,6 +8,19 @@
 use qrcodegen::{Mask, QrCode, QrCodeEcc::*, QrSegment, Version};
 fn main() {
     for (name, level) in [("L", Low), ("M", Medium), ("Q", Quartile), ("H", High)] {
+        level_of(name, level);
+    }
+}
+
+fn sum_of(code: &QrCode) -> u32 {
+    let side = 0..code.size();
+    let modules = side.clone().flat_map(|y| side.clone().map(move |x| (x, y)));
+    modules.fold(0x811c_9dc5, |sum, (x, y)| {
+        (sum ^ u32::from(code.get_module(x, y))).wrapping_mul(0x0100_0193)
+    })
+}
+
+fn level_of(name: &str, level: qrcodegen::QrCodeEcc) {
         let mut length = 0;
         for v in 1..=40 {
             let version = Version::new(v);
@@ -19,13 +32,8 @@ fn main() {
             print!("{v} {name} {length}");
             for mask in 0..8 {
                 let code = make(length, Some(Mask::new(mask))).unwrap();
-                let mut sum = 0x811c_9dc5u32;
-                for y in 0..code.size() { for x in 0..code.size() {
-                    sum = (sum ^ u32::from(code.get_module(x, y))).wrapping_mul(0x0100_0193);
-                } }
-                print!(" {sum:08x}");
+                print!(" {:08x}", sum_of(&code));
             }
             println!();
         }
-    }
 }

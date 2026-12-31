@@ -177,3 +177,42 @@ fn a_picture_too_small_to_scan_is_refused() {
         .status
         .success());
 }
+
+#[test]
+fn a_design_has_an_option_for_each_part() {
+    use qrc::design::{Design, Eyes, Outline, Palette};
+    let design = Design {
+        palette: Palette::named("beonux-dusk").unwrap(),
+        outline: Outline::Beonux,
+        eyes: Eyes::Rounded,
+        caption: "Scan me".to_string(),
+    };
+    let expected = QRCode::from_string("text".to_string())
+        .designed(&design)
+        .unwrap();
+    let mut args = vec![
+        "--palette=beonux-dusk",
+        "--outline=beonux",
+        "--eyes=rounded",
+        "--caption=Scan me",
+    ];
+    assert_eq!(qrc(&args, b"text").stdout, expected.to_svg(512).as_bytes());
+    args.push("--format=png");
+    assert_eq!(
+        qrc(&args, b"text").stdout,
+        expected.to_png_bytes(512).unwrap()
+    );
+    args.push("--size=80");
+    assert!(refused(&args, b"text").contains("a scanner needs --size"));
+}
+
+#[test]
+fn a_design_that_cannot_be_drawn_says_why() {
+    let names = refused(&["--palette", "plaid"], b"text");
+    assert!(names.contains("beonux-dusk") && names.contains("macos-blue"));
+    assert!(refused(&["--outline", "cat"], b"text").contains("heart"));
+    assert!(refused(&["--eyes", "cat"], b"text").contains("rounded"));
+    assert!(refused(&["--caption", "é"], b"text").contains("cannot show"));
+    let terminal = ["--caption", "x", "--format", "terminal"];
+    assert!(refused(&terminal, b"text").contains("> code.svg"));
+}

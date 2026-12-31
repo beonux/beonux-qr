@@ -175,5 +175,29 @@ name = "control_image"
 path = "examples/control_image.rs"
 
 [[example]]
+name = "campaign"
+path = "examples/campaign.rs"
+
+[[example]]
+name = "gallery"
+path = "examples/gallery.rs"
+
+[[example]]
+name = "guest_wifi"
+path = "examples/guest_wifi.rs"
+
+[[example]]
+name = "messages"
+path = "examples/messages.rs"
+
+[[example]]
+name = "product_label"
+path = "examples/product_label.rs"
+
+[[example]]
+name = "scavenger_hunt"
+path = "examples/scavenger_hunt.rs"
+
+[[example]]
 name = "art_qr"
 path = "examples/art_qr.rs"
