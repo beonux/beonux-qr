@@ -121,7 +121,7 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
   reserved" is gone from the sources; it never fitted an open licence.
 - **OpenSSF Scorecard** measures the repository after each merge and weekly.
 - **Dependabot no longer merges into `main` by itself.**
-- **Fewer packages:** 34 instead of 90 in the lock file. `criterion` made way
+- **Fewer packages:** 33 instead of 90 in the lock file. `criterion` made way
   for a small benchmark of our own, and `js-sys` was not used.
 - **The shared `docs.yml` is pinned to pipelines v0.0.8**
   (`bc5f32f`) by full commit SHA instead of `@main`, so a change to the

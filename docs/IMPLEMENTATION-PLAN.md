@@ -2,9 +2,9 @@
 
 # beonux-qr - Plan
 
-**The faults of the audit are fixed and tested on this computer, and codes can now have colours, figures and captions that two readers accept; what stands between this and 0.0.9 is a green run in CI, the owner's release and a camera.**
+**The faults of the audit are fixed and tested on this computer, and codes can now have colours, figures and captions that two readers accept; all of it is on `main` and green in CI; what stands between this and 0.0.9 is the owner's release and a camera.**
 
-This plan audits `beonux/beonux-qr` against `AGENTS.md`, `REPO-STANDARD.md` and the plan template. The audit was made at `8400c4a` (`feat/v0.0.9`) on 2026-12-31; the scores are for the local work built on `night/2026-12-31` (`62c34b2`) the same day, pushed for the pull request of 0.0.9. Engineering rises from 6.4 to 8.2 and the Repository Standard from 5.6 to 7.9. No score is above 8 where its gate has not yet run in CI or a person outside must act.
+This plan audits `beonux/beonux-qr` against `AGENTS.md`, `REPO-STANDARD.md` and the plan template. The audit was made at `8400c4a` (`feat/v0.0.9`) on 2026-12-31; the scores are for the local work built on `night/2026-12-31` (`62c34b2`) the same day, merged with pull request #99. Engineering rises from 6.4 to 8.2 and the Repository Standard from 5.6 to 7.9. No score is above 8 where its gate has not yet run in CI or a person outside must act.
 
 | Field | Value |
 | --- | --- |
@@ -42,12 +42,12 @@ Scored by Claude on 2026-12-31 from the evidence below; not re-scored by the mai
 
 ### Status on 2026-12-31
 
-Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the program `qrc`, Lean proofs, packaging, a manual, a release on trial, a lower minimum Rust, the fixes of this plan and the designs. Every commit is signed. The first 26 are green in CI; the 31 after them run there with the pull request of 0.0.9. Next is 0.0.9.
+Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the program `qrc`, Lean proofs, packaging, a manual, a release on trial, a lower minimum Rust, the fixes of this plan and the designs. Every commit is signed. Pull request #99 brought it to `main` with 68 checks passed and none failed. A small one after it takes three updates. Next is the release of 0.0.9.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | 0.0.8, 2026-12-06, signed tag, 21 archives with checksums | `gh release view v0.0.8`, `git tag -v v0.0.8` |
-| Default branch CI | last scheduled runs green at `c22c922` | `gh run list --branch main` |
+| Default branch CI | code checks green at `e32ad0c`; the deploy of the docs failed: the address belongs to a worker with the old name | `gh run list --branch main` |
 | Release branch CI | 14 of 14 jobs green at `8400c4a` | run 52796413394 |
 | Night branch CI | 14 of 14 jobs green at `62c34b2`; trial release green | runs 52964569204 and 52964569190 |
 | Open alerts | 0 Dependabot, 0 code scanning, 0 secret scanning; 3 code-scanning alerts dismissed, each with a reason (sample passwords) | `gh api .../alerts` |
@@ -55,19 +55,19 @@ Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the progra
 | OpenSSF Scorecard | n/a: the workflow is not on `main` yet, and the API has no result | api.securityscorecards.dev, 2026-12-31 |
 | Coverage | 100% of lines, functions and regions | CI job `make coverage`, run 52796413394 |
 | Tests | 129 pass: 97 tests and 32 examples in the documentation | `make test`, 2026-12-31 |
-| Third-party packages | 32 in `Cargo.lock`, 34 in `fuzz/Cargo.lock`; no known advisory | `make dependencies`, `cargo audit` |
+| Third-party packages | 31 in `Cargo.lock`, 34 in `fuzz/Cargo.lock`; no known advisory | `make dependencies`, `cargo audit` |
 
 | Item | State | Evidence | What Is Left |
 | --- | --- | --- | --- |
 | P0.1 Let the release pull request merge | Done | the other required checks read again and unchanged, 2026-12-31 | nothing |
-| P0.2 Land the night work, signed | Partial | the owner signed all 30 commits; `git log --format=%G?` shows only `G`, 2026-12-31 | CI |
-| P0.3 Enforce the EMVCo field lengths | Partial | tests seen failing first; 678,048 fuzz runs | CI, and the owner's private advisory |
-| P0.4 Make the program answer every call | Partial | five calls are tests now | CI |
-| P0.5 Payloads that follow their formats | Partial | `tests/payloads.rs` | CI, and an import on two phones |
-| P0.6 Prepare 0.0.9 | Partial | the version is 0.0.9 in every file | pull request, date, trusted publisher |
+| P0.2 Land the night work, signed | Done | 57 signed commits, pull request #99 merged, 2026-12-31 | nothing |
+| P0.3 Enforce the EMVCo field lengths | Partial | tests seen failing first; 678,048 fuzz runs; green in CI; advisory saved as a private draft | the owner sets its severity and publishes it with 0.0.9 |
+| P0.4 Make the program answer every call | Done | five calls are tests now, green in CI | nothing |
+| P0.5 Payloads that follow their formats | Partial | `tests/payloads.rs`, green in CI | an import on two phones |
+| P0.6 Prepare 0.0.9 | Partial | the version is 0.0.9 in every file; pull request #99 merged | docs address, date, trusted publisher |
 | P1.1 to P1.9 | Partial | section 7 | CI for all; the upload of the demo, two secrets and one setting for P1.5 and P1.6 |
 
-**Next:** CI green on the pull request; then the owner merges and releases.
+**Next:** the owner frees `docs.qrclib.com` from the worker `qrc-docs`; then the release, on the owner's word.
 
 ### Earlier Status
 
@@ -79,7 +79,7 @@ Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the progra
 ### Open
 
 | ID | Question | Options | Recommendation | Blocks |
-| --- | --- | --- | --- | --- |
+| None | | | | |
 
 ### Made
 
@@ -197,7 +197,7 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 
 #### Security and Supply Chain: 8 to 10
 
-**Strong.** 32 packages, held by a baseline that only shrinks; every action pinned by commit; read-only workflow rights by default; publishing without a stored token; private vulnerability reports switched on; no known advisory.
+**Strong.** 31 packages, held by a baseline that only shrinks; every action pinned by commit; read-only workflow rights by default; publishing without a stored token; private vulnerability reports switched on; no known advisory.
 
 **Blockers.**
 
@@ -303,9 +303,9 @@ Every item is marked against plan version 1. Each phase is shippable on its own.
 | Item | Mark | State | Change | Done When |
 | --- | --- | --- | --- | --- |
 | P0.1 Let the release pull request merge | Kept | Done | Remove the stale required check from `main` (D1) | the protection of `main` names only checks that CI reports |
-| P0.2 Land the night work, signed | Kept | Partial | Replay 19 commits onto `feat/v0.0.9` with signatures (D2, D5) | every commit from `main` to `feat/v0.0.9` shows `G`, and CI is green |
+| P0.2 Land the night work, signed | Kept | Done | Replay 19 commits onto `feat/v0.0.9` with signatures (D2, D5) | every commit from `main` to `feat/v0.0.9` shows `G`, and CI is green |
 | P0.3 Enforce the EMVCo field lengths | Kept | Partial | Refuse a field that its format cannot hold (D3) | no input gives a text that reads back differently |
-| P0.4 Make the program answer every call | Kept | Partial | Arguments of any form, and a smallest picture | the five calls of F7 to F9 pass as tests |
+| P0.4 Make the program answer every call | Kept | Done | Arguments of any form, and a smallest picture | the five calls of F7 to F9 pass as tests |
 | P0.5 Payloads that follow their formats | Modified | Partial | `N` always, addresses unescaped (D11 drops the quotes) | the two outputs match their formats in tests |
 | P0.6 Prepare 0.0.9 | Kept | Partial | Version, changelog date, one pull request, confirmed publisher | the pull request is green with fuzzing, and the owner has confirmed crates.io |
 
@@ -604,7 +604,7 @@ pub fn to_emvco(&self) -> Result<String, EmvcoError>;
 | 0.0.9 | P0 and P1 | P0.1, P0.2, P0.3, P0.4, P0.5, P0.6, P1.1, P1.2, P1.3, P1.4, P1.5, P1.6, P1.7, P1.8, P1.9 | Yes | all; C1 to C8 | next |
 | 0.0.10 | P2 | P2.1, P2.2 | No | Verification, Product; C5 | after 0.0.9 |
 
-**This week:** CI on the pull request, the private advisory, and the upload of the demo.
+**This week:** the docs address, the advisory, and the upload of the demo.
 
 ## 8. Risks and Trade-offs
 
