@@ -13,7 +13,7 @@ pub mod mecard;
 pub mod vcard;
 pub mod wifi;
 
-pub use emvco::{MerchantAccount, MerchantPayment};
+pub use emvco::{EmvcoError, MerchantAccount, MerchantPayment};
 pub use mecard::MeCard;
 pub use vcard::BusinessCard;
 pub use wifi::{WifiNetwork, WifiSecurity};
