@@ -11,6 +11,10 @@ updates:
       # this rule goes when `png` moves on.
       - dependency-name: "miniz_oxide"
         versions: [">=0.9"]
+      # From 0.25.10 on `image` needs Rust 1.88. This crate promises 1.85;
+      # this rule goes when the oldest Rust moves up.
+      - dependency-name: "image"
+        versions: [">=0.25.10"]
 
   # The image that ClusterFuzzLite builds in.
   - package-ecosystem: "docker"
