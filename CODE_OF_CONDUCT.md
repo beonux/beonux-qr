@@ -57,13 +57,10 @@ clarified by project maintainers.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behaviour may
-be reported by contacting the project team. The project team will review
-and investigate all complaints, and will respond in a way that it deems
-appropriate to the circumstances. The project team is obligated to
-maintain confidentiality with regard to the reporter of an incident.
-Further details of specific enforcement policies may be posted
-separately.
+Report abusive, harassing, or otherwise unacceptable behavior in private, by
+email to [contact@beonux.com](mailto:contact@beonux.com). Our other addresses are
+on [beonux.com/contact](https://beonux.com/contact/). Please do not use the form
+on that page: it opens a report that everybody can read.
 
 Project maintainers who do not follow or enforce the Code of Conduct in
 good faith may face temporary or permanent repercussions as determined
