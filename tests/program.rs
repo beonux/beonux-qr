@@ -123,3 +123,57 @@ fn a_closed_pipe_is_an_error_not_a_crash() {
     assert_eq!(output.status.code(), Some(1));
     assert!(output.stderr.starts_with(b"qrc: cannot write the code"));
 }
+
+#[test]
+fn help_is_given_wherever_it_is_asked_for() {
+    let help = qrc(&["--help"], b"").stdout;
+    for args in [
+        &["-h"][..],
+        &["--size", "100", "--help"],
+        &["--shape", "-h"],
+    ] {
+        assert_eq!(qrc(args, b"").stdout, help, "{args:?}");
+    }
+}
+
+#[test]
+fn a_value_may_follow_an_equals_sign() {
+    let joined = qrc(&["--format=png", "--size=100"], b"a");
+    let apart = qrc(&["--format", "png", "--size", "100"], b"a");
+    assert!(joined.status.success());
+    assert_eq!(joined.stdout, apart.stdout);
+    assert_eq!(
+        refused(&["--size="], b"a"),
+        "qrc: --size is 1 to 4096, not \"\"\n"
+    );
+}
+
+/// Linux passes any bytes on; macOS does too, Windows has its own form.
+#[cfg(unix)]
+#[test]
+fn an_argument_that_is_no_text_is_an_error_not_a_crash() {
+    use std::os::unix::ffi::OsStrExt;
+    let output = Command::new(env!("CARGO_BIN_EXE_qrc"))
+        .arg(std::ffi::OsStr::from_bytes(b"--\xff"))
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(output.stderr.starts_with(b"qrc: unknown option"));
+}
+
+#[test]
+fn a_picture_too_small_to_scan_is_refused() {
+    // "a" takes 21 modules and 8 of border: two pixels each are 58.
+    assert_eq!(
+        refused(&["--format", "png", "--size", "57"], b"a"),
+        "qrc: a scanner needs --size 58 or more for this text\n"
+    );
+    assert!(qrc(&["--format", "png", "--size", "58"], b"a")
+        .status
+        .success());
+    // An SVG has no pixels: it is enlarged without loss.
+    assert!(qrc(&["--format", "svg", "--size", "10"], b"a")
+        .status
+        .success());
+}

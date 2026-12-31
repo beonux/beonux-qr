@@ -23,7 +23,10 @@ Usage: qrc [OPTIONS] < TEXT
   --size PIXELS                width and height of the picture, default 512
   --level L|M|Q|H              error correction, default M
   --shape square|rounded|circle|diamond
-  --help, --version
+  -h, --help                   show this
+  --version
+
+A value may also follow an equals sign: --size=1024.
 
 One line ending at the end of the text is left out.
 ";
@@ -33,6 +36,9 @@ const MOST: u64 = 7089;
 
 /// The widest picture: 4096 by 4096 pixels take 64 MiB while drawing.
 const WIDEST: u32 = 4096;
+
+/// The light border on both sides of a code, in modules.
+const BORDER: usize = 8;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Format {
@@ -63,16 +69,30 @@ fn size(value: &str) -> Result<u32, String> {
         .ok_or_else(|| format!("--size is 1 to {WIDEST}, not \"{value}\""))
 }
 
-/// Sets one option.
+/// The options that take a value.
+const WITH_VALUE: [&str; 4] = ["--format", "--size", "--level", "--shape"];
+
+/// Sets one option of [`WITH_VALUE`].
 fn set(options: &mut Options, option: &str, value: &str) -> Result<(), String> {
     match option {
         "--format" => options.format = Some(format(value)?),
         "--size" => options.size = size(value)?,
         "--level" => options.level = level(value)?,
-        "--shape" => options.shape = shape(value)?,
-        _ => return Err(format!("unknown option \"{option}\"")),
+        _ => options.shape = shape(value)?,
     }
     Ok(())
+}
+
+/// `--name=value` as two arguments, like `--name value`.
+fn apart(args: &[String]) -> Vec<&str> {
+    let mut words = Vec::new();
+    for arg in args {
+        match arg.split_once('=') {
+            Some((name, value)) if name.starts_with("--") => words.extend([name, value]),
+            _ => words.push(arg.as_str()),
+        }
+    }
+    words
 }
 
 fn parse(args: &[String]) -> Result<Options, String> {
@@ -82,12 +102,16 @@ fn parse(args: &[String]) -> Result<Options, String> {
         level: EcLevel::M,
         shape: ModuleShape::Square,
     };
-    for pair in args.chunks(2) {
+    for pair in apart(args).chunks(2) {
         if !pair[0].starts_with("--") {
             return Err("the text comes from standard input".to_string());
         }
-        let value = pair.get(1).ok_or(format!("{} needs a value", pair[0]))?;
-        set(&mut options, &pair[0], value)?;
+        let name = pair[0];
+        if !WITH_VALUE.contains(&name) {
+            return Err(format!("unknown option \"{name}\""));
+        }
+        let value = pair.get(1).ok_or(format!("{name} needs a value"))?;
+        set(&mut options, name, value)?;
     }
     Ok(options)
 }
@@ -134,6 +158,17 @@ fn read(input: &mut dyn Read) -> Result<Vec<u8>, String> {
     Ok(text)
 }
 
+/// A scanner needs at least two pixels for each module.
+fn wide_enough(size: u32, modules: usize) -> Result<(), String> {
+    let least = (modules + BORDER) * 2;
+    if (size as usize) < least {
+        return Err(format!(
+            "a scanner needs --size {least} or more for this text"
+        ));
+    }
+    Ok(())
+}
+
 fn draw(text: Vec<u8>, options: &Options, terminal: bool) -> Result<Vec<u8>, String> {
     let default = if terminal {
         Format::Terminal
@@ -147,17 +182,23 @@ fn draw(text: Vec<u8>, options: &Options, terminal: bool) -> Result<Vec<u8>, Str
     let code = QRCode::new(text)
         .with_ec_level(options.level)
         .with_shape(options.shape);
-    code.try_to_qrcode().map_err(|e| e.to_string())?;
+    let modules = code.try_to_qrcode().map_err(|e| e.to_string())?.width();
     match format {
         Format::Svg => Ok(code.to_svg(options.size).into_bytes()),
         Format::Terminal => Ok(code.to_terminal().into_bytes()),
-        Format::Png => code.to_png_bytes(options.size).map_err(|e| e.to_string()),
+        Format::Png => {
+            wide_enough(options.size, modules)?;
+            let picture = code.to_png_bytes(options.size);
+            picture.or(Err("the picture cannot be drawn".to_string()))
+        }
     }
 }
 
 fn run(args: &[String]) -> Result<Vec<u8>, String> {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        return Ok(HELP.into());
+    }
     match args.first().map(String::as_str) {
-        Some("--help") => Ok(HELP.into()),
         Some("--version") => Ok(concat!("qrc ", env!("CARGO_PKG_VERSION"), "\n").into()),
         _ => {
             let options = parse(args)?;
@@ -171,7 +212,9 @@ fn run(args: &[String]) -> Result<Vec<u8>, String> {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    // An argument that is no text matches no option, and is named as one.
+    let args = std::env::args_os().skip(1);
+    let args: Vec<String> = args.map(|a| a.to_string_lossy().into_owned()).collect();
     let written = run(&args).and_then(|bytes| {
         let mut out = io::stdout().lock();
         let done = out.write_all(&bytes).and_then(|()| out.flush());

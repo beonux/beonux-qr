@@ -6,6 +6,7 @@ _arguments \
     '--size[Width and height in pixels]:value:(256 512 1024 2048)' \
     '--level[How much may be damaged]:value:(L M Q H)' \
     '--shape[Shape of the small squares]:value:(square rounded circle diamond)' \
+    '-h[Show the options]' \
     '--help[Show the options]' \
     '--version[Show the version]' \
     && return 0

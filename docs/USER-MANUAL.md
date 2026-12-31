@@ -24,10 +24,10 @@ Take SVG for a page or for print, as it is sharp at every size. Take PNG where S
 | Option | What it does | Without it |
 | :--- | :--- | :--- |
 | `--format svg`, `png`, `terminal` | What to write. A PNG does not go to a terminal | `terminal`, or `svg` when the output goes to a file |
-| `--size PIXELS` | Width and height, with the light border that a scanner needs. The most is 4096 | 512 |
+| `--size PIXELS` | Width and height, with the light border that a scanner needs. The most is 4096. A PNG too small to scan is an error | 512 |
 | `--level L`, `M`, `Q`, `H` | How much may be damaged: about 7, 15, 25 or 30 percent. More makes the code larger | `M` |
 | `--shape square`, `rounded`, `circle`, `diamond` | The shape of the small squares | `square` |
-| `--help`, `--version` | Show the options, or the version | |
+| `-h`, `--help`, `--version` | Show the options, or the version | |
 
 bash, fish and zsh offer the options and their values on Tab.
 

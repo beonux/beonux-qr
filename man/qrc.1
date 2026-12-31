@@ -27,6 +27,7 @@ A PNG does not go to a terminal.
 Width and height of the picture, with the light border that a scanner needs.
 Without it, 512.
 The most is 4096.
+A PNG needs at least two pixels for each small square; a smaller size is an error that names the right one.
 .TP
 .BR "\-\-level " { L | M | Q | H }
 How much of the code may be damaged: about 7, 15, 25 or 30 percent.
@@ -36,11 +37,14 @@ Without it, M.
 The shape of the small squares.
 The three large ones stay solid, as scanners need them.
 .TP
-.B \-\-help
+.BR \-h ", " \-\-help
 Show the options.
 .TP
 .B \-\-version
 Show the version.
+.PP
+A value may also follow an equals sign, as in
+.BR \-\-size=1024 .
 .SH EXIT STATUS
 0 when the code is written, 1 when something is wrong.
 The reason goes to standard error.

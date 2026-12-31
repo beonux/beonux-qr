@@ -21,6 +21,6 @@ _qrc() {
         return
         ;;
     esac
-    mapfile -t COMPREPLY < <(compgen -W '--format --size --level --shape --help --version' -- "$word")
+    mapfile -t COMPREPLY < <(compgen -W '--format --size --level --shape -h --help --version' -- "$word")
 }
 complete -F _qrc qrc
