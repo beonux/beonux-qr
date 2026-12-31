@@ -222,6 +222,24 @@ pub(super) fn encode(data: &[u8], level: EcLevel) -> Result<(u8, Vec<u8>), QrErr
     Err(QrError::DataTooLong)
 }
 
+/// The codewords of `data` in a given version, and how many of them a scanner
+/// reads before it stops.
+pub(super) fn encode_in(
+    data: &[u8],
+    version: u8,
+    level: EcLevel,
+) -> Result<(Vec<u8>, usize), QrError> {
+    let (least, _) = encode(data, level)?;
+    if least > version {
+        return Err(QrError::DataTooLong);
+    }
+    let range = RANGES.iter().filter(|(_, last)| *last < version).count();
+    let bits = write(data, &segments(data, range), range, needs_mark(data));
+    let words = ecc::data_words(version, level);
+    let used = (bits.length + 4).div_ceil(8).min(words);
+    Ok((pad(bits, words), used))
+}
+
 #[allow(clippy::cast_possible_truncation)] // at most 7089 characters
 fn write(data: &[u8], segments: &[Segment], range: usize, mark: bool) -> Bits {
     let mut bits = Bits::default();

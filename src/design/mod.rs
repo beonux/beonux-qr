@@ -4,8 +4,8 @@
 //! Codes with colours, a figure around them and a line of text below.
 //!
 //! What a scanner needs stays, whatever the design: dark on light with a
-//! contrast of 4.5 to 1, four light modules around the code, and nothing on
-//! top of it. The figure is filled around the code, never with it.
+//! contrast of 4.5 to 1, and nothing on top of the code. A figure is filled
+//! around the code and its four light modules. The b of Beonux is the code.
 //!
 //! ```
 //! use qrc::design::{Design, Outline, Palette};
@@ -24,6 +24,7 @@
 //! # Ok::<(), qrc::design::DesignError>(())
 //! ```
 
+mod letter;
 mod letters;
 mod outline;
 mod paint;
@@ -85,6 +86,9 @@ pub enum DesignError {
     Code(QrError),
     /// The inks are not darker than the paper by 4.5 to 1.
     Contrast,
+    /// The text does not fit the letter b, which holds 18 characters or a web
+    /// address of up to 27.
+    LongText,
     /// The caption has more than 24 characters.
     LongCaption,
     /// The caption has a character that cannot be drawn.
@@ -98,6 +102,9 @@ impl core::fmt::Display for DesignError {
             DesignError::Contrast => {
                 f.write_str("the colours must be darker than the paper, by 4.5 to 1")
             }
+            DesignError::LongText => f.write_str(
+                "the b holds 18 characters, or a web address of about 25: take a shorter one",
+            ),
             DesignError::LongCaption => write!(f, "a caption has up to {LONGEST} characters"),
             DesignError::Letter(letter) => write!(f, "a caption cannot show {letter:?}"),
         }
@@ -150,38 +157,32 @@ impl Plan {
         }
     }
 
-    /// Whether a module belongs to the figure, and not to the code.
-    #[allow(clippy::cast_precision_loss)] // below a thousand
-    fn has(&self, x: usize, y: usize) -> bool {
-        let at = |p: usize| (p as f64 + 0.5) / self.width as f64;
-        let of_code = |p: usize, from: usize| (from..from + self.side).contains(&p);
-        let of_code = of_code(x, self.left) && of_code(y, self.top);
-        !of_code && x < self.width && self.outline.covers(at(x), at(y))
+    /// Whether a module belongs to the code or its light border.
+    fn of_code(&self, (x, y): (usize, usize)) -> bool {
+        let within = |p: usize, from: usize| (from..from + self.side).contains(&p);
+        within(x, self.left) && within(y, self.top)
     }
 
-    /// Whether a module lies on an edge of the figure. The letter b has one
-    /// around the code too: its bowl.
-    fn on_edge(&self, x: usize, y: usize) -> bool {
-        let near = [
-            (x + 1, y),
-            (x.wrapping_sub(1), y),
-            (x, y + 1),
-            (x, y.wrapping_sub(1)),
-        ];
-        let of_code = |(x, y): (usize, usize)| {
-            let of = |p: usize, from: usize| (from..from + self.side).contains(&p);
-            of(x, self.left) && of(y, self.top)
-        };
-        let bowl = self.outline == Outline::Beonux;
-        near.iter()
-            .any(|&(x, y)| !self.has(x, y) && (bowl || !of_code((x, y))))
+    /// Whether a module belongs to the figure, the code included.
+    #[allow(clippy::cast_precision_loss)] // below a thousand
+    fn has(&self, (x, y): (usize, usize)) -> bool {
+        let at = |p: usize| (p as f64 + 0.5) / self.width as f64;
+        x < self.width && self.outline.covers(at(x), at(y))
+    }
+
+    /// Whether a module lies on the outer edge of the figure.
+    fn on_edge(&self, (x, y): (usize, usize)) -> bool {
+        let before = |p: usize| p.wrapping_sub(1);
+        let near = [(x + 1, y), (before(x), y), (x, y + 1), (x, before(y))];
+        near.into_iter().any(|at| !self.has(at))
     }
 
     /// The dark modules around the code: every edge, and about half of the rest.
     fn around(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
         (0..self.width * self.height)
             .map(|i| (i % self.width, i / self.width))
-            .filter(|&(x, y)| self.has(x, y) && (self.on_edge(x, y) || speckled(x, y)))
+            .filter(|&at| self.has(at) && !self.of_code(at))
+            .filter(|&at| self.on_edge(at) || speckled(at.0, at.1))
     }
 }
 
@@ -197,15 +198,16 @@ fn speckled(x: usize, y: usize) -> bool {
 #[allow(clippy::cast_precision_loss)] // below a thousand
 fn module(shape: ModuleShape, (x, y): (usize, usize), colour: Rgb) -> Part {
     let form = match shape {
-        ModuleShape::Square => Form::Round(0.0),
-        ModuleShape::RoundedSquare => Form::Round(CORNER),
-        ModuleShape::Circle => Form::Round(0.5),
+        ModuleShape::Square => Form::Corners([0.0; 4]),
+        ModuleShape::RoundedSquare => Form::Corners([CORNER; 4]),
+        ModuleShape::Circle => Form::Corners([0.5; 4]),
         ModuleShape::Diamond => Form::Diamond,
     };
     Part {
         left: x as f64,
         top: y as f64,
-        side: 1.0,
+        width: 1.0,
+        height: 1.0,
         form,
         colour,
     }
@@ -222,8 +224,9 @@ fn eyes(design: &Design, code: &QrCode, (left, top): (usize, usize)) -> Vec<Part
             parts.push(Part {
                 left: (left + x + inset) as f64,
                 top: (top + y + inset) as f64,
-                side,
-                form: Form::Round(design.eyes.corner(side)),
+                width: side,
+                height: side,
+                form: Form::Corners([design.eyes.corner(side); 4]),
                 colour,
             });
         }
@@ -233,7 +236,12 @@ fn eyes(design: &Design, code: &QrCode, (left, top): (usize, usize)) -> Vec<Part
 
 /// The caption in the middle below a figure, at most as wide as the figure.
 #[allow(clippy::cast_precision_loss)] // below a thousand
-fn caption(design: &Design, width: usize, top: usize) -> Result<(Vec<Part>, f64), DesignError> {
+fn caption(
+    design: &Design,
+    width: usize,
+    margin: usize,
+    top: usize,
+) -> Result<(Vec<Part>, f64), DesignError> {
     let count = design.caption.chars().count();
     match count {
         0 => return Ok((Vec::new(), 0.0)),
@@ -247,10 +255,11 @@ fn caption(design: &Design, width: usize, top: usize) -> Result<(Vec<Part>, f64)
     for (i, letter) in design.caption.chars().enumerate() {
         for (x, y) in letters::cells(letter).ok_or(DesignError::Letter(letter))? {
             parts.push(Part {
-                left: MARGIN as f64 + left + (i * letters::STEP + x) as f64 * size,
+                left: margin as f64 + left + (i * letters::STEP + x) as f64 * size,
                 top: (top + 1) as f64 + y as f64 * size,
-                side: size,
-                form: Form::Round(0.0),
+                width: size,
+                height: size,
+                form: Form::Corners([0.0; 4]),
                 colour: design.palette.ink,
             });
         }
@@ -271,23 +280,27 @@ impl QRCode {
         if !design.palette.can_be_scanned() {
             return Err(DesignError::Contrast);
         }
+        if design.outline == Outline::Beonux {
+            return letter::draw(self, design);
+        }
+        self.in_figure(design)
+    }
+
+    /// The code in the middle of a figure.
+    #[allow(clippy::cast_precision_loss)] // below a thousand
+    fn in_figure(&self, design: &Design) -> Result<Artwork, DesignError> {
         let code = self.try_to_qrcode().map_err(DesignError::Code)?;
         let plan = Plan::new(design.outline, full_width(&code));
-        let (left, top) = (MARGIN + plan.left + QUIET, MARGIN + plan.top + QUIET);
-        let width = code.width();
+        let corner = (MARGIN + plan.left + QUIET, MARGIN + plan.top + QUIET);
         let below = 2 * MARGIN + plan.height;
-        let (words, room) = caption(design, plan.width, below - 1)?;
+        let (words, room) = caption(design, plan.width, MARGIN, below - 1)?;
 
         let around = plan.around().map(|(x, y)| (x + MARGIN, y + MARGIN));
-        let data = (0..width * width)
-            .map(|i| (i % width, i / width))
-            .filter(|&(x, y)| code[(x, y)] == Color::Dark && !in_finder(x, y, width))
-            .map(|(x, y)| (x + left, y + top));
-        let modules = around.chain(data);
+        let modules = around.chain(dark_modules(&code, corner));
         let mut parts: Vec<Part> = modules
             .map(|at| module(self.shape, at, design.palette.ink))
             .collect();
-        parts.extend(eyes(design, &code, (left, top)));
+        parts.extend(eyes(design, &code, corner));
         parts.extend(words);
         Ok(Artwork {
             width: (plan.width + 2 * MARGIN) as f64,
@@ -296,4 +309,13 @@ impl QRCode {
             parts,
         })
     }
+}
+
+/// The dark modules of a code at a place, without its eyes.
+fn dark_modules(code: &QrCode, (left, top): (usize, usize)) -> Vec<(usize, usize)> {
+    let width = code.width();
+    let shown = |&(x, y): &(usize, usize)| code[(x, y)] == Color::Dark && !in_finder(x, y, width);
+    let all = (0..width * width).map(|i| (i % width, i / width));
+    let moved = |(x, y)| (left + x, top + y);
+    all.filter(shown).map(moved).collect()
 }

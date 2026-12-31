@@ -27,7 +27,7 @@ Take SVG for a page or for print, as it is sharp at every size. Take PNG where S
 | `--size PIXELS` | Width and height, with the light border that a scanner needs. The most is 4096. A PNG too small to scan is an error | 512 |
 | `--level L`, `M`, `Q`, `H` | How much may be damaged: about 7, 15, 25 or 30 percent. More makes the code larger | `M` |
 | `--shape square`, `rounded`, `circle`, `diamond` | The shape of the small squares | `square` |
-| `--outline circle`, `heart`, `hexagon`, `shield`, `bubble`, `beonux` | The figure around the code. The b is for Beonux only | `none` |
+| `--outline circle`, `heart`, `hexagon`, `shield`, `bubble`, `beonux` | The figure around the code. The b is for Beonux only, and holds 18 characters or a web address of up to 27 | `none` |
 | `--palette NAME` | The colours, such as `beonux-dusk` or `macos-blue`. A wrong name lists them all | `black` |
 | `--eyes square`, `rounded` | The three large squares | `square` |
 | `--caption WORDS` | A line below, up to 24 letters, digits and simple signs | none |

@@ -262,7 +262,7 @@ assert!(picture.to_png_bytes(600).expect("a PNG in memory").starts_with(b"\x89PN
 | `Palette::of` | A colour of your own on white |
 | `Eyes` | `Square`, or `Rounded` on the inside |
 
-The figure is filled around the code and never cuts it, so nothing is left to error correction. An accent too light for a scanner, such as yellow, is made darker; a `Palette` with less than 4.5 to 1 between ink and paper is an error. [ADR 0004](docs/adr/0004-designs-around-the-code.md) says which scanners read them. The letter b is the mark of Beonux, which the licence of the code does not cover: use `Outline::Beonux` for Beonux only.
+A figure is filled around the code and never cuts it. The b of Beonux is the code itself: its strokes are the modules, and its hole is empty because the code says so, not because modules were taken away. Its three outer eyes are round where the letter is; phones read them, but a scanner that looks for square corners may not. That leaves room for 18 characters, or a web address of up to 27 (`beonux.com/app` with `https://`), whose host is written in capitals, at the level L. An accent too light for a scanner, such as yellow, is made darker; a `Palette` with less than 4.5 to 1 between ink and paper is an error. [ADR 0004](docs/adr/0004-designs-around-the-code.md) says which scanners read them. The letter b is the mark of Beonux, which the licence of the code does not cover: use `Outline::Beonux` for Beonux only.
 
 ### Single modules
 

@@ -11,8 +11,9 @@ use std::io::Cursor;
 /// What a part looks like.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Form {
-    /// A square with corners of this radius; half the side makes a disc.
-    Round(f64),
+    /// A rectangle whose corners have these radii, clockwise from the upper
+    /// left. Half the side of a square makes a disc.
+    Corners([f64; 4]),
     /// A square on its corner.
     Diamond,
 }
@@ -22,7 +23,8 @@ pub(super) enum Form {
 pub(super) struct Part {
     pub left: f64,
     pub top: f64,
-    pub side: f64,
+    pub width: f64,
+    pub height: f64,
     pub form: Form,
     pub colour: Rgb,
 }
@@ -30,38 +32,58 @@ pub(super) struct Part {
 impl Part {
     /// Whether a point of the picture lies in the part.
     fn covers(&self, x: f64, y: f64) -> bool {
-        let half = self.side / 2.0;
-        let (a, b) = ((x - self.left - half).abs(), (y - self.top - half).abs());
+        let (half_w, half_h) = (self.width / 2.0, self.height / 2.0);
+        let (dx, dy) = (x - self.left - half_w, y - self.top - half_h);
+        let (a, b) = (dx.abs(), dy.abs());
         match self.form {
-            Form::Diamond => a + b <= half,
-            Form::Round(r) => {
-                let past = |away: f64| (away - (half - r)).max(0.0);
-                // In the square, and in a corner not farther out than its curve.
-                a.max(b) <= half && past(a).hypot(past(b)) <= r + f64::EPSILON
+            Form::Diamond => a + b <= half_w,
+            Form::Corners([ul, ur, lr, ll]) => {
+                let r = match (dx > 0.0, dy > 0.0) {
+                    (false, false) => ul,
+                    (true, false) => ur,
+                    (true, true) => lr,
+                    (false, true) => ll,
+                };
+                let past = |away: f64, half: f64| (away - (half - r)).max(0.0);
+                // In the rectangle, and in a corner not beyond its curve.
+                let out = past(a, half_w).hypot(past(b, half_h));
+                a <= half_w && b <= half_h && out <= r + f64::EPSILON
             }
         }
     }
 
-    /// The outline as SVG path commands, with at most three decimals.
+    /// The outline as SVG path commands.
     fn path(&self) -> String {
-        let n = |value: f64| (value * 1000.0).round() / 1000.0;
-        let (x, y, s) = (n(self.left), n(self.top), n(self.side));
-        match self.form {
-            Form::Diamond => {
-                let h = n(self.side / 2.0);
-                format!("M{} {y}l{h} {h}-{h} {h}-{h}-{h}z", n(x + h))
-            }
-            Form::Round(r) if r <= 0.0 => format!("M{x} {y}h{s}v{s}h-{s}z"),
-            Form::Round(r) => {
-                let (r, l) = (n(r), n(self.side - 2.0 * r));
-                format!(
-                    "M{} {y}h{l}a{r} {r} 0 0 1 {r} {r}v{l}a{r} {r} 0 0 1-{r} {r}h-{l}\
-                     a{r} {r} 0 0 1-{r}-{r}v-{l}a{r} {r} 0 0 1 {r}-{r}z",
-                    n(x + r)
-                )
-            }
-        }
+        let (x, y) = (self.left, self.top);
+        let (right, low) = (x + self.width, y + self.height);
+        let Form::Corners([ul, ur, lr, ll]) = self.form else {
+            let h = short(self.width / 2.0);
+            return format!("M{} {}l{h} {h}-{h} {h}-{h}-{h}z", short(x + h), short(y));
+        };
+        let start = format!("M{} {}", short(x + ul), short(y));
+        let sides = [
+            side('H', right - ur, ur, (right, y + ur)),
+            side('V', low - lr, lr, (right - lr, low)),
+            side('H', x + ll, ll, (x, low - ll)),
+            side('V', y + ul, ul, (x + ul, y)),
+        ];
+        start + &sides.concat() + "z"
     }
+}
+
+/// At most three decimals.
+fn short(value: f64) -> f64 {
+    (value * 1000.0).round() / 1000.0
+}
+
+/// A line to `end`, and around the corner with radius `r` to `next`.
+fn side(line: char, end: f64, r: f64, next: (f64, f64)) -> String {
+    let straight = format!("{line}{}", short(end));
+    if r <= 0.0 {
+        return straight;
+    }
+    let (r, x, y) = (short(r), short(next.0), short(next.1));
+    format!("{straight}A{r} {r} 0 0 1 {x} {y}")
 }
 
 /// A finished design, ready to be written at any size.
@@ -140,22 +162,27 @@ impl Artwork {
 /// Lays one part over the picture.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
 fn paint(picture: &mut RgbaImage, part: &Part, scale: f64) {
-    let range = |from: f64, most: u32| {
-        let end = ((from + part.side) * scale).ceil() as u32;
+    let range = |from: f64, size: f64, most: u32| {
+        let end = ((from + size) * scale).ceil() as u32;
         (from * scale) as u32..end.min(most)
     };
     let step = |p: u32, i: u32| (f64::from(p) + (f64::from(i) + 0.5) / f64::from(POINTS)) / scale;
-    for y in range(part.top, picture.height()) {
-        for x in range(part.left, picture.width()) {
+    for y in range(part.top, part.height, picture.height()) {
+        for x in range(part.left, part.width, picture.width()) {
             let points = (0..POINTS * POINTS)
                 .filter(|i| part.covers(step(x, i % POINTS), step(y, i / POINTS)))
                 .count() as u32;
-            let pixel = &mut picture.get_pixel_mut(x, y).0;
-            for (under, over) in pixel.iter_mut().zip(part.colour) {
-                let all = POINTS * POINTS;
-                let mixed = u32::from(*under) * (all - points) + u32::from(over) * points;
-                *under = (mixed / all) as u8;
-            }
+            mix(&mut picture.get_pixel_mut(x, y).0, part.colour, points);
         }
+    }
+}
+
+/// Lays a colour over a pixel, as strongly as the points it covers.
+#[allow(clippy::cast_possible_truncation)] // a mean of two bytes
+fn mix(pixel: &mut [u8; 4], colour: Rgb, points: u32) {
+    let all = POINTS * POINTS;
+    for (under, over) in pixel.iter_mut().zip(colour) {
+        let sum = u32::from(*under) * (all - points) + u32::from(over) * points;
+        *under = (sum / all) as u8;
     }
 }

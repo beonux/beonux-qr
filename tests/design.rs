@@ -7,7 +7,7 @@
 #![warn(missing_docs)]
 
 use image::Rgba;
-use qrc::design::{Design, DesignError, Eyes, Outline, Palette};
+use qrc::design::{Artwork, Design, DesignError, Eyes, Outline, Palette};
 use qrc::{Color, ModuleShape, QRCode, QrError};
 
 const TEXT: &str = "https://example.com/play";
@@ -16,45 +16,51 @@ fn code() -> QRCode {
     QRCode::from_string(TEXT.to_string()).with_shape(ModuleShape::RoundedSquare)
 }
 
-/// Whether the picture of a design holds the whole code, with four light
-/// modules around it, at some place. A point is dark when it is nearer to
-/// black than to the paper.
-#[allow(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    clippy::cast_sign_loss
-)] // below ten thousand
-fn is_whole(shape: ModuleShape, design: &Design) -> bool {
-    let code = code().with_shape(shape);
-    let (plain, art) = (code.to_qrcode(), code.designed(design).unwrap());
-    let side = plain.width() + 8;
-    // Ten pixels for a module: its middle says what it is.
+/// The modules of a picture, dark or light, and how many stand in a row. Ten
+/// pixels make a module, whose middle says what it is: dark is what is nearer
+/// to black than to the paper.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
+fn modules(art: &Artwork) -> (usize, Vec<bool>) {
     let picture = art.to_image(art.modules_wide() as u32 * 10);
     let sum = |pixel: &Rgba<u8>| pixel.0[..3].iter().map(|c| u32::from(*c)).sum::<u32>();
     let paper = sum(picture.get_pixel(0, 0));
-    let dark = |x: usize, y: usize| {
-        let pixel = picture.get_pixel((x * 10 + 5) as u32, (y * 10 + 5) as u32);
-        sum(pixel) * 4 < paper * 3
+    let (width, height) = (picture.width() / 10, picture.height() / 10);
+    let middle = |i: u32| picture.get_pixel(i % width * 10 + 5, i / width * 10 + 5);
+    let dark = |i: u32| sum(middle(i)) * 4 < paper * 3;
+    (width as usize, (0..width * height).map(dark).collect())
+}
+
+/// The plain code with its four light modules around it, row by row.
+fn bordered(code: &QRCode) -> Vec<Vec<bool>> {
+    let plain = code.to_qrcode();
+    let side = plain.width() + 8;
+    let inside = |p: usize| (4..side - 4).contains(&p);
+    let dark = |x: usize, y: usize| inside(x) && inside(y) && plain[(x - 4, y - 4)] == Color::Dark;
+    (0..side)
+        .map(|y| (0..side).map(|x| dark(x, y)).collect())
+        .collect()
+}
+
+/// Whether the picture of a design holds the whole code with its light
+/// border, at some place.
+fn is_whole(shape: ModuleShape, design: &Design) -> bool {
+    let code = code().with_shape(shape);
+    let (width, seen) = modules(&code.designed(design).unwrap());
+    let rows = bordered(&code);
+    let holds = |start: usize| {
+        let mut lines = rows.iter().enumerate();
+        lines.all(|(y, row)| seen[start + y * width..].starts_with(row))
     };
-    let expected = |x: usize, y: usize| {
-        let inside = |p: usize| (4..side - 4).contains(&p);
-        inside(x) && inside(y) && plain[(x - 4, y - 4)] == Color::Dark
-    };
-    let at = |left: usize, top: usize| {
-        let mut modules = (0..side * side).map(|i| (i % side, i / side));
-        modules.all(|(x, y)| dark(left + x, top + y) == expected(x, y))
-    };
-    let (width, height) = (
-        picture.width() as usize / 10,
-        picture.height() as usize / 10,
-    );
-    (0..=height - side).any(|top| (0..=width - side).any(|left| at(left, top)))
+    let last = seen.len() / width - rows.len();
+    let left = width - rows.len();
+    (0..=last).any(|top| (0..=left).any(|x| holds(top * width + x)))
 }
 
 #[test]
 fn every_figure_holds_the_whole_code_and_its_quiet_zone() {
     use ModuleShape::{Circle, Diamond, RoundedSquare, Square};
-    for (name, outline) in Outline::ALL {
+    let around = |(_, outline): &(&str, Outline)| *outline != Outline::Beonux;
+    for (name, outline) in Outline::ALL.into_iter().filter(around) {
         for (eye, eyes) in Eyes::ALL {
             for shape in [Square, RoundedSquare, Circle, Diamond] {
                 let design = Design {
@@ -182,5 +188,74 @@ fn an_svg_names_its_colours_and_stays_well_formed() {
         }
         assert_eq!(svg.matches("<path").count(), svg.matches("\"/>").count());
         assert!(svg.ends_with("</svg>"));
+    }
+}
+
+/// The modules of the bowl of the letter, row by row, and its width.
+fn bowl(code: &QRCode, eyes: Eyes) -> (usize, Vec<bool>) {
+    let design = Design {
+        outline: Outline::Beonux,
+        eyes,
+        ..Design::default()
+    };
+    let (width, seen) = modules(&code.designed(&design).unwrap());
+    let side = width - 8;
+    let rows = seen.chunks(width).rev().skip(4).take(side);
+    let mut rows: Vec<&[bool]> = rows.map(|row| &row[4..width - 4]).collect();
+    rows.reverse();
+    (side, rows.concat())
+}
+
+#[test]
+fn the_letter_b_is_a_code_with_an_empty_hole() {
+    use ModuleShape::{Circle, Diamond, RoundedSquare, Square};
+    for shape in [Square, RoundedSquare, Circle, Diamond] {
+        for (_, eyes) in Eyes::ALL {
+            let code = QRCode::from_string("https://beonux.com".into()).with_shape(shape);
+            let (side, dark) = bowl(&code, eyes);
+            assert_eq!((side, dark.len()), (37, 37 * 37));
+            let empty = (12..25).all(|y| (7..30).all(|x| !dark[y * side + x]));
+            assert!(empty, "{shape:?}");
+            // Upside down: the corner without an eye is below the stem. A line
+            // through the middle of an eye is 1, 1, 3, 1 and 1 modules long.
+            let line = [true, false, true, true, true, false, true];
+            for (left, top, eye) in [(30, 0, true), (0, 30, true), (30, 30, true), (0, 0, false)] {
+                let across = (0..7).map(|i| dark[(top + 3) * side + left + i]);
+                let down = (0..7).map(|i| dark[(top + i) * side + left + 3]);
+                assert_eq!(across.eq(line) && down.eq(line), eye, "{left}, {top}");
+            }
+            // The three outer corners are round, as in the mark.
+            for corner in [side - 1, side * (side - 1), side * side - 1] {
+                assert!(!dark[corner]);
+            }
+        }
+    }
+}
+
+#[test]
+fn the_letter_b_takes_an_address_and_refuses_what_is_too_long() {
+    let design = Design {
+        outline: Outline::Beonux,
+        caption: "Meet Beonux".to_string(),
+        ..Design::default()
+    };
+    let drawn = |text: &str| QRCode::from_string(text.to_string()).designed(&design);
+    for text in [
+        "",
+        "18 characters long",
+        "https://qr.beonux.com",
+        "https://beonux.com/app",
+    ] {
+        assert!(drawn(text).is_ok(), "{text}");
+    }
+    for text in [
+        "just over 18 letters",
+        "ftp://files.beonux.com",
+        "https://name@beonux.com",
+        "https://beonux.com/a/long/path/to/a/page",
+    ] {
+        let error = drawn(text).unwrap_err();
+        assert_eq!(error, DesignError::LongText, "{text}");
+        assert!(error.to_string().contains("18 characters"));
     }
 }
