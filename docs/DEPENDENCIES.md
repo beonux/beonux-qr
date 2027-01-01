@@ -17,6 +17,7 @@ What this repository takes from elsewhere, and why. `make dependencies` fails wh
 | Package | Why it is there |
 | :--- | :--- |
 | `libfuzzer-sys` | Only for `fuzz/`, never in the program: it feeds the readers made-up input. |
+| `rqrr` | Only for `readers/`, never in the program: it reads our codes, as a reader that somebody else wrote. It brings six small packages with it. The maintainer said yes by name on 2027-01-01. |
 
 ## Something new
 

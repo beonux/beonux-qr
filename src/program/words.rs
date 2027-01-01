@@ -199,15 +199,14 @@ mod tests {
     use super::*;
     use std::fs;
 
-    /// Compares a file with what it is made from. `make generated` sets
-    /// `QRC_WRITE` and writes it.
+    /// Compares a file with what `make generated` writes into it.
     fn same(path: &str, wanted: &str) {
         let path = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
-        if std::env::var_os("QRC_WRITE").is_some() {
-            fs::write(&path, wanted).unwrap();
-        }
         let there = fs::read_to_string(&path).unwrap();
-        assert!(there == wanted, "{path} is old: run `make generated`");
+        assert!(
+            there.replace("\r\n", "\n") == wanted,
+            "{path} is old: run `make generated`"
+        );
     }
 
     #[test]

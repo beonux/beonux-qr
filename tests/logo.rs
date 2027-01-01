@@ -108,6 +108,7 @@ fn a_file_that_is_no_picture_of_a_fair_size_is_refused() {
         &b""[..],
         b"text",
         &good[..40],
+        &good[..good.len() - 20],
         &gif,
         &red(4097, 1),
         &vec![0; (4 << 20) + 1],

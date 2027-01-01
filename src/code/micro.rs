@@ -22,25 +22,16 @@ struct Kind {
     number: u32,
 }
 
+#[rustfmt::skip]
 const KINDS: [Kind; 7] = [
-    kind(2, EcLevel::L, 40, 5, 1),
-    kind(2, EcLevel::M, 32, 6, 2),
-    kind(3, EcLevel::L, 84, 6, 3),
-    kind(3, EcLevel::M, 68, 8, 4),
-    kind(4, EcLevel::L, 128, 8, 5),
-    kind(4, EcLevel::M, 112, 10, 6),
-    kind(4, EcLevel::Q, 80, 14, 7),
+    Kind { version: 2, level: EcLevel::L, room: 40, checks: 5, number: 1 },
+    Kind { version: 2, level: EcLevel::M, room: 32, checks: 6, number: 2 },
+    Kind { version: 3, level: EcLevel::L, room: 84, checks: 6, number: 3 },
+    Kind { version: 3, level: EcLevel::M, room: 68, checks: 8, number: 4 },
+    Kind { version: 4, level: EcLevel::L, room: 128, checks: 8, number: 5 },
+    Kind { version: 4, level: EcLevel::M, room: 112, checks: 10, number: 6 },
+    Kind { version: 4, level: EcLevel::Q, room: 80, checks: 14, number: 7 },
 ];
-
-const fn kind(version: u8, level: EcLevel, room: usize, checks: usize, number: u32) -> Kind {
-    Kind {
-        version,
-        level,
-        room,
-        checks,
-        number,
-    }
-}
 
 /// The four masks, by their numbers among the eight of the large codes.
 const MASKS: [u32; 4] = [1, 4, 6, 7];
@@ -168,10 +159,31 @@ pub(super) fn encode(text: &Text<'_>, level: EcLevel, wishes: &Wishes) -> Result
         Some(mask) => mask..mask + 1,
         None => 0..MASKS.len(),
     };
-    let all = masks.map(|mask| kind.masked(&grid, mask));
     let score = |dark: &Vec<bool>| points(dark, grid.width);
     // Of equal ones the first, as with the large codes.
-    let best = all.reduce(|a, b| if score(&b) > score(&a) { b } else { a });
-    let dark = best.ok_or(QrError::NoSuchMask)?;
+    let better = |a: Vec<bool>, mask| {
+        let b = kind.masked(&grid, mask);
+        if score(&b) > score(&a) {
+            b
+        } else {
+            a
+        }
+    };
+    let first = kind.masked(&grid, masks.start);
+    let dark = masks.skip(1).fold(first, better);
     Ok((kind.version, kind.level, dark))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn data_and_checks_fill_every_micro_code() {
+        for kind in &KINDS {
+            let grid = kind.grid(&[]);
+            let free = grid.fixed.iter().filter(|fixed| !**fixed).count();
+            assert_eq!(free, kind.room + kind.checks * 8, "number {}", kind.number);
+        }
+    }
 }

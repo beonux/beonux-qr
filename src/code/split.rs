@@ -83,8 +83,8 @@ impl QrCode {
         let parity = data.iter().fold(0, |sum, byte| sum ^ byte);
         let code = |(at, piece): (usize, &&[u8])| {
             let text = Text::new(piece).part(at, pieces.len(), parity);
-            let (words, _) = bits::encode_in(&text, version, level)?;
-            Ok(Self::from_words(&words, version, level, None))
+            let made = bits::encode_in(&text, version, level);
+            made.map(|(words, _)| Self::from_words(&words, version, level, None))
         };
         pieces.iter().enumerate().map(code).collect()
     }

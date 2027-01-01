@@ -225,9 +225,18 @@ fn a_print_is_as_wide_as_it_is_told() {
     assert!(String::from_utf8_lossy(&pdf).contains("/MediaBox[0 0 72 72]"));
     let eps = qrc(&["--format=eps"], b"text").stdout;
     assert!(String::from_utf8_lossy(&eps).contains("%%HiResBoundingBox: 0 0 141.732 141.732\n"));
+    for format in ["--format=pdf", "--format=eps"] {
+        let tall = [format, "--width=5000", "--outline=beonux"];
+        assert_eq!(
+            refused(&tall, b"b"),
+            "qrc: a printed side is 1 to 5000 mm\n"
+        );
+    }
     for args in [&["--format=pdf", "--size=9"][..], &["--width=9"]] {
         assert!(refused(args, b"a").contains(" is for "));
     }
+    let small = refused(&["--format=png", "--size=9", "--outline=heart"], b"a");
+    assert!(small.starts_with("qrc: a scanner needs --size "), "{small}");
     assert_eq!(
         refused(&["--format=pdf", "--width=0.5"], b"a"),
         "qrc: --width is 1 to 5000, not \"0.5\"\n"

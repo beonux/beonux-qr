@@ -6,6 +6,7 @@
 # make install   put the program, its manual page and the licences under DESTDIR
 # make generated writes the completions and the manual page's options again
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
+# make readers   codes of every kind, read by a reader that is not ours
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes and the most memory, each with a limit
 # make wasm      the library as a module for browsers
@@ -13,7 +14,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -56,11 +57,17 @@ verify-install:
 	@test ! -e target/stage/usr/share/licenses/beonux-qr
 
 generated:
-	QRC_WRITE=1 cargo test --quiet --bin qrc the_
+	cargo build --quiet
+	target/debug/qrc --print bash > completions/qrc.bash
+	target/debug/qrc --print zsh > completions/_qrc
+	target/debug/qrc --print fish > completions/qrc.fish
+	target/debug/qrc --print powershell > completions/qrc.ps1
+	target/debug/qrc --print manual > man/qrc.1
 
 fmt:
 	cargo fmt --all -- --check
 	cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+	cargo fmt --manifest-path readers/Cargo.toml -- --check
 
 lint:
 	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -93,11 +100,14 @@ seeds:
 	bash scripts/check_seeds.sh
 
 fuzz:
-	@for target in account draw encode payment; do \
+	@for target in account draw encode logo payment; do \
 		mkdir -p fuzz/found/$$target; \
 		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
 			-max_total_time=60 -max_len=4000 || exit 1; \
 	done
+
+readers:
+	cargo run --quiet --release --locked --manifest-path readers/Cargo.toml
 
 coverage:
 	cargo llvm-cov --all-features \

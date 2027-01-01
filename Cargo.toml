@@ -32,7 +32,7 @@ include = [
 
 [workspace]
 members = ["xtask"]
-exclude = ["fuzz"]
+exclude = ["fuzz", "readers"]
 
 [package.metadata.docs.rs]
 all-features = true

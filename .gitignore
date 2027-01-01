@@ -4,6 +4,7 @@
 /output/
 /public/
 /target/
+/readers/target/
 build
 Icon?
 src/.DS_Store

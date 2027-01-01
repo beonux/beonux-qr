@@ -350,10 +350,11 @@ fn lay(picture: &mut RgbaImage, logo: &Placed, scale: f64) {
     let (left, top) = (pixels(logo.left), pixels(logo.top));
     let (width, height) = (pixels(logo.width).max(1), pixels(logo.height).max(1));
     for (x, y, pixel) in resized(&logo.pixels, width, height).enumerate_pixels() {
-        if let Some(under) = picture.get_pixel_mut_checked(left + x, top + y) {
-            let [r, g, b, a] = pixel.0;
-            mix(&mut under.0, [r, g, b], (u32::from(a), 255));
-        }
+        let [r, g, b, a] = pixel.0;
+        let under = picture.get_pixel_mut_checked(left + x, top + y);
+        under
+            .into_iter()
+            .for_each(|under| mix(&mut under.0, [r, g, b], (u32::from(a), 255)));
     }
 }
 

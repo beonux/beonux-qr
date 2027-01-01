@@ -25,6 +25,8 @@ path = [
     "rust-toolchain.toml",
     "xtask/Cargo.toml",
     "fuzz/Cargo.toml",
+    "readers/Cargo.toml",
+    "readers/Cargo.lock",
     "fuzz/Cargo.lock",
     "fuzz/.gitignore",
     "fuzz/corpus/**",

@@ -10,6 +10,7 @@
 use super::{Design, DesignError};
 use crate::code::hidden::{can_lose, Field};
 use crate::{EcLevel, QRCode, QrCode, Wishes};
+use image::metadata::Orientation;
 use image::{imageops, DynamicImage, ImageBuffer, ImageDecoder, ImageFormat, ImageReader, Limits};
 use image::{Rgba, RgbaImage};
 use std::io::Cursor;
@@ -82,19 +83,17 @@ impl Logo {
 }
 
 fn decode(file: &[u8]) -> Option<DynamicImage> {
-    let mut reader = ImageReader::new(Cursor::new(file))
-        .with_guessed_format()
-        .ok()?;
-    let known = [Some(ImageFormat::Png), Some(ImageFormat::Jpeg)];
-    if !known.contains(&reader.format()) {
+    let format = image::guess_format(file).ok()?;
+    if ![ImageFormat::Png, ImageFormat::Jpeg].contains(&format) {
         return None;
     }
+    let mut reader = ImageReader::with_format(Cursor::new(file), format);
     let mut limits = Limits::default();
     limits.max_image_width = Some(WIDEST);
     limits.max_image_height = Some(WIDEST);
     reader.limits(limits);
     let mut decoder = reader.into_decoder().ok()?;
-    let turned = decoder.orientation().ok()?;
+    let turned = decoder.orientation().unwrap_or(Orientation::NoTransforms);
     let mut picture = DynamicImage::from_decoder(decoder).ok()?;
     picture.apply_orientation(turned);
     Some(picture)

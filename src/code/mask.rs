@@ -283,6 +283,18 @@ mod tests {
         line(text.chars().map(|c| c == '#'))
     }
 
+    /// The table is made while compiling; here the same is made again.
+    #[test]
+    fn the_table_of_turns_is_what_each_mask_turns() {
+        for (mask, table) in (0..).zip(&TURNS) {
+            let empty = [[LIGHT; 12]; 2];
+            assert_eq!(
+                (0..12).fold(empty, |all, line| with_line(all, mask, line)),
+                *table
+            );
+        }
+    }
+
     #[test]
     fn runs_cost_from_five_on() {
         assert_eq!(of("####.####.####"), 0);

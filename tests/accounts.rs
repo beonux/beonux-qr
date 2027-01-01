@@ -96,71 +96,52 @@ fn one_wrong_digit_in_an_account_is_always_found() {
     );
 }
 
-#[test]
-fn a_field_that_reaches_into_the_next_is_refused() {
-    let long = |length: usize| "ü".repeat(length);
-    for (field, all) in [
-        (
-            "name",
-            vec![
-                SepaPayment::new("", IBAN),
-                SepaPayment::new("A\nB", IBAN),
-                SepaPayment::new(long(71), IBAN),
-            ],
-        ),
-        (
-            "bic",
-            ["BHBL", "BHBL1EHH", "BHBLDEHH\n", "BHBLDEHHXXÄ"]
-                .map(|v| payment().bic(v))
-                .into(),
-        ),
-        (
-            "amount",
-            [
-                "0",
-                "0.00",
-                ".5",
-                "5.",
-                "1,5",
-                "-1",
-                "1.234",
-                "1000000000",
-                "1e3",
-                "1\n",
-            ]
-            .map(|v| payment().amount(v))
-            .into(),
-        ),
-        (
-            "purpose",
-            ["GDDSX", "G-", "\n"].map(|v| payment().purpose(v)).into(),
-        ),
-        (
-            "reference",
-            vec![
-                payment().reference("RF19539007547034"),
-                payment().reference("a\rb"),
-                payment().reference(long(36)),
-            ],
-        ),
-        (
-            "text",
-            vec![
-                payment().text(long(141)),
-                payment().text("a\nb"),
-                payment().text("a").reference("b"),
-            ],
-        ),
-        (
-            "note",
-            vec![payment().note(long(71)), payment().note("\u{7}")],
-        ),
-        ("payment", vec![payment().text("€".repeat(100))]),
-    ] {
-        for payment in all {
-            assert_eq!(wrong(&payment), field, "{payment:?}");
-        }
+fn all_wrong(field: &str, payments: impl IntoIterator<Item = SepaPayment>) {
+    for payment in payments {
+        assert_eq!(wrong(&payment), field, "{payment:?}");
     }
+}
+
+#[test]
+fn a_payment_refuses_what_is_no_bank_amount_or_purpose() {
+    let named = |name: &str| SepaPayment::new(name, IBAN);
+    all_wrong("name", [named(""), named("A\nB"), named(&"ü".repeat(71))]);
+    let banks = ["BHBL", "BHBL1EHH", "BHBLDEHH\n", "BHBLDEHHXXÄ"];
+    all_wrong("bic", banks.map(|bic| payment().bic(bic)));
+    let amounts = [
+        "0",
+        "0.00",
+        ".5",
+        "5.",
+        "1,5",
+        "-1",
+        "1.234",
+        "1000000000",
+        "1e3",
+        "1\n",
+    ];
+    all_wrong("amount", amounts.map(|amount| payment().amount(amount)));
+    all_wrong(
+        "purpose",
+        ["GDDSX", "G-", "\n"].map(|code| payment().purpose(code)),
+    );
+}
+
+#[test]
+fn a_line_that_reaches_into_the_next_is_refused() {
+    let long = |length: usize| "ü".repeat(length);
+    let references = ["RF19539007547034", "RF18 5390", "a\rb", &long(36)];
+    all_wrong(
+        "reference",
+        references.map(|text| payment().reference(text)),
+    );
+    let both = payment().text("a").reference("b");
+    all_wrong(
+        "text",
+        [payment().text(long(141)), payment().text("a\nb"), both],
+    );
+    all_wrong("note", [payment().note(long(71)), payment().note("\u{7}")]);
+    all_wrong("payment", [payment().text("€".repeat(100))]);
 }
 
 #[test]
@@ -185,32 +166,31 @@ fn every_field_takes_what_it_may_hold() {
 
 #[test]
 fn a_code_for_a_payment_is_never_larger_than_the_guideline_allows() {
-    let sizes: Vec<bool> = (190..=230)
-        .map(|length| {
-            let (text, note) = (length.min(140), length - length.min(140));
-            let payment = SepaPayment::new("ñ".repeat(20), IBAN)
-                .text("t".repeat(text))
-                .note("ñ".repeat(note / 2));
-            match payment.to_code() {
-                Ok(code) => code.to_qrcode().version() <= 13,
-                Err(error) => error.field() == "payment",
-            }
-        })
-        .collect();
-    assert!(sizes.iter().all(|right| *right));
-    let tight = |n: usize| {
-        SepaPayment::new("ñ", IBAN)
-            .text("t".repeat(140))
-            .note("€".repeat(n))
+    // An account of letters saves no room, so that the last bytes do not fit.
+    let accounts = (2..99).map(|check| format!("XX{check:02}ABCDEFGHIJK"));
+    let iban = accounts
+        .into_iter()
+        .find(|iban| SepaPayment::new("A", iban).to_text().is_ok());
+    let of = |bytes: usize| {
+        let text = "é".repeat(bytes.min(280) / 2);
+        let note = "n".repeat(bytes - text.len());
+        SepaPayment::new("A", iban.as_ref().unwrap())
+            .text(text)
+            .note(note)
     };
-    let most = (0..=70)
-        .take_while(|n| tight(*n).to_text().is_ok())
-        .last()
-        .unwrap();
-    assert!(tight(most).to_text().unwrap().len() > 328, "near the edge");
-    let _ = tight(most)
-        .to_code()
-        .map(|code| assert!(code.to_qrcode().version() <= 13));
+    let mut refused = Vec::new();
+    for bytes in 250..330 {
+        let length = of(bytes).to_text().map(|text| text.len());
+        match of(bytes).to_code() {
+            Ok(code) => assert!(code.to_qrcode().version() <= 13),
+            Err(error) => refused.push((error.field(), length.is_ok())),
+        }
+    }
+    assert!(
+        refused.contains(&("payment", true)),
+        "331 bytes, and a version too large"
+    );
+    assert!(refused.contains(&("payment", false)), "more than 331 bytes");
 }
 
 fn account() -> OneTimePassword {

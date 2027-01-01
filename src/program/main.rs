@@ -220,6 +220,7 @@ mod tests {
             assert!(refused.starts_with(end) && refused.ends_with(name));
         }
         assert!(drawn(&[], false).unwrap().starts_with(b"<"));
+        assert!(drawn(&["--width", "9"], false).is_err(), "for a print");
         assert!(drawn(&["--format", "png"], false)
             .unwrap()
             .starts_with(b"\x89PNG"));

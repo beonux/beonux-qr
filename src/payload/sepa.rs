@@ -110,7 +110,20 @@ fn is_amount(amount: &str) -> bool {
 fn is_reference(reference: &str) -> bool {
     let checked = |b: &[u8]| b.starts_with(b"RF") && b[2..4].iter().all(u8::is_ascii_digit);
     let says_so = reference.len() > 4 && reference.is_ascii() && checked(reference.as_bytes());
-    !says_so || is_checked(reference)
+    is_line(reference, 35) && (!says_so || is_checked(reference))
+}
+
+fn is_name(name: &str) -> bool {
+    !name.trim().is_empty() && is_line(name, 70)
+}
+
+fn is_purpose(purpose: &str) -> bool {
+    purpose.len() <= 4 && purpose.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
+/// A field that may be missing.
+fn or_empty(text: &str, right: fn(&str) -> bool) -> bool {
+    text.is_empty() || right(text)
 }
 
 /// Up to `most` characters of text: a line break would begin the next field.
@@ -174,32 +187,34 @@ impl SepaPayment {
         self
     }
 
-    fn check(&self) -> Result<(), SepaError> {
-        let code = |text: &str| text.len() <= 4 && text.bytes().all(|b| b.is_ascii_alphanumeric());
-        let name = !self.name.trim().is_empty() && is_line(&self.name, 70);
-        let reference = is_line(&self.reference, 35) && is_reference(&self.reference);
+    /// Each field: its name, whether it is right, and what it takes.
+    fn fields(&self) -> [(&'static str, bool, &'static str); 8] {
         let one = self.reference.is_empty() || self.text.is_empty();
-        let fields = [
-            ("name", name, "1 to 70 characters in one line"),
+        [
+            (
+                "name",
+                is_name(&self.name),
+                "1 to 70 characters in one line",
+            ),
             (
                 "iban",
                 is_iban(&self.iban),
                 "an account number whose check digits are right",
             ),
-            (
-                "bic",
-                self.bic.is_empty() || is_bic(&self.bic),
-                "8 or 11 characters",
-            ),
+            ("bic", or_empty(&self.bic, is_bic), "8 or 11 characters"),
             (
                 "amount",
-                self.amount.is_empty() || is_amount(&self.amount),
+                or_empty(&self.amount, is_amount),
                 "0.01 to 999999999.99, with a point",
             ),
-            ("purpose", code(&self.purpose), "up to 4 letters or digits"),
+            (
+                "purpose",
+                is_purpose(&self.purpose),
+                "up to 4 letters or digits",
+            ),
             (
                 "reference",
-                reference,
+                is_reference(&self.reference),
                 "up to 35 characters in one line, and right check digits after RF",
             ),
             (
@@ -212,8 +227,11 @@ impl SepaPayment {
                 is_line(&self.note, 70),
                 "up to 70 characters in one line",
             ),
-        ];
-        let wrong = fields.into_iter().find(|(_, right, _)| !right);
+        ]
+    }
+
+    fn check(&self) -> Result<(), SepaError> {
+        let wrong = self.fields().into_iter().find(|(_, right, _)| !right);
         wrong.map_or(Ok(()), |(field, _, takes)| Err(SepaError { field, takes }))
     }
 
