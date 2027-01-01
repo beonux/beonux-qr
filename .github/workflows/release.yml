@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - name: Every file names the same version
         run: python3 -I scripts/check_versions.py --readme ""
-      - name: The tag is signed and names that version, and all checks of its commit passed
+      - name: The tag is signed and names that version, and its commit is on main with all checks passed
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,6 +47,8 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$(python3 -I scripts/check_versions.py --print)"
           tag=$(gh api "$repository/git/ref/tags/$GITHUB_REF_NAME" --jq 'select(.object.type == "tag").object.sha')
           test "$(gh api "$repository/git/tags/$tag" --jq .verification.verified)" = true
+          state=$(gh api "$repository/compare/main...$GITHUB_SHA" --jq .status)
+          case "$state" in identical|behind) ;; *) echo "This commit is not on main: $state" >&2; exit 1 ;; esac
           runs=$(gh api "$repository/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
           test "$runs" -gt 0
 
