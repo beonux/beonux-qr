@@ -66,4 +66,67 @@ Both also give you the modules to draw yourself. Here `try_to_qrcode()?` returns
 - You need the same encoder in C, Java or Python: qrcodegen exists in six languages.
 - You must read codes: `qrc` only writes them.
 
-The [table in the README](../README.md#ecosystem-comparison) compares what each project shows. No speed was measured.
+The [table in the README](../README.md#ecosystem-comparison) compares what each project shows, and [Benchmarks](../README.md#benchmarks) how fast each is.
+
+## How the speed was measured
+
+Each crate makes the modules of the same text at level M, again and again for 0.4 seconds, and the median counts. The crates to compare with are no part of this repository, so the program stands here. Put it beside a clone of `beonux-qr` and call `cargo run --release`.
+
+`Cargo.toml`:
+
+```toml
+[package]
+name = "compare"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+qrc = { path = "../beonux-qr" }
+fast_qr = { version = "=0.15.0", default-features = false }
+qrcode = { version = "=0.15.0", default-features = false }
+qrcodegen = "=1.8.0"
+```
+
+`src/main.rs`:
+
+```rust
+use std::{hint::black_box, time::Instant};
+
+fn median<T>(mut work: impl FnMut() -> T) -> f64 {
+    let (mut times, begin) = (Vec::new(), Instant::now());
+    while begin.elapsed().as_millis() < 400 || times.len() < 15 {
+        let start = Instant::now();
+        black_box(work());
+        times.push(start.elapsed().as_secs_f64() * 1e6);
+    }
+    times.sort_by(f64::total_cmp);
+    times[times.len() / 2]
+}
+
+fn main() {
+    let texts = [
+        "https://beonux.com/download".to_string(),
+        "HTTPS://BEONUX.COM/DOWNLOAD".to_string(),
+        "https://id.gs1.org/01/09506000134352/10/ABC123?17=271231".to_string(),
+        "SPD*1.0*ACC:CZ5855000000001265098001*AM:480.50*CC:CZK*X-VS:1234567890*MSG:Order 7k2m9x4q".to_string(),
+        "WIFI:T:WPA;S:Cafe Beonux;P:correct-horse-9281;;".to_string(),
+        "1234567890".repeat(40),
+        "Beonux, a b. ".repeat(93)[..1200].to_string(),
+        "東京都渋谷区".repeat(6),
+    ];
+    println!("qrc fast_qr qrcodegen qrcode, in microseconds");
+    for text in &texts {
+        let ours = median(|| qrc::QrCode::new(text.as_bytes(), qrc::EcLevel::M).unwrap());
+        let fast = median(|| fast_qr::QRBuilder::new(text.as_str()).ecl(fast_qr::ECL::M).build().unwrap());
+        let nayuki = median(|| {
+            use qrcodegen::{QrCode, QrCodeEcc, QrSegment, Version};
+            let parts = QrSegment::make_segments(text);
+            let (low, high) = (Version::new(1), Version::new(40));
+            QrCode::encode_segments_advanced(&parts, QrCodeEcc::Medium, low, high, None, false).unwrap()
+        });
+        let level = qrcode::EcLevel::M;
+        let other = median(|| qrcode::QrCode::with_error_correction_level(text, level).unwrap());
+        println!("{ours:.1} {fast:.1} {nayuki:.1} {other:.1}");
+    }
+}
+```

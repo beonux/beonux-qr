@@ -62,10 +62,12 @@ mod tests {
 
     #[test]
     fn the_count_is_that_of_a_code_with_the_field_taken_away() {
-        for (version, level) in [(2, EcLevel::H), (7, EcLevel::Q), (20, EcLevel::M)] {
+        let levels = [EcLevel::L, EcLevel::M, EcLevel::Q, EcLevel::H];
+        let pairs = (1..=40).flat_map(|version| levels.map(|level| (version, level)));
+        for (version, level) in pairs {
             let side = place::width(version);
             let field = Field::amid(side, (side / 5, side / 7));
-            let data = vec![b'x'; 10];
+            let data = [b'x'; 7];
             let wishes = crate::Wishes {
                 least_version: version,
                 mask: Some(0),

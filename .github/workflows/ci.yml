@@ -76,27 +76,30 @@ jobs:
       - name: Build
         run: cargo build --all-features
 
-  # Nightly toolchain tests (optional, continue on error)
-  test-nightly:
-    name: Test (nightly, ${{ matrix.os }})
+  # What comes next: beta must pass, as it is the stable of six weeks from now. Nightly may fail.
+  test-next:
+    name: Test (${{ matrix.toolchain }}, ${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        toolchain: [beta, nightly]
     runs-on: ${{ matrix.os }}
-    continue-on-error: true
+    continue-on-error: ${{ matrix.toolchain == 'nightly' }}
     env:
       # rust-toolchain.toml pins `stable`, and rustup prefers that file
       # over the toolchain installed below, so without this the job
       # ran on stable.
-      RUSTUP_TOOLCHAIN: nightly
+      RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust nightly
-        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # nightly
-      - name: The nightly toolchain is the one in use
-        run: rustc --version | grep -F -- '-nightly'
+      - name: Install Rust ${{ matrix.toolchain }}
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - name: That toolchain is the one in use
+        run: rustc --version | grep -F -- "-$RUSTUP_TOOLCHAIN"
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

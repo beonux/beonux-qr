@@ -88,6 +88,7 @@ names:
 	python3 -I scripts/check_names.py
 	python3 -I scripts/check_unsafe.py
 	python3 -I scripts/check_links.py
+	python3 -I scripts/check_spelling.py
 	python3 -I scripts/check_form.py
 	python3 -I scripts/check_plan.py
 	python3 -B -m unittest discover -q -s tests
