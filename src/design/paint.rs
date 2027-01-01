@@ -3,7 +3,9 @@
 
 //! From a list of parts to an SVG or to pixels, so that both show the same.
 
+use super::logo::{resized, Placed};
 use super::Rgb;
+use crate::svg;
 use image::{ImageBuffer, ImageError, ImageFormat, Rgba, RgbaImage};
 use std::fmt::Write as _;
 use std::io::Cursor;
@@ -26,8 +28,8 @@ pub(super) enum Form {
 /// A closed curve, clockwise.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Shape {
-    start: (f64, f64),
-    curves: Vec<[(f64, f64); 3]>,
+    pub(super) start: (f64, f64),
+    pub(super) curves: Vec<[(f64, f64); 3]>,
     /// Points along it, near enough for a straight line from one to the next.
     edge: Vec<(f64, f64)>,
 }
@@ -200,6 +202,11 @@ pub struct Artwork {
     pub(super) width: f64,
     pub(super) height: f64,
     pub(super) paper: Rgb,
+    /// The paper is not painted.
+    pub(super) clear: bool,
+    /// What a screen reader says.
+    pub(super) title: String,
+    pub(super) logo: Option<Placed>,
     /// Later parts lie on earlier ones.
     pub(super) parts: Vec<Part>,
 }
@@ -229,14 +236,21 @@ impl Artwork {
         let (w, h) = (self.width, (self.height * 1000.0).round() / 1000.0);
         let mut svg = format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{width}\" height=\"{}\" \
-             viewBox=\"0 0 {w} {h}\"><path fill=\"{}\" d=\"M0 0h{w}v{h}H0z\"/>",
+             viewBox=\"0 0 {w} {h}\" role=\"img\">{}",
             self.height_for(width),
-            hex(self.paper)
+            svg::title(&self.title)
         );
+        if !self.clear {
+            let paper = hex(self.paper);
+            let _ = write!(svg, "<path fill=\"{paper}\" d=\"M0 0h{w}v{h}H0z\"/>");
+        }
         for same in self.parts.chunk_by(|a, b| a.colour == b.colour) {
             let _ = write!(svg, "<path fill=\"{}\" d=\"", hex(same[0].colour));
             svg.extend(same.iter().map(Part::path));
             svg.push_str("\"/>");
+        }
+        if let Some(logo) = &self.logo {
+            svg += &embedded(logo);
         }
         svg + "</svg>"
     }
@@ -244,12 +258,16 @@ impl Artwork {
     /// The picture as pixels, `width` wide.
     #[must_use]
     pub fn to_image(&self, width: u32) -> RgbaImage {
-        let opaque = |[r, g, b]: Rgb| Rgba([r, g, b, 255]);
+        let [r, g, b] = self.paper;
+        let ground = Rgba([r, g, b, if self.clear { 0 } else { 255 }]);
         let height = self.height_for(width);
-        let mut picture = ImageBuffer::from_pixel(width, height, opaque(self.paper));
+        let mut picture = ImageBuffer::from_pixel(width, height, ground);
         let scale = f64::from(width) / self.width;
         for same in self.parts.chunk_by(|a, b| a.colour == b.colour) {
             paint(&mut picture, same, scale);
+        }
+        if let Some(logo) = &self.logo {
+            lay(&mut picture, logo, scale);
         }
         picture
     }
@@ -281,7 +299,11 @@ fn paint(picture: &mut RgbaImage, parts: &[Part], scale: f64) {
     for (y, row) in (0..height).zip(rows).filter(|(_, row)| !row.is_empty()) {
         let points = covered(&row, y, width, scale);
         for (x, points) in (0..width).zip(points) {
-            mix(&mut picture.get_pixel_mut(x, y).0, parts[0].colour, points);
+            mix(
+                &mut picture.get_pixel_mut(x, y).0,
+                parts[0].colour,
+                (points, POINTS * POINTS),
+            );
         }
     }
 }
@@ -307,12 +329,47 @@ fn covered(parts: &[&Part], y: u32, width: u32, scale: f64) -> Vec<u32> {
     points
 }
 
-/// Lays a colour over a pixel, as strongly as the points it covers.
-#[allow(clippy::cast_possible_truncation)] // a mean of two bytes
-fn mix(pixel: &mut [u8; 4], colour: Rgb, points: u32) {
-    let all = POINTS * POINTS;
-    for (under, over) in pixel.iter_mut().zip(colour) {
-        let sum = u32::from(*under) * (all - points) + u32::from(over) * points;
-        *under = (sum / all) as u8;
+/// Lays a colour over a pixel, as strongly as `part` of `all`.
+#[allow(clippy::cast_possible_truncation)] // means of bytes
+fn mix(pixel: &mut [u8; 4], colour: Rgb, (part, all): (u32, u32)) {
+    let (over, under) = (part * 255, (all - part) * u32::from(pixel[3]));
+    let sum = over + under;
+    if sum == 0 {
+        return;
     }
+    for (below, above) in pixel.iter_mut().zip(colour) {
+        *below = ((u32::from(*below) * under + u32::from(above) * over) / sum) as u8;
+    }
+    pixel[3] = (sum / all) as u8;
+}
+
+/// Lays a logo in its place.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // positive
+fn lay(picture: &mut RgbaImage, logo: &Placed, scale: f64) {
+    let pixels = |modules: f64| (modules * scale).round() as u32;
+    let (left, top) = (pixels(logo.left), pixels(logo.top));
+    let (width, height) = (pixels(logo.width).max(1), pixels(logo.height).max(1));
+    for (x, y, pixel) in resized(&logo.pixels, width, height).enumerate_pixels() {
+        let [r, g, b, a] = pixel.0;
+        let under = picture.get_pixel_mut_checked(left + x, top + y);
+        under
+            .into_iter()
+            .for_each(|under| mix(&mut under.0, [r, g, b], (u32::from(a), 255)));
+    }
+}
+
+/// A logo inside an SVG, which then needs no other file.
+fn embedded(logo: &Placed) -> String {
+    let mut png = Cursor::new(Vec::new());
+    // Nothing can fail: it has a width, and memory does not refuse bytes.
+    let _ = logo.pixels.write_to(&mut png, ImageFormat::Png);
+    format!(
+        "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" \
+         href=\"data:image/png;base64,{}\"/>",
+        short(logo.left),
+        short(logo.top),
+        short(logo.width),
+        short(logo.height),
+        svg::base64(png.get_ref())
+    )
 }

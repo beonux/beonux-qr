@@ -4,7 +4,7 @@
 //! A reader for clean codes, only for tests and fuzzing: whatever the
 //! encoder makes must come back out of its modules.
 
-use super::{ecc, mask, place, Color, EcLevel, QrCode};
+use super::{ecc, kanji, mask, place, Color, EcLevel, QrCode};
 
 const LEVELS: [EcLevel; 4] = [EcLevel::M, EcLevel::L, EcLevel::H, EcLevel::Q];
 
@@ -43,7 +43,7 @@ fn format(code: &QrCode) -> (EcLevel, u32) {
 }
 
 /// The codewords in the order they lie on the grid.
-fn words(code: &QrCode, mask: u32) -> Vec<u8> {
+pub(super) fn words(code: &QrCode, mask: u32) -> Vec<u8> {
     let width = code.width();
     let fixed = place::Grid::new(code.version(), &[]).fixed;
     let bits: Vec<u8> = place::path(width)
@@ -63,6 +63,7 @@ fn length_bits(mode: usize, version: u8) -> usize {
     match mode {
         1 => [10, 12, 14][range],
         2 => [9, 11, 13][range],
+        8 => [8, 10, 12][range],
         _ => [8, 16, 16][range],
     }
 }
@@ -86,6 +87,13 @@ fn letters(bits: &mut Bits<'_>, count: usize, text: &mut Vec<u8>) {
     }
 }
 
+fn japanese(bits: &mut Bits<'_>, count: usize, text: &mut Vec<u8>) {
+    for _ in 0..count {
+        let letter = kanji::letter(bits.take(13) as u32);
+        text.extend(letter.to_string().bytes());
+    }
+}
+
 /// The data, and whether it is marked as UTF-8.
 fn text(data: &[u8], version: u8) -> (Vec<u8>, bool) {
     let mut bits = Bits { bytes: data, at: 0 };
@@ -100,11 +108,16 @@ fn text(data: &[u8], version: u8) -> (Vec<u8>, bool) {
             marked = true;
             continue;
         }
-        assert!([1, 2, 4].contains(&mode), "mode {mode}");
+        if mode == 3 {
+            bits.take(16); // One of several codes: which one, and the sum.
+            continue;
+        }
+        assert!([1, 2, 4, 8].contains(&mode), "mode {mode}");
         let count = bits.take(length_bits(mode, version));
         match mode {
             1 => digits(&mut bits, count, &mut text),
             2 => letters(&mut bits, count, &mut text),
+            8 => japanese(&mut bits, count, &mut text),
             _ => text.extend((0..count).map(|_| bits.take(8) as u8)),
         }
     }

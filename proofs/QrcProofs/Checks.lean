@@ -13,9 +13,12 @@ checks first, and what its repair of damaged words starts from.
 
 namespace Qrc
 
-/-- `generator(degree)` for the degrees 7 to 30, without the leading 1.
+/-- `generator(degree)` for the degrees 5 to 30, without the leading 1. The
+first two are for Micro QR codes only.
 A test in Rust compares them. -/
 def generators : List (List Nat) := [
+  [31, 198, 63, 147, 116],
+  [63, 1, 218, 32, 227, 38],
   [127, 122, 154, 164, 11, 68, 117],
   [255, 11, 81, 54, 239, 173, 200, 24],
   [226, 207, 158, 245, 235, 164, 232, 197, 37],
@@ -200,17 +203,17 @@ theorem zeros_are_zero (root n : Nat) : value root 0 (List.replicate n 0) = 0 :=
 
 /-- Every generator has the length of its degree, holds bytes, and is zero at
 the powers of 2 from 0 up to its degree. -/
-theorem generators_have_their_roots : ∀ i < 24,
-    (generators.getD i []).length = i + 7 ∧
+theorem generators_have_their_roots : ∀ i < 26,
+    (generators.getD i []).length = i + 5 ∧
     (∀ x ∈ generators.getD i [], x < 256) ∧
-    ∀ k < i + 7, value (byteAt powers k) 1 (generators.getD i []) = 0 := by
+    ∀ k < i + 5, value (byteAt powers k) 1 (generators.getD i []) = 0 := by
   decide +kernel
 
 theorem powers_below (k : Nat) : byteAt powers k < 256 := Nat.mod_lt _ (by decide)
 
 /-- For every number of check words that a code uses, and all data: the block
 with its check words is zero at every root of the generator. -/
-theorem every_block_divides_evenly (i k : Nat) (hi : i < 24) (hk : k < i + 7)
+theorem every_block_divides_evenly (i k : Nat) (hi : i < 26) (hk : k < i + 5)
     (data : List Nat) (hd : Bytes data) :
     value (byteAt powers k) 0 (data ++ remainder (generators.getD i []) data) = 0 := by
   obtain ⟨hlen, hg, roots⟩ := generators_have_their_roots i hi

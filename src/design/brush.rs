@@ -11,16 +11,27 @@ use std::collections::BTreeSet;
 
 /// The golden ratio.
 pub(super) const PHI: f64 = 1.618_033_988_749_895;
-/// The width of a line, in modules. What is left between two is `LINE²`.
-const LINE: f64 = PHI - 1.0;
+
+/// How far a line is round, in modules: where it ends, outside of a bend, and
+/// inside of one. Twice as much looked softer, and a strict reader then lost
+/// a third of the noisy pictures it could read: a single module was a disc.
+const END: f64 = 0.25;
+const TURN: f64 = (PHI - 1.0) / 2.0;
+const HOLLOW: f64 = 0.5 / (PHI * PHI * PHI);
+/// The same for an eye, seen from outside. Strict scanners, and the camera of
+/// an iPhone, take the place of a code from these corners.
+const RIM: f64 = 0.25;
+
+/// A module by column and row.
+pub(super) type Cell = (usize, usize);
 
 /// Modules by column and row, none of them in the first of either.
-pub(super) type Cells = BTreeSet<(usize, usize)>;
+pub(super) type Cells = BTreeSet<Cell>;
 
 /// The neighbours of a module, clockwise from the left. Corner `i` of the
 /// module, clockwise from the upper left, lies between neighbours `i` and
 /// `i + 1`.
-const NEAR: [(isize, isize); 4] = [(-1, 0), (0, -1), (1, 0), (0, 1)];
+pub(super) const NEAR: [(isize, isize); 4] = [(-1, 0), (0, -1), (1, 0), (0, 1)];
 
 /// Collects the parts of a picture.
 #[derive(Default)]
@@ -60,95 +71,70 @@ impl Brush {
     /// The modules of a code, in one of four patterns.
     pub(super) fn modules(&mut self, cells: &Cells, shape: ModuleShape, colour: Rgb) {
         for &cell in cells {
-            let (x, y) = (cell.0 as f64, cell.1 as f64);
-            let (gap, line) = ((1.0 - LINE) / 2.0, (LINE, LINE));
+            let at = (cell.0 as f64, cell.1 as f64);
             match shape {
                 ModuleShape::RoundedSquare => self.knot(cell, cells, colour),
-                ModuleShape::Square => self.lay((x, y), (1.0, 1.0), [0.0; 4], colour),
-                ModuleShape::Circle => {
-                    self.lay((x + gap, y + gap), line, [LINE / 2.0; 4], colour);
-                }
-                ModuleShape::Diamond => self.put((x, y), (1.0, 1.0), Form::Diamond, colour),
+                ModuleShape::Square => self.lay(at, (1.0, 1.0), [0.0; 4], colour),
+                ModuleShape::Circle => self.lay(at, (1.0, 1.0), [0.5; 4], colour),
+                ModuleShape::Diamond => self.put(at, (1.0, 1.0), Form::Diamond, colour),
             }
         }
     }
 
-    /// One module of a line, with arms to its neighbours. Where the line ends
-    /// it is round, and where it bends it follows a quarter of a circle.
-    fn knot(&mut self, cell: (usize, usize), cells: &Cells, colour: Rgb) {
+    /// One module of a line, as wide as the module itself. It is round where
+    /// the line ends and where it bends, on the outside and on the inside.
+    fn knot(&mut self, cell: Cell, cells: &Cells, colour: Rgb) {
         let lit = NEAR.map(|step| cells.contains(&beside(cell, step)));
-        let gap = (1.0 - LINE) / 2.0;
-        let at = (cell.0 as f64 + gap, cell.1 as f64 + gap);
-        self.lay(
-            at,
-            (LINE, LINE),
-            [0, 1, 2, 3].map(|i| radius(lit, i)),
-            colour,
-        );
-        self.arms(at, lit, colour);
+        let at = (cell.0 as f64, cell.1 as f64);
+        let corners = [0, 1, 2, 3].map(|i| radius(lit, i));
+        self.lay(at, (1.0, 1.0), corners, colour);
         for (i, step) in NEAR.into_iter().enumerate() {
             let next = (i + 1) % 4;
-            if lit[i] && lit[next] {
-                let across = beside(beside(cell, step), NEAR[next]);
-                self.inner_corner(at, i, cells.contains(&across), colour);
+            let across = beside(beside(cell, step), NEAR[next]);
+            if lit[i] && lit[next] && !cells.contains(&across) {
+                self.hollow(at, i, colour);
             }
         }
     }
 
-    /// What joins a module to those at its right and below it.
-    fn arms(&mut self, (left, top): (f64, f64), lit: [bool; 4], colour: Rgb) {
-        let gap = 1.0 - LINE;
-        if lit[2] {
-            self.lay((left + LINE, top), (gap, LINE), [0.0; 4], colour);
-        }
-        if lit[3] {
-            self.lay((left, top + LINE), (LINE, gap), [0.0; 4], colour);
-        }
+    /// The inside of a bend, beyond corner `i` of the module at a place.
+    fn hollow(&mut self, (left, top): (f64, f64), i: usize, colour: Rgb) {
+        let x = if i == 0 || i == 3 { -HOLLOW } else { 1.0 };
+        let y = if i < 2 { -HOLLOW } else { 1.0 };
+        self.fillet((left + x, top + y), HOLLOW, (i + 2) % 4, colour);
     }
 
-    /// What lies between two arms: a curve, or, among four modules in a
-    /// square, all of it.
-    fn inner_corner(&mut self, (left, top): (f64, f64), i: usize, full: bool, colour: Rgb) {
-        if !full {
-            let x = if i == 0 || i == 3 { -LINE } else { LINE };
-            let y = if i < 2 { -LINE } else { LINE };
-            self.fillet((left + x, top + y), LINE, (i + 2) % 4, colour);
-        } else if i == 2 {
-            let gap = 1.0 - LINE;
-            self.lay((left + LINE, top + LINE), (gap, gap), [0.0; 4], colour);
+    /// One of the three eyes: its rim has corners, and inside it is round, with
+    /// a radius of the side over φ².
+    pub(super) fn eye(&mut self, (left, top): (f64, f64), palette: &Palette) {
+        let (ink, paper) = (palette.eyes, palette.paper);
+        self.lay((left, top), (7.0, 7.0), [RIM; 4], ink);
+        for (inset, side, colour) in [(1.0, 5.0, paper), (2.0, 3.0, ink)] {
+            let corners = [side / (PHI * PHI); 4];
+            self.lay((left + inset, top + inset), (side, side), corners, colour);
         }
     }
 
-    /// One of the three eyes. Its corners have a radius of its side over φ²,
-    /// and the one at the outside of the code over φ: together, one side.
-    pub(super) fn eye(&mut self, at: (f64, f64), outer: usize, palette: &Palette) {
-        let rings = [
-            (0.0, palette.eyes),
-            (1.0, palette.paper),
-            (2.0, palette.eyes),
-        ];
-        for (inset, colour) in rings {
-            let side = 7.0 - 2.0 * inset;
-            let at = (at.0 + inset, at.1 + inset);
-            self.lay(at, (side, side), eye_corners(side, outer), colour);
-        }
+    /// The light ring that an eye needs where ink surrounds it. It reaches a
+    /// little over light modules beside it, so that no line of ink is left.
+    pub(super) fn clearing(&mut self, at: (f64, f64), paper: Rgb) {
+        self.lay((at.0 - 1.1, at.1 - 1.1), (9.2, 9.2), [RIM; 4], paper);
     }
 
-    /// The light ring that an eye needs where ink surrounds it.
-    pub(super) fn clearing(&mut self, at: (f64, f64), outer: usize, paper: Rgb) {
-        let corners = eye_corners(7.0, outer).map(|r| r + 1.0);
-        self.lay((at.0 - 1.0, at.1 - 1.0), (9.0, 9.0), corners, paper);
-    }
-
-    /// The light ring and the middle of a small square, as discs.
+    /// The light ring and the middle of a small square, half as round as discs.
     pub(super) fn small_eye(&mut self, at: (f64, f64), palette: &Palette) {
-        self.lay(at, (3.0, 3.0), [1.5; 4], palette.paper);
-        self.lay((at.0 + 1.0, at.1 + 1.0), (1.0, 1.0), [0.5; 4], palette.eyes);
+        self.lay(at, (3.0, 3.0), [0.75; 4], palette.paper);
+        self.lay(
+            (at.0 + 1.0, at.1 + 1.0),
+            (1.0, 1.0),
+            [0.25; 4],
+            palette.eyes,
+        );
     }
 }
 
 /// The module one step away.
-fn beside((x, y): (usize, usize), (dx, dy): (isize, isize)) -> (usize, usize) {
+pub(super) fn beside((x, y): (usize, usize), (dx, dy): (isize, isize)) -> (usize, usize) {
     (x.wrapping_add_signed(dx), y.wrapping_add_signed(dy))
 }
 
@@ -157,15 +143,9 @@ fn radius(lit: [bool; 4], i: usize) -> f64 {
     let [here, next, across, before] = [0, 1, 2, 3].map(|step| lit[(i + step) % 4]);
     match (here || next, across && before) {
         (true, _) => 0.0,
-        (false, true) => LINE,
-        (false, false) => LINE / 2.0,
+        (false, true) => TURN,
+        (false, false) => END,
     }
-}
-
-fn eye_corners(side: f64, outer: usize) -> [f64; 4] {
-    let mut corners = [side / (PHI * PHI); 4];
-    corners[outer] = side / PHI;
-    corners
 }
 
 /// Whether a module that means nothing is light: about half are, and the same

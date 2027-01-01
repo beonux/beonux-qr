@@ -8,7 +8,8 @@
 #   scripts/try_package.sh FOLDER PACKAGE ARCHIVE VERSION PROGRAM ANSWER [ARGUMENT...]
 #
 # FOLDER has what scripts/release.sh wrote, and ARCHIVE is the name of its archives. PROGRAM, called with
-# each ARGUMENT, has to say ANSWER. Debian, Ubuntu, Fedora and Arch Linux are known.
+# each ARGUMENT, has to say ANSWER. Debian, Ubuntu, Fedora, Red Hat Enterprise Linux and Arch Linux are
+# known.
 set -euo pipefail
 
 from=$(cd "$1" && pwd) name=$2 archive=$3 version=$4 program=$5 answer=$6
@@ -25,7 +26,7 @@ try_debian() {
     apt-get install -qq -y --no-install-recommends build-essential ca-certificates > /dev/null
     for each in "${archives[@]}"; do tar -C "$work" -xf "$each"; done
     cd "$work/$archive-$version"
-    cp -r pkg/debian debian
+    cp -R pkg/debian debian
     apt-get build-dep -qq -y --no-install-recommends "$PWD" > /dev/null
     if command -v rustup > /dev/null; then rustup toolchain install stable --profile minimal; fi
     dpkg-buildpackage -b -us -uc -nc
@@ -38,7 +39,9 @@ try_debian() {
 }
 
 try_fedora() {
-    dnf install -q -y rpm-build dnf5-plugins
+    local plugins=dnf5-plugins
+    [ "$ID" = fedora ] || plugins=dnf-plugins-core
+    dnf install -q -y rpm-build "$plugins"
     mkdir -p "$work/SOURCES"
     cp "${archives[@]}" "$work/SOURCES"
     tar -C "$work" --strip-components=3 -xf "${archives[0]}" "$archive-$version/pkg/fedora/$name.spec"
@@ -78,7 +81,7 @@ ask() {
 . /etc/os-release
 case $ID in
 debian | ubuntu) try_debian ;;
-fedora) try_fedora ;;
+fedora | rhel) try_fedora ;;
 arch) try_arch ;;
 *)
     echo "try_package.sh: $ID is not known here" >&2

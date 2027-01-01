@@ -20,17 +20,26 @@ def highlights(changelog: str, version: str, trial: bool) -> list[str]:
     wanted = [version] + ["Unreleased"] * trial
     parts = dict(re.findall(r"^## \[([^]]+)\][^\n]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S))
     section = next((parts[name] for name in wanted if "### Highlights\n" in parts.get(name, "")), "")
-    found = re.findall(r"^\* \*\*[^*]+\*\*: .+$", section.partition("### Highlights\n")[2].partition("\n#")[0], re.M)
+    found = re.findall(r"^[*-] (\*\*[^*]+\*\*: .+)$", section.partition("### Highlights\n")[2].partition("\n#")[0], re.M)
     if not 2 <= len(found) <= 4:
         raise SystemExit(f"CHANGELOG.md: {version} has {len(found)} highlights, and a release has two to four")
-    return found
+    return [f"* {line}" for line in found]
+
+
+def check_day(changelog: str, version: str) -> None:
+    """A release has its day in the heading."""
+    if not re.search(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d\d-\d\d$", changelog, re.M):
+        raise SystemExit(f"CHANGELOG.md: the heading of {version} has no day, such as 2026-12-31. Give it its day.")
 
 
 def notes(name: str, version: str, generated: str | None, folder: Path = Path()) -> str:
     """The whole text."""
     changed, _, link = (generated or "").partition("**Full Changelog**")
     changed = re.sub(r"<!--.*?-->", "", changed, flags=re.S).strip()
-    first = highlights((folder / "CHANGELOG.md").read_text(encoding="utf-8"), version, generated is None)
+    changelog = (folder / "CHANGELOG.md").read_text(encoding="utf-8")
+    if generated is not None:
+        check_day(changelog, version)
+    first = highlights(changelog, version, generated is None)
     sums = (folder / "dist/SHA256SUMS").read_text(encoding="utf-8").strip()
     return "\n\n".join([
         "## Highlights ⭐️", "\n".join(first),

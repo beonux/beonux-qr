@@ -1,0 +1,80 @@
+# Codes of two encoders that are not ours, as FNV-1a sums of their modules, one for each mask.
+# micro VERSION LEVEL TEXT SUMS BEST-MASK, made with libqrencode 4.1.1. segno 1.6.6 makes the same but for five,
+#   where it ends an already full byte of M4 with one more, and does not fill the last byte of M3.
+# kanji VERSION LEVEL LETTERS SUMS, made with segno 1.6.6.
+micro 2 L 1234567 1f165507 375878f6 912d93cc f7e521ad 0
+micro 2 L 1234567890 3bf8173f 89b05aee 59d51720 3131de15 3
+micro 2 L AB- 49ed76dd 8a339888 e66288de 445ff533 1
+micro 2 L AB-C1Z ed5a9f27 a36bd3de 131a3d44 7c16fe99 0
+micro 2 M 12345 84dc7ca1 d2233738 b9d839a6 d4f775bf 0
+micro 2 M 12345678 d4573457 3ae335ea e1712654 84219239 0
+micro 2 M AB d99e8db1 fe9a621c 628d5372 c5d3351b 0
+micro 2 M AB-C1 195e6ba7 37440f5a 20ac69e4 a0a1082d 2
+micro 3 L 12345678901234567890 89f3a837 5cbbc85e f460a931 92a6515f 2
+micro 3 L 12345678901234567890123 7db02f49 372e7368 e3eb6833 0d0afed1 0
+micro 3 L AB-C1Z$AB-C 1aea65cf 164b942e 85a54a61 5690ff6f 0
+micro 3 L AB-C1Z$AB-C1Z$ 11a8e69b 01793526 6c838501 1c0efd5b 0
+micro 3 L abcdef a8fa08c7 d9d0415a 6e234a75 0c3eaf13 2
+micro 3 L abcdefghi 8062acb1 fdb1a038 83780ed7 3d053ae5 2
+micro 3 L 点茗東 b6abc5d5 63f63768 dd59ab63 470fe091 1
+micro 3 L 点茗東京都渋 e6584283 56f35d22 1082cbcd a6c682a3 0
+micro 3 M 123456789012345 e2af18b0 d567e1d9 53965b22 6d361098 2
+micro 3 M 123456789012345678 c258d55e 4dbe74ab d55a8e04 11a10862 0
+micro 3 M AB-C1Z$A d3e463b0 d46bd62d 8a36cb36 76dcaae8 0
+micro 3 M AB-C1Z$AB-C fb4a3ce4 1b0f4e0d 030e5342 20754f50 1
+micro 3 M abcd d09ff164 08c3b675 420b195a c5d81058 1
+micro 3 M abcdefg 4fd2fa66 c44d474f b1e3af40 f8a5994e 1
+micro 3 M 点 081c4926 67750b07 4ee4eaa8 d0543a96 1
+micro 3 M 点茗東京 7bb66930 7469ce0d 6baedf7e 15c860e0 2
+micro 4 L 12345678901234567890123456789012 ee20f5f4 37120981 6c6d2c90 ca6752f9 0
+micro 4 L 12345678901234567890123456789012345 c4b9ddca f90827df e097290e c7ef85ef 0
+micro 4 L AB-C1Z$AB-C1Z$AB-C 24937fd2 8beb9f83 5439efce 2ca5266b 0
+micro 4 L AB-C1Z$AB-C1Z$AB-C1Z$ d62fb62c da68a651 a6600098 4c5dd4d1 0
+micro 4 L abcdefghijkl 22231f6c cf6b33fd e0e0456c 9b6e36cd 0
+micro 4 L abcdefghijklmno d6961234 5c618d01 34ae0288 560a1b61 0
+micro 4 L 点茗東京都渋 37f7e7fe 0b36d4eb 38c972c2 35568a27 2
+micro 4 L 点茗東京都渋谷区日 937d551c f0e22849 f21d30e8 0f323c7d 2
+micro 4 M 123456789012345678901234567 4e547e0e bcf89757 72b67b36 e26f567b 0
+micro 4 M 123456789012345678901234567890 96e66658 0ea66891 ea13a730 434f9f59 0
+micro 4 M AB-C1Z$AB-C1Z$A 89163582 19a86f93 4cef7b06 d598de17 0
+micro 4 M AB-C1Z$AB-C1Z$AB-C e10fbab6 7620244f 4654bcd6 416c5d53 0
+micro 4 M abcdefghij 1d2d7d82 1fcb3cdb d0e334ba 228a19c7 0
+micro 4 M abcdefghijklm 5fb31424 4bc7ca1d 63c42578 3c8d86b5 3
+micro 4 M 点茗東京都 a8a0f32e a6bec0bb 8e1ba96a 0fbcf2bb 2
+micro 4 M 点茗東京都渋谷区 1ae348d0 d93ff40d be49df54 dbed8d11 2
+micro 4 Q 123456789012345678 dba28454 f3889a49 40aeaaf4 50c2fc8d 0
+micro 4 Q 123456789012345678901 62ddb504 c015c35d 824e7c4c ea83b6c5 1
+micro 4 Q AB-C1Z$AB- cf350622 1e9455ff 73ca923e 85b27937 0
+micro 4 Q AB-C1Z$AB-C1Z 640b514a 20bb2467 047b9c9a d144923b 0
+micro 4 Q abcdef 61ebfa84 81caac09 d184ae84 4f8b40b1 0
+micro 4 Q abcdefghi fd9655b8 be186e31 1ec648a0 d6b08105 0
+micro 4 Q 点茗 eb91c1d8 83bab705 b4635578 6bcec1b5 1
+micro 4 Q 点茗東京都 66cb6bfe b89fcbab b2a4d58a 90f328e3 2
+kanji 1 L 3 0e50ebc9 40a1b387 efde14b3 529d7a89 3ad3e30b d44b4cd5 0f229cb1 1798c987
+kanji 1 M 3 7f9e371d 41b144b3 10832073 25685699 9fe160cb a27924a1 12dd3841 f3268f63
+kanji 1 Q 3 942f89d9 5c958ea7 a7c7d587 1f1c74ad 59ce36ff f6cbb845 86ad3f9d e8de3157
+kanji 1 H 3 b530501d 0aff7557 2fe03f27 71390131 f0ca813b 2ffcf105 4e4f0f0d 11caae17
+kanji 4 L 9 7a71097d 7e799e93 3d02da92 0aaca32a 19b7418b f29f6ec1 613e8aba 617e433c
+kanji 4 M 9 37d2ba97 a1646499 3d2a3b0c 754e60a8 3c6d91e9 0319970b 72168754 64634a02
+kanji 4 Q 9 ee5c50e5 924d483b 96f605da 9cf23bd6 1f374d1f f5b641cd 5ff3033a 66e425c8
+kanji 4 H 9 f9f3f971 37fc8cb7 cfb89f16 8a93a04e 0f741cbf f95e9309 6a63ad6e 50bd2094
+kanji 9 L 31 4c1d3591 12bba2b6 b090bcf7 776f3b8e fec4ca6b e1a5b4ca d903513e 2e183104
+kanji 9 M 31 9e75d03d 0d2f75a6 bbc0f64f e37f021a d9edae33 e88237ae a76609ba b931d120
+kanji 9 Q 31 db34603d 4729bcee 43699597 8add5f5e eee0ed8f c4aae466 fac7b71a e52c9070
+kanji 9 H 31 27da40df 0d02ce78 c8464acd 75e69660 ec14662d 291e2e00 a7989194 9c4dd4fe
+kanji 10 L 37 0ec1d697 0627d924 f18b30e9 b63b51d7 763650f5 ce2d45d3 32dd49db f5c53809
+kanji 10 M 37 6969d1e5 53fde65a 599e35f3 99b41e3d c2a00be7 29b3fe31 1d77ab6d d1d67c6b
+kanji 10 Q 37 f6ccee85 4f695f82 2dad213f 6ada3a01 b082caaf d1b34709 6709ccc5 832986d7
+kanji 10 H 37 b95544c1 290e17ae 5dc8cfa3 4c33ddd9 37fbd33b 23b1817d f7e1cf7d b342d1ef
+kanji 20 L 137 9151a85b 5198aed8 0bcc7ad1 9f78597b f9cca0ef 58bee614 cae9d193 bc0c4475
+kanji 20 M 137 bd378931 841f66b6 a2a31bf7 3a40f98d 7f65ad3d 232d809e 1b11dc1d 3e63f6fb
+kanji 20 Q 137 60c87c0f 3dd757c0 5003e399 5327e68f 829ad1ab a9e0d3f8 1b471fd3 131fc2dd
+kanji 20 H 137 47cef8af 27139598 e2d7a579 b89c63d3 6c5db1bb 55e71500 61ecd90b 5130ebb5
+kanji 27 L 247 d6c19105 30fad036 44e96aab e905a7b5 113f41bb c7dd0f1a b666b1cd 60c1bf43
+kanji 27 M 247 68c798cf 336e85c0 ce02fc31 80ae63d3 155ab9bd ca82753c d9ab083b 3b89c1c9
+kanji 27 Q 247 103616ab b704e488 619e61f1 f6224e1b fa03e579 acc56954 1b43d253 857c6e4d
+kanji 27 H 247 f62cf76f 3960c7a0 02cfa489 8bda2ecb 67f9185d a17a1bd4 e2b2628f cb79161d
+kanji 40 L 537 b01bab99 70e4c5ca dfc950ff 45d5e341 2f99704b 82ef13fd 86d69205 e884580f
+kanji 40 M 537 8f720b8b 14b4ddc4 2badce4d 0400b8cf 4c0367a9 6661e77b 33165623 1125f6a1
+kanji 40 Q 537 87dc2327 d0737c18 882ee069 b501b4cf 797aef39 e163e5f7 f874dcb3 3ab6b561
+kanji 40 H 537 b707879b ebf63d34 2309f985 e3f6c943 f07737cd 27943137 c4432b43 9935710d

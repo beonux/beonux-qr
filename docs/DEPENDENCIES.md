@@ -17,6 +17,11 @@ What this repository takes from elsewhere, and why. `make dependencies` fails wh
 | Package | Why it is there |
 | :--- | :--- |
 | `libfuzzer-sys` | Only for `fuzz/`, never in the program: it feeds the readers made-up input. |
+| `rqrr` | Only for `readers/`, never in the program: it reads our codes, as a reader that somebody else wrote. It brings six small packages with it. The maintainer said yes by name on 2027-01-01. |
+
+## For the checks only
+
+`make markdown` runs [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2), which the standard of the portfolio asks for. It brings 88 packages from npm. Each is held by its checksum in `.github/markdownlint/package-lock.json`, none of their scripts is run, and none of them gets into the crate or the program. KaTeX is held at 0.18.2 or later, because of [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). The maintainer said yes by name on 2027-01-01.
 
 ## Something new
 

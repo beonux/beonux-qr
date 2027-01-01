@@ -65,14 +65,12 @@ pub(super) struct Grid {
 
 impl Grid {
     pub(super) fn new(version: u8, words: &[u8]) -> Self {
-        let width = width(version);
-        let mut grid = Grid {
-            width,
-            dark: vec![false; width * width],
-            fixed: vec![false; width * width],
-        };
-        grid.timing();
-        grid.finders();
+        let mut grid = Grid::empty(width(version));
+        let far = grid.width - 7;
+        grid.timing(6);
+        for (left, top) in [(0, 0), (far, 0), (0, far)] {
+            grid.finder(left, top);
+        }
         for (cx, cy) in small_squares(version) {
             grid.small_square(cx, cy);
         }
@@ -82,28 +80,34 @@ impl Grid {
         grid
     }
 
-    fn set(&mut self, x: usize, y: usize, dark: bool) {
+    pub(super) fn empty(width: usize) -> Self {
+        Grid {
+            width,
+            dark: vec![false; width * width],
+            fixed: vec![false; width * width],
+        }
+    }
+
+    pub(super) fn set(&mut self, x: usize, y: usize, dark: bool) {
         let i = y * self.width + x;
         self.dark[i] = dark;
         self.fixed[i] = true;
     }
 
-    fn timing(&mut self) {
+    /// The dotted lines in the column and in the row `at`.
+    pub(super) fn timing(&mut self, at: usize) {
         for i in 0..self.width {
-            self.set(6, i, i % 2 == 0);
-            self.set(i, 6, i % 2 == 0);
+            self.set(at, i, i % 2 == 0);
+            self.set(i, at, i % 2 == 0);
         }
     }
 
-    /// The three large squares with the light line around them.
-    fn finders(&mut self) {
-        let far = self.width - 7;
-        for (left, top) in [(0, 0), (far, 0), (0, far)] {
-            for y in top.saturating_sub(1)..(top + 8).min(self.width) {
-                for x in left.saturating_sub(1)..(left + 8).min(self.width) {
-                    let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
-                    self.set(x, y, ring != 2 && ring != 4);
-                }
+    /// A large square with the light line around it.
+    pub(super) fn finder(&mut self, left: usize, top: usize) {
+        for y in top.saturating_sub(1)..(top + 8).min(self.width) {
+            for x in left.saturating_sub(1)..(left + 8).min(self.width) {
+                let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
+                self.set(x, y, ring != 2 && ring != 4);
             }
         }
     }
@@ -133,13 +137,21 @@ impl Grid {
     /// Level and mask, twice, and the module that is always dark. `format`
     /// is the level's two bits and the mask's three.
     pub(super) fn format(&mut self, format: u32) {
-        let bits = checked(format, 10, 0x537) ^ 0x5412;
-        for i in 0..15 {
-            for (x, y) in format_places(i, self.width) {
-                self.set(x, y, bits >> i & 1 == 1);
-            }
+        for (x, y, dark) in format_modules(format, self.width) {
+            self.set(x, y, dark);
         }
-        self.set(8, self.width - 8, true);
+    }
+
+    /// Writes bits into the modules of a path that are not fixed.
+    pub(super) fn lay(
+        &mut self,
+        path: impl Iterator<Item = usize>,
+        bits: impl Iterator<Item = bool>,
+    ) {
+        let fixed = &self.fixed;
+        for (i, bit) in path.filter(|i| !fixed[*i]).zip(bits) {
+            self.dark[i] = bit;
+        }
     }
 
     /// Writes the codewords into everything that is not fixed.
@@ -147,12 +159,21 @@ impl Grid {
         let bits = words
             .iter()
             .flat_map(|w| (0..8).rev().map(move |i| w >> i & 1 == 1));
-        let fixed = &self.fixed;
-        let free = path(self.width).filter(|i| !fixed[*i]);
-        for (i, bit) in free.zip(bits) {
-            self.dark[i] = bit;
-        }
+        self.lay(path(self.width), bits);
     }
+}
+
+/// Column, row and colour of the modules that [`Grid::format`] sets.
+pub(super) fn format_modules(
+    format: u32,
+    width: usize,
+) -> impl Iterator<Item = (usize, usize, bool)> {
+    let bits = checked(format, 10, 0x537) ^ 0x5412;
+    let places = (0..15).flat_map(move |i| {
+        let dark = bits >> i & 1 == 1;
+        format_places(i, width).map(|(x, y)| (x, y, dark))
+    });
+    places.chain([(8, width - 8, true)])
 }
 
 /// The two places of format bit `i`: around the upper left finder pattern,
@@ -186,7 +207,7 @@ pub(super) fn path(width: usize) -> impl Iterator<Item = usize> {
 }
 
 /// `value` followed by `count` check bits: the rest after division by `poly`.
-fn checked(value: u32, count: u32, poly: u32) -> u32 {
+pub(super) fn checked(value: u32, count: u32, poly: u32) -> u32 {
     let rest = (0..count).fold(value, |rest, _| step(rest, count - 1, poly));
     value << count | rest
 }
@@ -217,6 +238,8 @@ mod tests {
         let versions: Vec<u32> = (7..=40).map(|v| checked(v, 12, 0x1F25)).collect();
         assert_eq!(written("formats"), formats);
         assert_eq!(written("versions"), versions);
+        let micro = format!("(0x5412 ^^^ 0x{:04X})", crate::code::micro::MASK);
+        assert!(lean.contains(&micro), "the mask of Micro QR codes");
     }
 
     #[test]

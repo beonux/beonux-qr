@@ -98,6 +98,11 @@ fn remainder(data: &[u8], generator: &[u8]) -> Vec<u8> {
     rest
 }
 
+/// The `count` error correction codewords of one block.
+pub(super) fn checks(data: &[u8], count: usize) -> Vec<u8> {
+    remainder(data, &generator(count))
+}
+
 /// Adds the error correction and interleaves the blocks. The later blocks
 /// are one longer when the data does not divide evenly.
 pub(super) fn protect(data: &[u8], version: u8, level: EcLevel) -> Vec<u8> {
@@ -118,6 +123,22 @@ pub(super) fn protect(data: &[u8], version: u8, level: EcLevel) -> Vec<u8> {
         mixed.extend(checks.iter().map(|c| c[i]));
     }
     mixed
+}
+
+/// Codewords that each block can repair, wherever they are wrong.
+pub(super) fn repairs(version: u8, level: EcLevel) -> usize {
+    shape(version, level).0 / 2
+}
+
+/// The block that each codeword belongs to, in the order of [`protect`].
+pub(super) fn owners(version: u8, level: EcLevel) -> Vec<usize> {
+    let (_, count) = shape(version, level);
+    let total = data_words(version, level);
+    let whole = total - total % count;
+    let data = (0..whole).map(|i| i % count);
+    let longer = count - total % count..count;
+    let checks = (total..place::words(version)).map(|i| (i - total) % count);
+    data.chain(longer).chain(checks).collect()
 }
 
 /// Undoes [`protect`], and checks every block.
@@ -217,16 +238,17 @@ mod tests {
         assert_eq!(written("logs"), table(&FIELD.1));
     }
 
-    /// And about these generators, one line each, from degree 7 to 30.
+    /// And about these generators, one line each, from degree 5 to 30.
     #[test]
     fn the_proofs_speak_of_these_generators() {
         let lean = proof("Checks");
         let (_, list) = lean.split_once("def generators").unwrap();
         let (_, list) = list.split_once(":= [\n").unwrap();
         let (list, _) = list.split_once("\n]").unwrap();
-        let ours: Vec<String> = (7..=30).map(|d| format!("  {:?}", generator(d))).collect();
+        let ours: Vec<String> = (5..=30).map(|d| format!("  {:?}", generator(d))).collect();
         assert_eq!(list, ours.join(",\n"));
-        let used = WORDS.as_flattened();
-        assert!(used.iter().all(|words| (7..=30).contains(words)));
+        let large = WORDS.as_flattened().iter().map(|words| usize::from(*words));
+        let mut used = large.chain(crate::code::micro::check_words());
+        assert!(used.all(|words| (5..=30).contains(&words)));
     }
 }

@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Version of qrc
-      placeholder: "0.0.9"
+      placeholder: "0.0.10"
     validations:
       required: true
   - type: textarea

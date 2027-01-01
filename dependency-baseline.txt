@@ -4,3 +4,4 @@
 # Third-party packages in each lock file. The numbers may only go down.
 Cargo.lock 31
 fuzz/Cargo.lock 34
+readers/Cargo.lock 36

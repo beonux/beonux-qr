@@ -30,6 +30,7 @@ PLACES = {
     "man/*.[1-8]": rf"^\.TH \S+ \d \S+ \"[^\"]*?{NUMBER}\"",
     "pkg/arch/PKGBUILD": rf"^pkgver={NUMBER}$",
     "pkg/fedora/*.spec": rf"^Version:\s+{NUMBER}$",
+    "pkg/homebrew/*.rb": rf"^  url .*-{NUMBER}\.tar\.gz\"$",
     "pkg/debian/changelog": rf"^\S+ \({NUMBER}-",
 }
 

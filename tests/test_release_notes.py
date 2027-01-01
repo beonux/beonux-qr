@@ -55,6 +55,22 @@ class TestReleaseNotes(unittest.TestCase):
             "**Full Changelog**: https://example.org/compare/v0.0.1...v0.0.2\n",
         )
 
+    def test_highlights_with_dashes_become_those_of_a_release(self):
+        """A changelog has one sort of bullet, and a release has another."""
+        self.change("\n".join(LINES).replace("* **", "- **"))
+        text = release_notes.notes("app", "0.0.2", GITHUB, self.folder)
+        self.assertIn("* **One**: the first.\n* **Two**: the second.\n", text)
+
+    def test_a_release_without_its_day_is_refused(self):
+        """A trial may still wait for the day."""
+        path = self.folder / "CHANGELOG.md"
+        dated = path.read_text(encoding="utf-8")
+        for day in ("", " - Unreleased", " - 2027-1-2"):
+            path.write_text(dated.replace(" - 2027-01-02", day), encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "0.0.2 has no day"):
+                release_notes.notes("app", "0.0.2", GITHUB, self.folder)
+            self.assertIn("**One**", release_notes.notes("app", "0.0.2", None, self.folder))
+
     def test_a_trial_says_that_it_is_one(self):
         """GitHub knows the changes only when there is a tag."""
         said = release_notes.notes("app", "0.0.2", None, self.folder)

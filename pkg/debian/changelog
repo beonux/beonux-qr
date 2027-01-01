@@ -1,3 +1,9 @@
+beonux-qr (0.0.10-1) UNRELEASED; urgency=medium
+
+  * QRC 0.0.10: logos, PDF and EPS, Micro QR, SEPA payments.
+
+ -- Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>  Fri, 01 Jan 2027 14:00:00 +0000
+
 beonux-qr (0.0.9-1) UNRELEASED; urgency=medium
 
   * First package.

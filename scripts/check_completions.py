@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Compare what bash, fish and zsh offer on Tab with what the program itself says.
+"""Compare what bash, fish, zsh and PowerShell offer on Tab with what the program itself says.
 
     scripts/check_completions.py PROGRAM
 
-Reads the three files for the name of PROGRAM in completions/. Each has exactly
+Reads the files for the name of PROGRAM in completions/. Each has exactly
 the options of `PROGRAM --help` and names each of its commands. A shell that is
 installed here also reads its file; for another one the script says that nobody looked.
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 FOLDER = Path(__file__).resolve().parents[1] / "completions"
 OPTION = re.compile(r"(?<![\w-])--?[A-Za-z][\w-]*")
 FISH = re.compile(r" -(l|s) ([\w-]+)")
-READS = {"bash": "-n", "fish": "--no-execute", "zsh": "-n"}
+READS = {"bash": ["-n"], "fish": ["--no-execute"], "zsh": ["-n"], "pwsh": ["-NoProfile", "-File"]}
 
 
 def options_of(shell: str, text: str) -> set[str]:
@@ -29,6 +29,8 @@ def options_of(shell: str, text: str) -> set[str]:
         return {("--" if long == "l" else "-") + name for line in lines for long, name in FISH.findall(line)}
     if shell == "zsh":
         return set(re.findall(r"^ +'(--?[A-Za-z][\w-]*)\[", text, re.M))
+    if shell == "pwsh":
+        return set(re.findall(r"^ +'(--?[A-Za-z][\w-]*)' = ", text, re.M))
     offered = re.findall(r"compgen -W ['\"](.*)['\"] --", text)
     return {name for words in offered for name in OPTION.findall(re.sub(r"\$\(.*?\)", "", words))}
 
@@ -48,7 +50,7 @@ def faults_in(shell: str, path: Path, said: str) -> list[str]:
     commands = commands_of(said, path.stem.removeprefix("_"))
     faults += [f"has no command {name}" for name in sorted(commands) if not re.search(rf"\b{name}\b", text)]
     if shutil.which(shell):
-        read = subprocess.run([shell, READS[shell], str(path)], capture_output=True, text=True)
+        read = subprocess.run([shell, *READS[shell], str(path)], capture_output=True, text=True)
         faults += [f"{shell} says: {read.stderr.strip()}"] if read.returncode or read.stderr else []
     else:
         print(f"{path.name}: not read by {shell}, which is not here")
@@ -60,9 +62,9 @@ def main() -> int:
     program = sys.argv[1]
     name = Path(program).name
     said = subprocess.run([program, "--help"], capture_output=True, text=True, timeout=30, check=True).stdout
-    files = {"bash": f"{name}.bash", "fish": f"{name}.fish", "zsh": f"_{name}"}
+    files = {"bash": f"{name}.bash", "fish": f"{name}.fish", "zsh": f"_{name}", "pwsh": f"{name}.ps1"}
     faults = [fault for shell, file in files.items() for fault in faults_in(shell, FOLDER / file, said)]
-    print("\n".join(faults) if faults else f"completions of {name}: three shells offer what its help says")
+    print("\n".join(faults) if faults else f"completions of {name}: {len(files)} shells offer what its help says")
     return 1 if faults else 0
 
 

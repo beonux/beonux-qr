@@ -88,6 +88,28 @@ theorem three_wrong_bits_of_a_version (i j seen : Nat) (hi : i < 34) (hj : j < 3
     · exact versions_apart.2 i hi j h
   omega
 
+/-- The format of a Micro QR code is that of a large one under another mask,
+0x4445 in place of 0x5412. The same test compares them. -/
+def microFormats : List Nat := formats.map (· ^^^ (0x5412 ^^^ 0x4445))
+
+/-- So they lie as far apart as the others. -/
+theorem micro_formats_apart : microFormats.length = 32 ∧
+    ∀ i < 32, ∀ j < i, 7 ≤ apart (microFormats.getD i 0) (microFormats.getD j 0) 15 := by
+  decide +kernel
+
+/-- Three wrong bits do not turn one Micro format into another. -/
+theorem three_wrong_bits_of_a_micro_format (i j seen : Nat) (hi : i < 32) (hj : j < 32)
+    (other : i ≠ j) (few : apart (microFormats.getD i 0) seen 15 ≤ 3) :
+    apart (microFormats.getD i 0) seen 15 < apart seen (microFormats.getD j 0) 15 := by
+  have t := triangle (microFormats.getD i 0) (microFormats.getD j 0) seen 15
+  have far : 7 ≤ apart (microFormats.getD i 0) (microFormats.getD j 0) 15 := by
+    rcases Nat.lt_or_gt_of_ne other with h | h
+    · rw [show apart (microFormats.getD i 0) (microFormats.getD j 0) 15 =
+        apart (microFormats.getD j 0) (microFormats.getD i 0) 15 by simp [apart, Nat.xor_comm]]
+      exact micro_formats_apart.2 j hj i h
+    · exact micro_formats_apart.2 i hi j h
+  omega
+
 /-! The padding. `bits` bits take `(bits + 7) / 8` bytes. -/
 
 /-- The zeros that end the row. -/

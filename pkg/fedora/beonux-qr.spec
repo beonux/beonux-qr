@@ -4,9 +4,9 @@
 %global debug_package %{nil}
 
 Name:           beonux-qr
-Version:        0.0.9
+Version:        0.0.10
 Release:        1%{?dist}
-Summary:        Write a text as a QR code: PNG, SVG or on the terminal
+Summary:        Write a text as a QR code: PNG, SVG, PDF, EPS or on the terminal
 License:        MIT OR Apache-2.0
 URL:            https://github.com/beonux/beonux-qr
 Source0:        %{url}/releases/download/v%{version}/qrc-%{version}.tar.gz
@@ -51,5 +51,8 @@ python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/
 %{_datadir}/zsh/site-functions/_qrc
 
 %changelog
+* Fri Jan 01 2027 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.10-1
+- QRC 0.0.10: logos, PDF and EPS, Micro QR, SEPA payments.
+
 * Fri Jan 01 2027 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.9-1
 - First package.

@@ -48,15 +48,15 @@ impl Plan {
     }
 }
 
-/// The three eyes of a code by their place and the corner that is outside.
-fn eyes(side: usize) -> [((usize, usize), usize); 3] {
-    [((0, 0), 0), ((side - 7, 0), 1), ((0, side - 7), 3)]
+/// The three eyes of a code by their place.
+fn eyes(side: usize) -> [(usize, usize); 3] {
+    [(0, 0), (side - 7, 0), (0, side - 7)]
 }
 
 /// Whether a module lies in the light ring of an eye, or in the eye.
 fn ringed(plan: &Plan, side: usize, cell: (usize, usize)) -> bool {
     let (left, top) = plan.corner;
-    let ring = |((x, y), _)| holds((left + x - 1, top + y - 1), 9, cell);
+    let ring = |(x, y)| holds((left + x - 1, top + y - 1), 9, cell);
     eyes(side).into_iter().any(ring)
 }
 
@@ -117,9 +117,9 @@ pub(super) fn draw(code: &QRCode, design: &Design) -> Result<Artwork, DesignErro
     for (x, y) in grid.small_squares() {
         brush.small_eye(place(x - 1, y - 1), palette);
     }
-    for ((x, y), outer) in eyes(side) {
-        brush.clearing(place(x, y), outer, palette.paper);
-        brush.eye(place(x, y), outer, palette);
+    for (x, y) in eyes(side) {
+        brush.clearing(place(x, y), palette.paper);
+        brush.eye(place(x, y), palette);
     }
     let below = plan.height + 2.0 * margin;
     let (words, room) = caption(design, plan.width, margin, below - 2.0)?;
@@ -128,6 +128,9 @@ pub(super) fn draw(code: &QRCode, design: &Design) -> Result<Artwork, DesignErro
         width: unit + 2.0 * margin,
         height: below + (room - 1.0).max(0.0),
         paper: palette.paper,
+        clear: design.transparent,
+        title: design.title(),
+        logo: None,
         parts: brush.parts,
     })
 }

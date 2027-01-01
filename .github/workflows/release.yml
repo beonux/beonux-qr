@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - name: Every file names the same version
         run: python3 -I scripts/check_versions.py --readme ""
-      - name: The tag is signed and names that version, and all checks of its commit passed
+      - name: The tag is signed and names that version, and its commit is on main with all checks passed
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,6 +47,8 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$(python3 -I scripts/check_versions.py --print)"
           tag=$(gh api "$repository/git/ref/tags/$GITHUB_REF_NAME" --jq 'select(.object.type == "tag").object.sha')
           test "$(gh api "$repository/git/tags/$tag" --jq .verification.verified)" = true
+          state=$(gh api "$repository/compare/main...$GITHUB_SHA" --jq .status)
+          case "$state" in identical|behind) ;; *) echo "This commit is not on main: $state" >&2; exit 1 ;; esac
           runs=$(gh api "$repository/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
           test "$runs" -gt 0
 
@@ -196,6 +198,7 @@ jobs:
           suffix=""
           case "$TARGET" in *windows*) suffix=".exe" ;; esac
           cp "target/$TARGET/release/qrc$suffix" README.md LICENSE-APACHE LICENSE-MIT "$stage/"
+          cp -R completions man "$stage/"
           tar czf "target/package/$TARGET.tar.gz" -C target/package "qrc-$TARGET"
         shell: bash
         env:
@@ -244,6 +247,8 @@ jobs:
             image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
           - system: Fedora
             image: fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
+          - system: Red Hat Enterprise Linux
+            image: redhat/ubi10@sha256:ed981255cbea5a1bab30f599846805f28e16c15eb56a8c3d780978cf2fa0c552
           - system: Arch Linux
             image: archlinux:base-devel@sha256:b24d40a3edadc14246e3a45f250e92e4f3b64a2ba56d0ba9af91e22e3f5f9dd8
     runs-on: ubuntu-latest
@@ -264,10 +269,32 @@ jobs:
           docker run --rm -v "$PWD/dist:/dist:ro" -v "$PWD/scripts:/scripts:ro" "$IMAGE" \
             /scripts/try_package.sh /dist beonux-qr qrc "$version" qrc "qrc $version" --version
 
+  # The same on macOS, from a tap that exists only on the runner.
+  homebrew:
+    name: Package (macOS, Homebrew)
+    needs: sums
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist/
+      - name: Build, install, ask and take away
+        run: |
+          brew tap-new --no-git beonux/trial
+          formula="$(brew --repository beonux/trial)/Formula/qrc.rb"
+          sed "s|https://github.com/beonux/beonux-qr/releases/download/v[^/]*/|file://$PWD/dist/|" dist/qrc.rb > "$formula"
+          brew style beonux/trial
+          brew install --build-from-source beonux/trial/qrc
+          brew test beonux/trial/qrc
+          man -w qrc
+          brew uninstall qrc
+
   release:
     name: Draft of the release
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: packages
+    needs: [packages, homebrew]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

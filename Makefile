@@ -4,15 +4,19 @@
 # make check     everything that must pass before a push; CI runs the same
 # make seeds     every kept input once through its fuzz target, with normal Rust
 # make install   put the program, its manual page and the licences under DESTDIR
+# make generated writes the completions and the manual page's options again
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
+# make examples  every example is started, and every public function has one
+# make readers   codes of every kind, read by a reader that is not ours
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes and the most memory, each with a limit
 # make wasm      the library as a module for browsers
 # make proofs    what is proved about the encoder, checked by Lean
 # make anneal    what is proved about the Rust code itself, checked by Anneal
+# make markdown  the form of every page, by markdownlint. Needs npm
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers examples markdown
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -22,13 +26,20 @@ check: fmt lint test doc deny complexity dependencies names
 build:
 	cargo build --release --locked
 
+# The folders come first: the `install` of macOS cannot make them on the way.
 install: build
-	install -Dm0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
-	install -Dm0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
-	install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
-	install -Dm0644 completions/qrc.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc"
-	install -Dm0644 completions/qrc.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish"
-	install -Dm0644 completions/_qrc "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
+	install -d "$(DESTDIR)$(PREFIX)/bin" \
+		"$(DESTDIR)$(PREFIX)/share/man/man1" \
+		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" \
+		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions" \
+		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d" \
+		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions"
+	install -m 0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
+	install -m 0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
+	install -m 0644 LICENSES/MIT.txt LICENSES/Apache-2.0.txt "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr"
+	install -m 0644 completions/qrc.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc"
+	install -m 0644 completions/qrc.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish"
+	install -m 0644 completions/_qrc "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
 
 uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/bin/qrc" \
@@ -54,9 +65,18 @@ verify-install:
 	python3 -I scripts/check_install.py target/stage --gone
 	@test ! -e target/stage/usr/share/licenses/beonux-qr
 
+generated:
+	cargo build --quiet
+	target/debug/qrc --print bash > completions/qrc.bash
+	target/debug/qrc --print zsh > completions/_qrc
+	target/debug/qrc --print fish > completions/qrc.fish
+	target/debug/qrc --print powershell > completions/qrc.ps1
+	target/debug/qrc --print manual > man/qrc.1
+
 fmt:
 	cargo fmt --all -- --check
 	cargo fmt --manifest-path fuzz/Cargo.toml -- --check
+	cargo fmt --manifest-path readers/Cargo.toml -- --check
 
 lint:
 	cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -77,8 +97,10 @@ names:
 	python3 -I scripts/check_names.py
 	python3 -I scripts/check_unsafe.py
 	python3 -I scripts/check_links.py
+	python3 -I scripts/check_spelling.py
 	python3 -I scripts/check_form.py
 	python3 -I scripts/check_plan.py
+	python3 -I scripts/check_examples.py
 	python3 -B -m unittest discover -q -s tests
 	python3 -I scripts/check_versions.py --readme ""
 
@@ -89,11 +111,17 @@ seeds:
 	bash scripts/check_seeds.sh
 
 fuzz:
-	@for target in draw encode payment; do \
+	@for target in account draw encode logo payment; do \
 		mkdir -p fuzz/found/$$target; \
 		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
 			-max_total_time=60 -max_len=4000 || exit 1; \
 	done
+
+examples:
+	python3 -I scripts/check_examples.py --run
+
+readers:
+	cargo run --quiet --release --locked --manifest-path readers/Cargo.toml
 
 coverage:
 	cargo llvm-cov --all-features \
@@ -124,6 +152,10 @@ api:
 # Records the demo of the README. Needs vhs, ttyd and ffmpeg.
 demo: build
 	vhs .github/demo.tape
+
+markdown:
+	npm ci --prefix .github/markdownlint --ignore-scripts --no-audit --no-fund --silent
+	.github/markdownlint/node_modules/.bin/markdownlint-cli2
 
 licences:
 	reuse lint --quiet

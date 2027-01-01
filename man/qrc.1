@@ -1,6 +1,6 @@
 .\" SPDX-FileCopyrightText: 2022-2026 QRC contributors
 .\" SPDX-License-Identifier: Apache-2.0 OR MIT
-.TH QRC 1 2026-12-31 "qrc 0.0.9" "User Commands"
+.TH QRC 1 2027-01-01 "qrc 0.0.10" "User Commands"
 .SH NAME
 qrc \- write a text as a QR code
 .SH SYNOPSIS
@@ -19,41 +19,87 @@ One line ending at the end of the text is left out.
 A code holds up to 7,089 digits, or 2,953 bytes, at the level L.
 .SH OPTIONS
 .TP
-.BR "\-\-format " { svg | png | terminal }
+.BR "\-\-format " { svg | png | pdf | eps | terminal }
 What to write.
-A PNG does not go to a terminal.
+Only an SVG or the format \(lqterminal\(rq goes to a terminal.
+PDF and EPS are for a printer: their edges are sharp at every size.
 .TP
 .BI \-\-size " PIXELS"
-Width and height of the picture, with the light border that a scanner needs.
+Width of an SVG or a PNG, with the light border that a scanner needs.
 Without it, 512.
 The most is 4096.
 A PNG needs at least two pixels for each small square; a smaller size is an error that names the right one.
+.TP
+.BI \-\-width " MM"
+Width of a PDF or an EPS in millimetres, 1 to 5000.
+Without it, 50.
 .TP
 .BR "\-\-level " { L | M | Q | H }
 How much of the code may be damaged: about 7, 15, 25 or 30 percent.
 Without it, M.
 .TP
+.B \-\-strongest
+Take a higher level than that of \-\-level where the code stays as small.
+.TP
+.BI \-\-least\-version " N"
+No smaller code than this version, 1 to 40, so that several codes have one size.
+Version 1 is 21 small squares wide, and each other one four more than the one before.
+.TP
+.B \-\-micro
+A Micro QR code, with one large square, for up to 35 digits, 21 capitals or 15 other characters of ASCII.
+Not every reader knows it, so try yours.
+The smallest version is then 2 to 4, and there is no level H.
+.TP
+.B \-\-kanji
+Write Japanese letters in the mode made for them, which takes about half the room.
+ZXing reads it; no phone was tried yet.
+.TP
 .BR "\-\-shape " { square | rounded | circle | diamond }
 The shape of the small squares.
 The three large ones stay solid, as scanners need them.
 .TP
-.BR "\-\-outline " { none | circle | heart | hexagon | shield | bubble | beonux }
-The figure that the code becomes. Its eyes are round and it has no light border, so a strict scanner may not read it.
-The code stands in it whole, with its light border; the small squares around it mean nothing.
-The letter b is the code itself, with an empty hole. It holds 18 characters, or a web address of up to 27, at the level L.
-It is the mark of Beonux, and for Beonux only.
+.BR "\-\-eyes " { square | rounded }
+The three large squares.
+.TP
+.BI \-\-ink " COLOUR"
+The dark colour, as #rgb or #rrggbb.
+It has to be darker than the paper by 4.5 to 1, or a scanner may not read the code.
+.TP
+.BI \-\-paper " COLOUR"
+The light colour, as #rgb or #rrggbb, or \(lqnone\(rq for a clear ground.
+What lies behind a clear ground has to be light: the program cannot check that.
 .TP
 .BI \-\-palette " NAME"
 The colours: black, beonux-dusk, beonux-porcelain, or an accent of Beonux or macOS such as beonux-coral or macos-blue.
 A wrong name lists them all.
 A colour that is too light for a scanner is made darker.
+\-\-ink and \-\-paper win over it.
 .TP
-.BR "\-\-eyes " { square | rounded }
-The three large squares.
+.BI \-\-logo " FILE"
+A PNG or a JPEG for the middle of the code, up to 4 MiB and 4096 pixels wide and high.
+The code gets a higher level or more squares until it can do without what the picture hides.
+Not together with \-\-outline or \-\-micro.
+.TP
+.BR "\-\-outline " { none | circle | heart | hexagon | shield | bubble | beonux }
+The figure that the code becomes.
+It has no light border of four modules, so a strict scanner may not read it.
+The code stands in it whole; the small squares around it mean nothing.
+The letter b is the code itself, with an empty hole.
+It holds 21 characters, or 30 in a web address without a path, at the level L.
+It is the mark of Beonux, and for Beonux only.
 .TP
 .BI \-\-caption " WORDS"
 A line below the code, of up to 24 letters, digits and simple signs.
 Other programs can read it in the command line, so it is no place for a secret.
+.TP
+.BI \-\-title " WORDS"
+What a screen reader says for an SVG or a PDF.
+Without it, the caption or \(lqQR code\(rq: never the text of the code.
+.TP
+.BR "\-\-print " { bash | zsh | fish | powershell | manual }
+Print the completions for a shell or this page, and read no text.
+.\" SPDX-FileCopyrightText: 2022-2027 QRC contributors
+.\" SPDX-License-Identifier: Apache-2.0 OR MIT
 .TP
 .BR \-h ", " \-\-help
 Show the options.
@@ -72,6 +118,7 @@ printf 'https://example.com' | qrc
 printf 'https://example.com' | qrc \-\-format svg > code.svg
 printf 'WIFI:T:WPA;S:Home;P:secret;;' | qrc \-\-format png \-\-size 1024 > wifi.png
 printf 'https://example.com' | qrc \-\-outline heart \-\-palette macos-pink \-\-caption 'Scan to play' > play.svg
+printf 'https://example.com' | qrc \-\-format pdf \-\-width 30 \-\-logo shop.png > label.pdf
 .fi
 .SH REPORTING BUGS
 https://github.com/beonux/beonux-qr/issues

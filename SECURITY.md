@@ -23,7 +23,7 @@ Say what happens, with which input and which version, and how to repeat it. One 
 ## What the crate does and does not do
 
 - No `unsafe` code: `#![forbid(unsafe_code)]`.
-- No network, no environment variables, no files. The program reads standard input and writes standard output.
+- No network and no environment variables. The program reads standard input, writes standard output, and opens one file: the picture behind `--logo`.
 - The size of a picture is yours to limit: `to_png(width)` takes four bytes for each pixel of `width * width`. The program allows up to 4096.
 - Scanning a code is an act of trust for the person who scans it. The crate does not check where an address leads.
 

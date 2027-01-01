@@ -38,3 +38,17 @@ path = "fuzz_targets/payment.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "account"
+path = "fuzz_targets/account.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "logo"
+path = "fuzz_targets/logo.rs"
+test = false
+doc = false
+bench = false

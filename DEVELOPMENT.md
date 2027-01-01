@@ -8,6 +8,7 @@
 | :--- | :--- |
 | Everything | Rust, as `rust-toolchain.toml` names it |
 | `make check` | [`cargo-deny`](https://crates.io/crates/cargo-deny), [`rust-code-analysis-cli`](https://crates.io/crates/rust-code-analysis-cli), Python 3 |
+| `make markdown` | npm |
 | `make licences` | [`reuse`](https://reuse.software) |
 | `make coverage` | [`cargo-llvm-cov`](https://crates.io/crates/cargo-llvm-cov) |
 | `make proofs` | [Lean](https://lean-lang.org) through `elan`; `proofs/lean-toolchain` names the version |
@@ -27,7 +28,7 @@
 | `src/render.rs`, `svg.rs`, `terminal.rs` | The outputs |
 | `src/compose.rs`, `art.rs` | Logos, watermarks, several codes in one picture, codes in pictures |
 | `src/payload/` | Texts for contacts, networks and payments |
-| `src/main.rs` | The program |
+| `src/program/` | The program; `options.rs` is the one list of its options, and `make generated` writes the completions and the manual page from it |
 | `man/`, `pkg/` | The manual page, and recipes for packages |
 | `proofs/QrcProofs/` | The Lean proofs, about models of the functions |
 | `proofs/anneal/` | The Anneal proof, about the Rust code of `src/code/step.rs` |

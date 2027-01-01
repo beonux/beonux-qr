@@ -123,7 +123,7 @@ pub(crate) fn encode(
     level: EcLevel,
     wish: impl Fn(usize, usize) -> Wish,
 ) -> Result<Option<QrCode>, QrError> {
-    let (plain, used) = bits::encode_in(data, version, level)?;
+    let (plain, used) = bits::encode_in(&bits::Text::new(data), version, level)?;
     let draft = Draft {
         words: ecc::protect(&plain, version, level),
         levers: levers(used, version, level),

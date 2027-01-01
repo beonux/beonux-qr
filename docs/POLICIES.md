@@ -35,7 +35,7 @@ CI runs the tests on Linux, macOS and Windows. The release also builds for the t
 | Fuzz target `draw` | The drawing functions with random sizes and data | Whether a scanner reads the result |
 | Fuzz target `payment` | Payment fields, refused or read back as given | Whether a bank accepts the payment |
 | Comparison with qrcodegen | The modules of all 160 pairs of version and level, for bytes | Digits, letters and mixed texts |
-| Lean proofs, Anneal | See below | The drawing, the masks, the order of the blocks |
+| Lean proofs, Anneal | See below | The drawing, which mask is chosen, the order of the blocks |
 | `cargo deny`, `cargo audit` | Known faults, licences and sources of dependencies | Unknown faults |
 
 ## What is proved
@@ -43,8 +43,9 @@ CI runs the tests on Linux, macOS and Windows. The release also builds for the t
 The files in `proofs/QrcProofs/` state it exactly; in words:
 
 - `Field`, `Laws`: the multiplication through tables is the multiplication of the field, for all pairs, and obeys its laws.
-- `Checks`: a block with its check words is zero at every root of the generator, for any data and any length, for 7 to 30 check words.
-- `Codes`: three wrong bits never turn one format or version into another, and the padding brings every row to exactly the codewords there are.
+- `Checks`: a block with its check words is zero at every root of the generator, for any data and any length, for 5 to 30 check words: every number that a QR code or a Micro QR code has.
+- `Codes`: three wrong bits never turn one format or version into another, nor one format of a Micro QR code, and the padding brings every row to exactly the codewords there are.
+- `Masks`: each of the eight masks begins again after twelve modules, both ways, which the library relies on; and a mask laid twice leaves every module as it was.
 - `Modes`: for any data, the length that the library counts on is that of the cheapest split into modes. The step from that length back to the split is tested, not proved.
 
 The proofs are about models of the Rust functions, written by hand. Tests compare the tables and lists in them with those of the library; that the loops do the same is checked by reading and by tests.

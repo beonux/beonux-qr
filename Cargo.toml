@@ -15,7 +15,7 @@ name = "qrc"
 readme = "README.md"
 repository = "https://github.com/beonux/beonux-qr"
 rust-version = "1.85"
-version = "0.0.9"
+version = "0.0.10"
 include = [
     "/LICENSE-APACHE",
     "/LICENSE-MIT",
@@ -25,6 +25,7 @@ include = [
     "/proofs/QrcProofs/Field.lean",
     "/proofs/QrcProofs/Checks.lean",
     "/proofs/QrcProofs/Codes.lean",
+    "/proofs/QrcProofs/Masks.lean",
     "/README.md",
     "/src/**",
     "/tests/**",
@@ -32,7 +33,7 @@ include = [
 
 [workspace]
 members = ["xtask"]
-exclude = ["fuzz"]
+exclude = ["fuzz", "readers"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -55,6 +56,10 @@ name = "qrc"
 proc-macro = false
 crate-type = ["lib"]
 required-features = []
+
+[[bin]]
+name = "qrc"
+path = "src/program/main.rs"
 
 [[example]]
 name = "basic"
@@ -175,6 +180,10 @@ name = "control_image"
 path = "examples/control_image.rs"
 
 [[example]]
+name = "camera_sheet"
+path = "examples/camera_sheet.rs"
+
+[[example]]
 name = "campaign"
 path = "examples/campaign.rs"
 
@@ -201,3 +210,28 @@ path = "examples/scavenger_hunt.rs"
 [[example]]
 name = "art_qr"
 path = "examples/art_qr.rs"
+
+[[example]]
+name = "kinds"
+path = "examples/kinds.rs"
+
+[[example]]
+name = "logo"
+path = "examples/logo.rs"
+
+[[example]]
+name = "one_time_password"
+path = "examples/one_time_password.rs"
+
+[[example]]
+name = "print_files"
+path = "examples/print_files.rs"
+
+[[example]]
+name = "transfer"
+path = "examples/transfer.rs"
+
+[[example]]
+name = "browser"
+path = "examples/browser.rs"
+required-features = ["wasm"]

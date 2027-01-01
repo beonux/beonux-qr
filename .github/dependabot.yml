@@ -4,6 +4,7 @@ updates:
     directories:
       - "/"
       - "/fuzz"
+      - "/readers"
     schedule:
       interval: "daily"
     ignore:
@@ -19,6 +20,18 @@ updates:
   # The image that ClusterFuzzLite builds in.
   - package-ecosystem: "docker"
     directory: "/.clusterfuzzlite"
+    schedule:
+      interval: "weekly"
+
+  # The container for editors.
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"
+
+  # The checker for the pages.
+  - package-ecosystem: "npm"
+    directory: "/.github/markdownlint"
     schedule:
       interval: "weekly"
 
