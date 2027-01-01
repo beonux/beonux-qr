@@ -13,6 +13,8 @@ pub mod event;
 pub mod link;
 pub mod mecard;
 pub mod message;
+pub mod otp;
+pub mod sepa;
 pub mod vcard;
 pub mod wifi;
 
@@ -20,6 +22,8 @@ pub use emvco::{EmvcoError, MerchantAccount, MerchantPayment};
 pub use event::Event;
 pub use link::ProductLink;
 pub use mecard::MeCard;
+pub use otp::{OneTimePassword, OtpAlgorithm, OtpError};
+pub use sepa::{SepaError, SepaPayment};
 pub use vcard::BusinessCard;
 pub use wifi::{WifiNetwork, WifiSecurity};
 

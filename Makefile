@@ -93,7 +93,7 @@ seeds:
 	bash scripts/check_seeds.sh
 
 fuzz:
-	@for target in draw encode payment; do \
+	@for target in account draw encode payment; do \
 		mkdir -p fuzz/found/$$target; \
 		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
 			-max_total_time=60 -max_len=4000 || exit 1; \
