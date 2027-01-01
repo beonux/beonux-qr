@@ -28,6 +28,12 @@ gh attestation verify qrc-0.0.10.tar.gz --repo beonux/beonux-qr
 
 The last line asks GitHub whether our release workflow built the file.
 
+## Where it is
+
+No collection has the package yet, so there is no badge of [Repology](https://repology.org) in the README. It comes when two collections have it.
+
+There is no image for containers: `TARGET.tar.gz` for `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` holds one program that needs no library and runs in any image, an empty one too.
+
 ## Licence
 
 `MIT OR Apache-2.0`, both in `LICENSES/`. `make deny` holds the list of licences that a crate may have, in [`deny.toml`](../deny.toml).

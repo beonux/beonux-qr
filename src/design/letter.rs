@@ -17,8 +17,8 @@ use crate::{Color, EcLevel, QRCode, QrCode};
 /// The width of an eye.
 const EYE: usize = 7;
 /// The width of the strokes. The hole is then a quarter of the code. With 39%,
-/// at version 5 and strokes of 7, an iPhone read about half of the letters,
-/// and a plain code with the same hole no better (`docs/CAMERAS.md`).
+/// at version 5 and strokes of 7, `rqrr` read no letter with a shadow across
+/// it, and reads all of these. An iPhone read both (`docs/CAMERAS.md`).
 const STROKE: usize = 8;
 /// The version: its strokes come nearest to the weight of the mark.
 const VERSION: u8 = 4;

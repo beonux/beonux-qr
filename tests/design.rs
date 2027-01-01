@@ -320,7 +320,7 @@ fn the_letter_b_is_a_code_with_an_empty_hole() {
                 assert_eq!(across.eq(line) && down.eq(line), eye, "{left}, {top}");
             }
             // The outer corners of the eyes are there. With round ones, as in the
-            // mark, neither `rqrr` nor an iPhone found the code.
+            // mark, `rqrr` read no code, and an iPhone 1 of 6.
             for corner in [side - 1, side * (side - 1), side * side - 1] {
                 assert!(dark[corner]);
             }

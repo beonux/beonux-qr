@@ -2,7 +2,7 @@
 
 # beonux-qr - Plan
 
-**0.0.10 is built on its branch: logos that are counted, print formats, SEPA payments, Micro QR and every option that the Beonux shell needs; CI, one phone and the package collections now decide which categories reach 9.**
+**0.0.10 is built on its branch: logos that are counted, print formats, SEPA payments, Micro QR and every option that the Beonux shell needs; the merge, a second phone and the package collections now decide which categories reach 9.**
 
 This plan compares `beonux/beonux-qr` at `4923a15` (0.0.9) with 25 QR libraries in twelve languages and with `REPO-STANDARD.md`, on 2027-01-01. Engineering stands at 8.0 and the Repository Standard at 7.8. Two scores went down, because this comparison is stricter than the last one. The goal of 0.0.10, the version that goes with Beonux 0.0.1, is 9 or more in all thirteen categories. The owner approved it on 2027-01-01, in its largest form. The scores stay as they were until the work is on `main`.
 
@@ -42,7 +42,7 @@ Scored by Claude on 2027-01-01 from the evidence below (was 9, 8, 8, 8, 8 on 202
 
 ### Status on 2027-01-01
 
-Version 0.0.9 is released, on crates.io and on GitHub, and every workflow on `main` is green. The code of 0.0.10 stands on the local branch `feat/v0.0.10`. It is not signed, not pushed, and no CI has seen it. The gates below ran on the owner's Mac.
+Version 0.0.9 is released, on crates.io and on GitHub, and every workflow on `main` is green. The code of 0.0.10 is in pull request #106. Its first 14 commits are signed, and CI passed on them except for one macOS job that got no computer from GitHub. What came after the trial on paper (examples, benches, three proofs, the check of the pages) waits for a signature, and CI has not seen it. The gates below ran on the owner's Mac on all of it.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
@@ -51,8 +51,9 @@ Version 0.0.9 is released, on crates.io and on GitHub, and every workflow on `ma
 | Open alerts | 0 Dependabot, 0 secret scanning, 3 code scanning (Scorecard, settings and people) | `gh api .../alerts` |
 | Open issues and PRs | 0 and 0 | `gh issue list`, `gh pr list` |
 | OpenSSF Scorecard | 7.6 of 10, read before the release of 0.0.9 | api.scorecard.dev, 2027-01-01 02:12 UTC |
+| Examples and benches | every public function that is not deprecated has an example (85), and all 33 examples run; every one that draws or encodes has a bench (30) | `make examples`, `make bench`, 2027-01-01 |
 | Coverage | 100% of lines, functions and regions, on the branch | `make coverage`, 2027-01-01 |
-| Other gates on the branch | pass: `make check`, `proofs`, `bench`, `readers`, `wasm`, `licences`, `api`, `verify-install`; not run: `anneal`, which needs Linux | 2027-01-01 |
+| Other gates on the branch | pass: `make check`, `proofs`, `bench`, `readers`, `wasm`, `licences`, `api`, `verify-install`, `examples`, `markdown`; not run: `anneal`, which needs Linux | 2027-01-01 |
 | Third-party packages | 31 in `Cargo.lock`, 34 in `fuzz/Cargo.lock`, 36 in `readers/Cargo.lock` | `dependency-baseline.txt` |
 
 ### Work Until Every Category Is at 9
@@ -69,7 +70,7 @@ Version 0.0.9 is released, on crates.io and on GitHub, and every workflow on `ma
 | 8. Codes that a screen reader can name | P1.15 | every SVG has a name and a role | Done |
 | 9. An outside reader in the gate | P1.16 | a picture that it cannot read fails CI (seen to fail here, not yet in CI) | Partial |
 | 10. The last boxes of the standard | P1.17 | section 5 names the gate for each (needs the trial release) | Partial |
-| 11. One phone | P2.1 | a dated table in `docs/` (an iPhone read 25 of 27 from a screen, and then the new b 4 of 4 times; paper is missing) | Partial |
+| 11. One phone | P2.1 | a dated table in `docs/` (an iPhone read 26 of 27 from a screen and from paper, all but Micro QR) | Done |
 | 12. Places to install from | P2.2 | `qrc` installs from two package collections (the recipes are written, the owner sends them in) | Partial |
 | 13. Micro QR, Kanji, split codes | P2.3 | each equals the codes of an outside encoder | Done |
 
@@ -97,7 +98,8 @@ None.
 | D21 | `qrc` is to be installed on macOS, Arch, Debian, Ubuntu, Fedora and RHEL, and as a Flatpak; the owner sends the files in after the release | 2027-01-01 | P2.2; for the Flatpak see D22 |
 | D22 | No Flatpak for now: Flathub does not take programs for the terminal | 2027-01-01 | P2.2 |
 | D23 | The Beonux shell draws its codes with `qrc` in Beonux 0.0.1 | 2027-01-01 | the last part of P0.7; Beonux 0.0.1 waits for the release of 0.0.10 |
-| D24 | The b stays as soft as the phone allows: bolder strokes, a smaller hole, eyes with outer corners | 2027-01-01 | F38 |
+| D24 | The b has bold strokes, a smaller hole and eyes with outer corners. The owner saw it beside one with the larger hole, which `rqrr` does not read in a shadow | 2027-01-01 | F38 |
+| D25 | `markdownlint-cli2` may be used, for the checks only | 2027-01-01 | C8; a lock file of its own |
 | D1 | The stale required check `cargo deny` is removed from `main` | 2026-12-31 | P0.1 is done |
 | D2 | The night work is replayed onto the local `feat/v0.0.9` with the owner's signature; the night branch stays | 2026-12-31 | P0.2: signed the same day |
 | D3 | `to_emvco` returns an error | 2026-12-31 | P0.3 |
@@ -268,8 +270,8 @@ A search for words in the README of each project on 2027-01-01. A README that is
 
 - F33: pictures are read by our own reader in CI; outside readers were used by hand only.
 - F34: `rqrr` reads no diamonds under noise. It reads the figures since they are drawn anew.
-- F38: an iPhone did not read the b. It reads the new one, from a screen.
-- No camera has read a printed code.
+- F38: an iPhone did not read the b. It reads the new one, from a screen and from paper.
+- A camera has read printed codes of every kind but Micro QR, with one phone and one printer.
 
 **Plan blind spots.** A picture was only tested clean. Blur, turning, noise and shadow are new in this plan.
 
@@ -413,7 +415,7 @@ Every item is marked against plan version 2. The items of 0.0.9 that are done ke
 | P1.5 Close the gaps to the standard | Modified | Partial | One row in the portfolio's index is left | `docs/PLANS.md` in `standards` names this plan |
 | P1.6 Watch every source of updates | Modified | Partial | Two secrets and one setting are left, for the owner | no secret is unused, and GitHub demands pinned actions |
 | P1.7 Say what scans | Kept | Done | The API and the README say the same | released in 0.0.9 |
-| P1.8 Designs: colours, figures, captions | Kept | Partial | In 0.0.9; an iPhone read all but the b, and reads the new b (F38) | P2.1 |
+| P1.8 Designs: colours, figures, captions | Kept | Done | In 0.0.9; an iPhone read all but the b, and reads each of the new figures (F38) | P2.1 |
 | P1.9 More kinds of code | Kept | Done | In 0.0.9; an iPhone acts on each (P2.1) | P2.1 |
 | P1.10 Long codes in half the time | Added | Done | Score masks 64 modules at a time | at most 0.48 times `fast_qr` on eight texts, 2027-01-01 |
 | P1.11 A logo that cannot break the code | Added | Done | Count what a logo hides, block by block | a logo that hides too much is refused; the count is tested for all 160 pairs |
@@ -428,7 +430,7 @@ Every item is marked against plan version 2. The items of 0.0.9 that are done ke
 
 | Item | Mark | State | Change | Done When |
 | --- | --- | --- | --- | --- |
-| P2.1 Codes in front of a camera | Kept | Partial | One printed sheet and one page, read with one phone | a dated table is in `docs/CAMERAS.md` |
+| P2.1 Codes in front of a camera | Kept | Done | One printed sheet and one page, read with one phone | a dated table is in `docs/CAMERAS.md` |
 | P2.2 Two places to install from | Modified | Partial | Recipes for Arch, Debian, Ubuntu, Fedora, RHEL and Homebrew | `qrc` installs from two collections |
 | P2.3 Micro QR, Kanji mode, split codes | Added | Done | The owner chose B of D18 | 416 codes equal libqrencode or segno |
 
@@ -524,12 +526,12 @@ Every item is marked against plan version 2. The items of 0.0.9 that are done ke
 #### P1.8. Designs: colours, figures, captions
 
 - **For the person:** a heart on an invitation opens the page it promises.
-- **Problem:** the code is released; no phone has read a figure from paper.
+- **Problem:** the code is released; no phone had read a figure from paper until 2027-01-01.
 - **Change:** none; the sheet of P2.1 holds each figure.
 - **Files:** none.
 - **Interface:** none.
 - **Test first:** the rows for the figures in the table of P2.1 are empty.
-- **States tested:** done in `tests/design.rs`; paper is missing.
+- **States tested:** done in `tests/design.rs`, and with an iPhone from a screen and from paper.
 - **Done when:** the phone reads each figure.
 - **Gate:** by hand, with P2.1.
 - **Breaking:** none.
@@ -674,7 +676,7 @@ Every item is marked against plan version 2. The items of 0.0.9 that are done ke
 #### P2.1. Codes in front of a camera
 
 - **For the person:** whoever prints a code knows from how far and in which shape it can be read.
-- **Problem:** F38; and no camera has read one of our codes from paper.
+- **Problem:** F38; and no camera had read one of our codes from paper.
 - **Change:** prepare one sheet to print and one page to show: each shape, figure, logo and payload, at three sizes. The owner reads them with an iPhone and an Android phone, which takes about 20 minutes, and ticks the results.
 - **Files:** `docs/CAMERAS.md` and the two files, made by a command.
 - **Interface:** none.
@@ -758,7 +760,7 @@ The plan is complete when:
 ## 11. Method and Evidence
 
 - **Read:** all of `src/code/`, the program, the designs and the workflows at `4923a15`; the code generator of beonux-shell; the READMEs of 25 projects; the settings of the repository on GitHub, on 2027-01-01.
-- **Not done:** libraries in other languages were not run, so their speeds are not compared. Word searches in READMEs can miss a feature. The standards behind a paywall were read in their preview pages only. GS1's own pages were not read. One phone read the codes, from a screen only.
+- **Not done:** libraries in other languages were not run, so their speeds are not compared. Word searches in READMEs can miss a feature. The standards behind a paywall were read in their preview pages only. GS1's own pages were not read. One phone read the codes, from a screen and from one printer.
 
 | Command | Result | Date |
 | --- | --- | --- |
@@ -774,8 +776,8 @@ The plan is complete when:
 | `make readers`, 252 codes read by `rqrr` 0.12 | 252 clean, blurred and at half size, 250 turned; with noise and in a shadow between none and all, by kind | 2027-01-01 |
 | the sheet for a phone, read by ZXing 3.2.3 | 27 of 27 | 2027-01-01 |
 | the same sheet, read by an iPhone from a screen | 25 of 27; not the b and not Micro QR | 2027-01-01 |
-| the b in front of an iPhone: round eyes; outer corners; a smaller hole | 0 of 7; 5 of 7 and 3 of 7; 4 of 4 | 2027-01-01 |
-| a plain code of version 5 in front of the same phone, without and with the hole | 4 of 4; 2 of 4 | 2027-01-01 |
+| the same sheet from paper, printed by a Brother HL-L2400DW | 26 of 27; not Micro QR | 2027-01-01 |
+| the b in front of an iPhone, each code with its own address: round eyes; outer corners with the larger hole; the b as it is | 1 of 6; 3 of 3; 3 of 3 | 2027-01-01 |
 | fuzzing of `account`, `encode` and `logo`, 50 seconds each | no fault | 2027-01-01 |
 | the eight texts again after P1.10, rustc 1.101.0 | 18.5, 14.2, 22.5, 27.6, 22.0, 54.8, 318 and 37.7 microseconds; `fast_qr` 38.3, 31.2, 46.6, 68.7, 46.4, 114, 680 and 81.8 | 2027-01-01 |
 

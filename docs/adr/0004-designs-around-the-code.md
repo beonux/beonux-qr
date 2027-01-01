@@ -41,10 +41,11 @@ figure was read sharp, small (220 pixels), tilted and blurred as SVG, and once a
 - What was missed of the five figures was blurred hearts, and small circles and hexagons with a long text.
 - Softer lines cost scans of the b in colours. Of 32 pictures each, all with lines and different texts, Vision read 20 in dusk, 27 in indigo and
   19 in porcelain, and all 32 in black. With smaller bends it read 126 of 128. The owner saw both and chose the softer ones.
-- No printed code was tried with the camera of a phone.
 - The table is about the drawings of 0.0.9. On 2027-01-01 an iPhone read those five figures from a screen and not the b. All figures
-  were then drawn anew, and the hole of the b became smaller: 27 percent of the code instead of 39. The phone read the new b 4 of 4
-  times. [Codes in front of a phone](../CAMERAS.md) has the numbers, and what was not tried.
+  were then drawn anew, with outer corners on their eyes, and the hole of the b became smaller: 27 percent of the code instead of 39.
+  The phone read the new b 3 of 3 times from a screen, and the figures from paper. It read one with the larger hole as often, but
+  `rqrr` read that one 0 of 6 times with a shadow across it, and this one 6 of 6. The owner saw both and chose this one.
+  [Codes in front of a phone](../CAMERAS.md) has the numbers, and what was not tried.
 
 ## What follows
 
