@@ -98,6 +98,11 @@ fn remainder(data: &[u8], generator: &[u8]) -> Vec<u8> {
     rest
 }
 
+/// The `count` error correction codewords of one block.
+pub(super) fn checks(data: &[u8], count: usize) -> Vec<u8> {
+    remainder(data, &generator(count))
+}
+
 /// Adds the error correction and interleaves the blocks. The later blocks
 /// are one longer when the data does not divide evenly.
 pub(super) fn protect(data: &[u8], version: u8, level: EcLevel) -> Vec<u8> {

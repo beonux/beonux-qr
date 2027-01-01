@@ -35,11 +35,16 @@ fn level_bits(level: EcLevel) -> u32 {
 pub(super) fn masked(grid: &Grid, level: EcLevel, mask: u32) -> Vec<bool> {
     let mut grid = grid.clone();
     grid.format(level_bits(level) << 3 | mask);
+    turn(&mut grid, mask);
+    grid.dark
+}
+
+/// Turns what the mask turns, and leaves the fixed modules alone.
+pub(super) fn turn(grid: &mut Grid, mask: u32) {
     let modules = grid.dark.iter_mut().zip(&grid.fixed).enumerate();
     for (i, (dark, _)) in modules.filter(|(_, (_, fixed))| !**fixed) {
         *dark ^= turns(mask, i % grid.width, i / grid.width);
     }
-    grid.dark
 }
 
 /// A row or a column with one bit for each module, the first one lowest.
@@ -71,22 +76,26 @@ fn count(a: Line) -> usize {
 
 /// What each mask turns in the first twelve rows and columns. Every mask
 /// begins again after twelve modules, both ways.
-static TURNS: [[[Line; 12]; 2]; 8] = all_turns();
-
-const fn all_turns() -> [[[Line; 12]; 2]; 8] {
+static TURNS: [[[Line; 12]; 2]; 8] = {
     let mut all = [[[LIGHT; 12]; 2]; 8];
     let mut i = 0;
-    while i < 8 * 12 * 177 {
-        let (mask, line, at) = (i / (12 * 177), i / 177 % 12, i % 177);
-        if turns(mask as u32, at, line) {
-            all[mask][0][line][at / 64] |= 1 << (at % 64);
-        }
-        if turns(mask as u32, line, at) {
-            all[mask][1][line][at / 64] |= 1 << (at % 64);
-        }
+    while i < 8 * 12 {
+        let (mask, line) = (i / 12, i % 12);
+        all[mask] = with_line(all[mask], mask as u32, line);
         i += 1;
     }
     all
+};
+
+/// The turns of a mask with one more row and one more column.
+const fn with_line(mut both: [[Line; 12]; 2], mask: u32, line: usize) -> [[Line; 12]; 2] {
+    let mut at = 0;
+    while at < 177 {
+        both[0][line][at / 64] |= (turns(mask, at, line) as u64) << (at % 64);
+        both[1][line][at / 64] |= (turns(mask, line, at) as u64) << (at % 64);
+        at += 1;
+    }
+    both
 }
 
 /// The same modules twice: by rows and by columns.
@@ -208,9 +217,10 @@ fn least(grid: &Grid, level: EcLevel) -> u32 {
     (0..8).min_by_key(points).unwrap_or(0)
 }
 
-/// The modules with the best mask on.
-pub(super) fn best(grid: &Grid, level: EcLevel) -> Vec<bool> {
-    masked(grid, level, least(grid, level))
+/// The modules with the wanted mask on, or with the best one.
+pub(super) fn best(grid: &Grid, level: EcLevel, wanted: Option<u8>) -> Vec<bool> {
+    let mask = wanted.map_or_else(|| least(grid, level), u32::from);
+    masked(grid, level, mask)
 }
 
 #[cfg(test)]

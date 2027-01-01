@@ -18,7 +18,7 @@
 //! ([`with_ec_level`](crate::QRCode::with_ec_level) + `EcLevel::H`) so the
 //! blended regions stay recoverable.
 
-use crate::render::{draw_scaled, full_width, in_finder, QUIET, WHITE};
+use crate::render::{draw_scaled, full_width, QUIET, WHITE};
 use crate::QrCode;
 use image::{imageops, ImageBuffer, Rgba, RgbaImage};
 
@@ -72,7 +72,7 @@ pub(crate) fn blend(code: &QrCode, background: &RgbaImage, opts: &BlendOptions) 
     let background = imageops::resize(background, side, side, imageops::FilterType::Lanczos3);
     for (x, y, pixel) in picture.enumerate_pixels_mut() {
         let module = ((x / size) as usize, (y / size) as usize);
-        if is_data(module, code.width()) && !in_dot((x % size, y % size), size, opts.dot_ratio) {
+        if is_data(module, code) && !in_dot((x % size, y % size), size, opts.dot_ratio) {
             *pixel = mix(*background.get_pixel(x, y), *pixel, opts.strength);
         }
     }
@@ -88,9 +88,10 @@ fn in_dot((x, y): (u32, u32), size: u32, ratio: f32) -> bool {
 
 /// Whether a module, counted from the edge of the quiet zone, may carry the
 /// picture: not the quiet zone, and not a finder pattern.
-fn is_data((x, y): (usize, usize), width: usize) -> bool {
+fn is_data((x, y): (usize, usize), code: &QrCode) -> bool {
+    let width = code.width();
     match (x.checked_sub(QUIET), y.checked_sub(QUIET)) {
-        (Some(x), Some(y)) => x < width && y < width && !in_finder(x, y, width),
+        (Some(x), Some(y)) => x < width && y < width && !code.in_eye(x, y),
         _ => false,
     }
 }

@@ -35,7 +35,7 @@ pub use outline::Outline;
 pub use paint::Artwork;
 pub use palette::{Palette, Rgb};
 
-use crate::render::{full_width, in_finder, CORNER, QUIET};
+use crate::render::{full_width, CORNER, QUIET};
 use crate::{Color, ModuleShape, QRCode, QrCode, QrError};
 use paint::{Form, Part};
 
@@ -85,6 +85,7 @@ pub struct Design {
 }
 
 /// Why there is no picture.
+#[non_exhaustive]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DesignError {
     /// The data does not fit a code.
@@ -94,6 +95,8 @@ pub enum DesignError {
     /// The text does not fit the letter b, which holds 18 characters or a web
     /// address of up to 27.
     LongText,
+    /// A Micro QR code has one eye, and a figure needs three.
+    Micro,
     /// The caption has more than 24 characters.
     LongCaption,
     /// The caption has a character that cannot be drawn.
@@ -110,6 +113,7 @@ impl core::fmt::Display for DesignError {
             DesignError::LongText => f.write_str(
                 "the b holds 18 characters, or a web address of up to 27: take a shorter one",
             ),
+            DesignError::Micro => f.write_str("a figure cannot be a Micro QR code"),
             DesignError::LongCaption => write!(f, "a caption has up to {LONGEST} characters"),
             DesignError::Letter(letter) => write!(f, "a caption cannot show {letter:?}"),
         }
@@ -155,12 +159,12 @@ fn module(shape: ModuleShape, (x, y): (usize, usize), colour: Rgb) -> Part {
     }
 }
 
-/// The three eyes: a dark square, a light one in it, a dark one in that.
+/// The eyes: a dark square, a light one in it, a dark one in that.
 #[allow(clippy::cast_precision_loss)] // below a thousand
 fn eyes(design: &Design, code: &QrCode, (left, top): (usize, usize)) -> Vec<Part> {
-    let (far, palette) = (code.width() - 7, &design.palette);
+    let palette = &design.palette;
     let mut parts = Vec::new();
-    for (x, y) in [(0, 0), (far, 0), (0, far)] {
+    for (x, y) in code.eyes() {
         for (inset, colour) in [(0, palette.eyes), (1, palette.paper), (2, palette.eyes)] {
             let side = (7 - 2 * inset) as f64;
             parts.push(Part {
@@ -215,12 +219,16 @@ impl QRCode {
     /// # Errors
     ///
     /// Returns a [`DesignError`] when the data does not fit a code, when the
-    /// colours are too close for a scanner, or when the caption is too long or
+    /// colours are too close for a scanner, when a figure is asked for from a
+    /// Micro QR code, or when the caption is too long or
     /// has a character that cannot be drawn.
     #[allow(clippy::cast_precision_loss)] // below a thousand
     pub fn designed(&self, design: &Design) -> Result<Artwork, DesignError> {
         if !design.palette.can_be_scanned() {
             return Err(DesignError::Contrast);
+        }
+        if self.wishes.micro && design.outline != Outline::None {
+            return Err(DesignError::Micro);
         }
         match design.outline {
             Outline::None => self.alone(design),
@@ -257,7 +265,7 @@ impl QRCode {
 /// The dark modules of a code at a place, without its eyes.
 fn dark_modules(code: &QrCode, (left, top): (usize, usize)) -> Vec<(usize, usize)> {
     let width = code.width();
-    let shown = |&(x, y): &(usize, usize)| code[(x, y)] == Color::Dark && !in_finder(x, y, width);
+    let shown = |&(x, y): &(usize, usize)| code[(x, y)] == Color::Dark && !code.in_eye(x, y);
     let all = (0..width * width).map(|i| (i % width, i / width));
     let moved = |(x, y)| (left + x, top + y);
     all.filter(shown).map(moved).collect()

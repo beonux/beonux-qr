@@ -65,14 +65,12 @@ pub(super) struct Grid {
 
 impl Grid {
     pub(super) fn new(version: u8, words: &[u8]) -> Self {
-        let width = width(version);
-        let mut grid = Grid {
-            width,
-            dark: vec![false; width * width],
-            fixed: vec![false; width * width],
-        };
+        let mut grid = Grid::empty(width(version));
+        let far = grid.width - 7;
         grid.timing();
-        grid.finders();
+        for (left, top) in [(0, 0), (far, 0), (0, far)] {
+            grid.finder(left, top);
+        }
         for (cx, cy) in small_squares(version) {
             grid.small_square(cx, cy);
         }
@@ -82,7 +80,15 @@ impl Grid {
         grid
     }
 
-    fn set(&mut self, x: usize, y: usize, dark: bool) {
+    pub(super) fn empty(width: usize) -> Self {
+        Grid {
+            width,
+            dark: vec![false; width * width],
+            fixed: vec![false; width * width],
+        }
+    }
+
+    pub(super) fn set(&mut self, x: usize, y: usize, dark: bool) {
         let i = y * self.width + x;
         self.dark[i] = dark;
         self.fixed[i] = true;
@@ -95,15 +101,12 @@ impl Grid {
         }
     }
 
-    /// The three large squares with the light line around them.
-    fn finders(&mut self) {
-        let far = self.width - 7;
-        for (left, top) in [(0, 0), (far, 0), (0, far)] {
-            for y in top.saturating_sub(1)..(top + 8).min(self.width) {
-                for x in left.saturating_sub(1)..(left + 8).min(self.width) {
-                    let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
-                    self.set(x, y, ring != 2 && ring != 4);
-                }
+    /// A large square with the light line around it.
+    pub(super) fn finder(&mut self, left: usize, top: usize) {
+        for y in top.saturating_sub(1)..(top + 8).min(self.width) {
+            for x in left.saturating_sub(1)..(left + 8).min(self.width) {
+                let ring = x.abs_diff(left + 3).max(y.abs_diff(top + 3));
+                self.set(x, y, ring != 2 && ring != 4);
             }
         }
     }
@@ -195,7 +198,7 @@ pub(super) fn path(width: usize) -> impl Iterator<Item = usize> {
 }
 
 /// `value` followed by `count` check bits: the rest after division by `poly`.
-fn checked(value: u32, count: u32, poly: u32) -> u32 {
+pub(super) fn checked(value: u32, count: u32, poly: u32) -> u32 {
     let rest = (0..count).fold(value, |rest, _| step(rest, count - 1, poly));
     value << count | rest
 }

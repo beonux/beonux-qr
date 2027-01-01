@@ -29,6 +29,7 @@ path = [
     "fuzz/.gitignore",
     "fuzz/corpus/**",
     "tests/fixtures/**",
+    "src/code/tables/**",
     "proofs/anneal/*.json",
     "proofs/lean-toolchain",
     "proofs/lakefile.toml",

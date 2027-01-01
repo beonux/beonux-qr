@@ -56,7 +56,7 @@ mod code;
 #[cfg(fuzzing)]
 #[doc(hidden)]
 pub use code::read;
-pub use code::{Color, EcLevel, QrCode, QrError};
+pub use code::{Color, EcLevel, QrCode, QrError, Wishes};
 
 /// The `macros` module contains functions for generating macros.
 pub mod macros;
@@ -109,6 +109,8 @@ pub struct QRCode {
     pub ec_level: EcLevel,
     /// Shape used for rendering individual QR modules.
     pub shape: ModuleShape,
+    /// What else the code should be like.
+    pub wishes: Wishes,
 }
 
 impl Default for QRCode {
@@ -118,6 +120,7 @@ impl Default for QRCode {
             encoding_format: "utf-8".to_string(),
             ec_level: EcLevel::M,
             shape: ModuleShape::Square,
+            wishes: Wishes::default(),
         }
     }
 }
@@ -139,6 +142,7 @@ impl QRCode {
             encoding_format: "utf-8".to_string(),
             ec_level: EcLevel::M,
             shape: ModuleShape::Square,
+            wishes: Wishes::default(),
         }
     }
 
@@ -151,6 +155,7 @@ impl QRCode {
             encoding_format: "utf-8".to_string(),
             ec_level: EcLevel::M,
             shape: ModuleShape::Square,
+            wishes: Wishes::default(),
         }
     }
 
@@ -162,6 +167,7 @@ impl QRCode {
             encoding_format: "utf-8".to_string(),
             ec_level: EcLevel::M,
             shape: ModuleShape::Square,
+            wishes: Wishes::default(),
         }
     }
 
@@ -199,13 +205,31 @@ impl QRCode {
         self
     }
 
+    /// Sets the [`Wishes`] for the code (builder pattern). The letter b of
+    /// Beonux has a size of its own and takes none.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use qrc::{QRCode, Wishes};
+    ///
+    /// let wishes = Wishes { micro: true, ..Wishes::default() };
+    /// let qr = QRCode::from_string("SHELF 12".to_string()).with_wishes(wishes);
+    /// assert_eq!(qr.to_qrcode().width(), 15);
+    /// ```
+    #[must_use]
+    pub fn with_wishes(mut self, wishes: Wishes) -> Self {
+        self.wishes = wishes;
+        self
+    }
+
     /// Tries to convert the `QRCode` data to a `QrCode` structure.
     ///
     /// # Errors
     ///
     /// Returns `QrError` if the data is too long or otherwise invalid.
     pub fn try_to_qrcode(&self) -> Result<QrCode, QrError> {
-        QrCode::new(&self.data, self.ec_level)
+        QrCode::with(&self.data, self.ec_level, &self.wishes)
     }
 
     /// Converts the `QRCode` data to a `QrCode` structure.
@@ -306,6 +330,7 @@ impl QRCode {
             encoding_format: format.to_string(),
             ec_level: self.ec_level,
             shape: self.shape,
+            wishes: self.wishes,
         })
     }
 

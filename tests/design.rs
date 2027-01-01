@@ -354,3 +354,40 @@ fn the_letter_b_takes_an_address_and_refuses_what_is_too_long() {
         assert!(error.to_string().contains("18 characters"));
     }
 }
+
+#[test]
+fn a_micro_code_has_one_eye_and_is_no_figure() {
+    let wishes = qrc::Wishes {
+        micro: true,
+        ..qrc::Wishes::default()
+    };
+    let code = QRCode::from_string("12345".to_string()).with_wishes(wishes);
+    let modules = code.to_qrcode();
+    let (side, pixels) = (modules.width() as u32, 10);
+    let picture = code.designed(&Design::default()).unwrap();
+    let image = picture.to_image((side + 12) * pixels);
+    for shape in [ModuleShape::Square, ModuleShape::Diamond] {
+        let drawn = code.clone().with_shape(shape).to_png((side + 8) * pixels);
+        for (x, y) in (0..side).flat_map(|y| (0..side).map(move |x| (x, y))) {
+            let dark = modules[(x as usize, y as usize)] == qrc::Color::Dark;
+            let middle = |border| ((x + border) * pixels + 5, (y + border) * pixels + 5);
+            let (a, b) = (middle(6), middle(4));
+            assert_eq!(image.get_pixel(a.0, a.1).0[0] < 128, dark, "{x} {y}");
+            assert_eq!(drawn.get_pixel(b.0, b.1).0[0] < 128, dark, "{x} {y}");
+        }
+    }
+    for (_, outline) in Outline::ALL
+        .into_iter()
+        .filter(|(_, o)| *o != Outline::None)
+    {
+        let design = Design {
+            outline,
+            ..Design::default()
+        };
+        assert_eq!(code.designed(&design), Err(DesignError::Micro));
+    }
+    assert_eq!(
+        DesignError::Micro.to_string(),
+        "a figure cannot be a Micro QR code"
+    );
+}

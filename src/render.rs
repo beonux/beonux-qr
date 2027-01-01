@@ -48,13 +48,6 @@ impl ModuleShape {
 /// Radius of a rounded square's corners, in modules.
 pub(crate) const CORNER: f64 = 0.3;
 
-/// Whether (`x`, `y`) lies in one of the three finder patterns.
-pub(crate) fn in_finder(x: usize, y: usize, width: usize) -> bool {
-    let (left, right) = (x < 7, x + 7 >= width);
-    let (top, bottom) = (y < 7, y + 7 >= width);
-    (top && (left || right)) || (bottom && left)
-}
-
 /// Modules along one side with the quiet zone.
 pub(crate) fn full_width(code: &QrCode) -> usize {
     code.width() + 2 * QUIET
@@ -88,7 +81,7 @@ pub(crate) fn draw(code: &QrCode, (width, height): (u32, u32), shape: ModuleShap
         let (Some(mx), Some(my)) = (mx, my) else {
             return false;
         };
-        code[(mx, my)] == Color::Dark && (shape.covers(u, v) || in_finder(mx, my, code.width()))
+        code[(mx, my)] == Color::Dark && (shape.covers(u, v) || code.in_eye(mx, my))
     };
     ImageBuffer::from_fn(
         width,

@@ -8,7 +8,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-use qrc::{Color, EcLevel, QrCode};
+use qrc::{Color, EcLevel, QrCode, Wishes};
 
 /// The FNV-1a sum of the modules, row by row.
 fn sum(code: &QrCode) -> u32 {
@@ -19,6 +19,63 @@ fn sum(code: &QrCode) -> u32 {
     })
 }
 
+fn level(name: &str) -> EcLevel {
+    match name {
+        "L" => EcLevel::L,
+        "M" => EcLevel::M,
+        "Q" => EcLevel::Q,
+        _ => EcLevel::H,
+    }
+}
+
+/// The letters that the Japanese texts of the outside codes repeat.
+const JAPANESE: &str = "点茗東京都渋谷区日本語";
+
+#[test]
+fn micro_codes_and_japanese_ones_equal_other_encoders() {
+    let lines = include_str!("fixtures/others.txt").lines();
+    let mut compared = 0;
+    for line in lines.filter(|l| !l.starts_with('#')) {
+        let words: Vec<&str> = line.split(' ').collect();
+        let micro = words[0] == "micro";
+        let text = match words[3].parse() {
+            Ok(letters) if !micro => JAPANESE.chars().cycle().take(letters).collect(),
+            _ => words[3].to_string(),
+        };
+        let wishes = Wishes {
+            least_version: words[1].parse().unwrap(),
+            kanji: true,
+            micro,
+            ..Wishes::default()
+        };
+        let made = |mask| {
+            let wishes = Wishes { mask, ..wishes };
+            QrCode::with(text.as_bytes(), level(words[2]), &wishes).unwrap()
+        };
+        for (mask, wanted) in (0..if micro { 4 } else { 8 }).zip(&words[4..]) {
+            let code = made(Some(mask));
+            assert_eq!(
+                (code.version(), code.is_micro()),
+                (wishes.least_version, micro)
+            );
+            assert_eq!(
+                format!("{:08x}", sum(&code)),
+                *wanted,
+                "mask {mask} of {line}"
+            );
+            compared += 1;
+        }
+        if micro {
+            assert_eq!(
+                made(None),
+                made(words[8].parse().ok()),
+                "the best mask of {line}"
+            );
+        }
+    }
+    assert_eq!(compared, 416);
+}
+
 #[test]
 fn every_version_and_level_equals_another_encoder() {
     let lines = include_str!("fixtures/reference.txt").lines();
@@ -27,12 +84,7 @@ fn every_version_and_level_equals_another_encoder() {
         let words: Vec<&str> = line.split(' ').collect();
         let version: usize = words[0].parse().unwrap();
         let most = words[2].parse().unwrap();
-        let level = match words[1] {
-            "L" => EcLevel::L,
-            "M" => EcLevel::M,
-            "Q" => EcLevel::Q,
-            _ => EcLevel::H,
-        };
+        let level = level(words[1]);
         let data: Vec<u8> = (b'a'..=b'z').cycle().take(most).collect();
         let code = QrCode::new(&data, level).unwrap();
         assert_eq!(code.width(), 17 + 4 * version, "{line}");

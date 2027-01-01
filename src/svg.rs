@@ -3,7 +3,7 @@
 
 //! From modules to an SVG picture, one unit for each module.
 
-use crate::render::{full_width, in_finder, CORNER, QUIET};
+use crate::render::{full_width, CORNER, QUIET};
 use crate::{Color, ModuleShape, QRCode, QrCode};
 use std::fmt::Write as _;
 
@@ -50,7 +50,7 @@ fn shaped(code: &QrCode, shape: ModuleShape) -> String {
     let width = code.width();
     (0..width * width)
         .map(|i| (i % width, i / width))
-        .filter(|&(x, y)| code[(x, y)] == Color::Dark && !in_finder(x, y, width))
+        .filter(|&(x, y)| code[(x, y)] == Color::Dark && !code.in_eye(x, y))
         .map(|(x, y)| module(shape, x + QUIET, y + QUIET))
         .collect()
 }
@@ -77,7 +77,7 @@ impl QRCode {
         let (path, rest) = if self.shape == ModuleShape::Square {
             (squares(&code, |_, _| true), String::new())
         } else {
-            let finder = |x, y| in_finder(x, y, code.width());
+            let finder = |x, y| code.in_eye(x, y);
             (squares(&code, finder), shaped(&code, self.shape))
         };
         format!(
