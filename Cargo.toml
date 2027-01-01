@@ -25,6 +25,7 @@ include = [
     "/proofs/QrcProofs/Field.lean",
     "/proofs/QrcProofs/Checks.lean",
     "/proofs/QrcProofs/Codes.lean",
+    "/proofs/QrcProofs/Masks.lean",
     "/README.md",
     "/src/**",
     "/tests/**",
@@ -209,3 +210,28 @@ path = "examples/scavenger_hunt.rs"
 [[example]]
 name = "art_qr"
 path = "examples/art_qr.rs"
+
+[[example]]
+name = "kinds"
+path = "examples/kinds.rs"
+
+[[example]]
+name = "logo"
+path = "examples/logo.rs"
+
+[[example]]
+name = "one_time_password"
+path = "examples/one_time_password.rs"
+
+[[example]]
+name = "print_files"
+path = "examples/print_files.rs"
+
+[[example]]
+name = "transfer"
+path = "examples/transfer.rs"
+
+[[example]]
+name = "browser"
+path = "examples/browser.rs"
+required-features = ["wasm"]

@@ -32,15 +32,17 @@ fn drawn(code: &QRCode, design: &Design) -> Result<String, Box<dyn Error>> {
     Ok(code.designed(design)?.to_svg(600))
 }
 
-fn address() -> QRCode {
-    QRCode::from_string(ADDRESS.to_string())
+/// The address with the number of the entry behind it: an iPhone shows no link
+/// for an address that it has just shown, so that no two may be the same.
+fn address(number: usize) -> QRCode {
+    QRCode::from_string(format!("{ADDRESS}/?{number}"))
 }
 
 /// The same address, at three sizes, in every shape and with a logo.
 fn plain() -> Result<Vec<Entry>, Box<dyn Error>> {
     let mut all = Vec::new();
     for wide in [10, 15, 20] {
-        let svg = drawn(&address(), &Design::default())?;
+        let svg = drawn(&address(all.len() + 1), &Design::default())?;
         let what = format!("Squares, {wide} mm");
         all.push((what, wide, svg));
     }
@@ -53,7 +55,11 @@ fn plain() -> Result<Vec<Entry>, Box<dyn Error>> {
             modules: Some(shape),
             ..Design::default()
         };
-        all.push((name.to_string(), 20, drawn(&address(), &design)?));
+        all.push((
+            name.to_string(),
+            20,
+            drawn(&address(all.len() + 1), &design)?,
+        ));
     }
     let blue = image::RgbaImage::from_pixel(64, 64, image::Rgba([0, 82, 204, 255]));
     let mut file = std::io::Cursor::new(Vec::new());
@@ -62,12 +68,20 @@ fn plain() -> Result<Vec<Entry>, Box<dyn Error>> {
         logo: Some(Logo::new(file.get_ref())?),
         ..Design::default()
     };
-    all.push(("With a logo".to_string(), 25, drawn(&address(), &logo)?));
+    all.push((
+        "With a logo".to_string(),
+        25,
+        drawn(&address(all.len() + 1), &logo)?,
+    ));
     let colour = Design {
         palette: Palette::of([0, 82, 204]),
         ..Design::default()
     };
-    all.push(("Blue on white".to_string(), 20, drawn(&address(), &colour)?));
+    all.push((
+        "Blue on white".to_string(),
+        20,
+        drawn(&address(all.len() + 1), &colour)?,
+    ));
     let entry = |(what, wide, svg)| Entry {
         what,
         does: "Opens beonux.com",
@@ -77,9 +91,10 @@ fn plain() -> Result<Vec<Entry>, Box<dyn Error>> {
     Ok(all.into_iter().map(entry).collect())
 }
 
-fn figures() -> Result<Vec<Entry>, Box<dyn Error>> {
+/// The figures. `before` entries stand above them.
+fn figures(before: usize) -> Result<Vec<Entry>, Box<dyn Error>> {
     let figures = Outline::ALL.iter().filter(|(name, _)| *name != "none");
-    let entry = |(name, outline): &(&str, Outline)| {
+    let entry = |(at, (name, outline)): (usize, &(&str, Outline))| {
         let design = Design {
             outline: *outline,
             ..Design::default()
@@ -88,10 +103,10 @@ fn figures() -> Result<Vec<Entry>, Box<dyn Error>> {
             what: format!("Figure: {name}"),
             does: "Opens beonux.com",
             wide: 45,
-            svg: drawn(&address(), &design)?,
+            svg: drawn(&address(before + at + 1), &design)?,
         })
     };
-    figures.map(entry).collect()
+    figures.enumerate().map(entry).collect()
 }
 
 fn payloads() -> Result<Vec<Entry>, Box<dyn Error>> {
@@ -214,7 +229,8 @@ figure { margin: 0 0 .75rem }
 p { margin: 0 }
 label { display: inline-block; padding: .6rem .8rem .6rem 0 }
 output { display: block; padding: 1rem; background: #f2f2f4; overflow-wrap: anywhere; user-select: all }
-@media print { label, .screen { display: none } ol { grid-template-columns: repeat(3, 1fr) } }
+@page { size: A4; margin: 15mm }
+@media print { label, .screen { display: none } body { margin: 0; padding: 0 } ol { grid-template-columns: 1fr 1fr; gap: 25mm 20mm } }
 </style>
 <h1>Codes for a phone</h1>
 <p>Open the camera of the phone, point it at one code after the other, and tick what happened. Stop where you like.</p>
@@ -236,7 +252,9 @@ document.addEventListener("change", () => {
 "#;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let all = [plain()?, figures()?, payloads()?, rare()?];
+    let plain = plain()?;
+    let figures = figures(plain.len())?;
+    let all = [plain, figures, payloads()?, rare()?];
     let mut page = HEAD.to_string();
     for (at, entry) in all.into_iter().flatten().enumerate() {
         let (

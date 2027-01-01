@@ -112,7 +112,8 @@ jobs:
         run: cargo test --all-features
 
   # The same command as on a developer's machine: format, lint, tests with
-  # the stored fuzz inputs, documentation, licences, complexity, packages.
+  # the stored fuzz inputs, documentation (cargo doc), licences and known
+  # faults of packages (cargo deny), complexity, packages.
   gate:
     name: make check
     runs-on: ubuntu-latest
@@ -130,6 +131,18 @@ jobs:
       - run: make check
       - run: make wasm
       - run: make verify-install
+
+  # Every public function has an example, and every example runs to its end.
+  examples:
+    name: make examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: make examples
 
   # Codes of every kind, read by a reader that is not ours.
   readers:

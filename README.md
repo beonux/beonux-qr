@@ -7,7 +7,7 @@
 <h1 align="center">QRC</h1>
 
 <p align="center">
-  Text in, QR code out: PNG, JPEG, GIF, SVG, PDF, EPS or your terminal. A Rust library and a program, with zero <code>unsafe</code> code.
+  Text in, QR code out: PNG, JPEG, GIF, SVG, PDF, EPS or your terminal. A Rust library and a program, with no unsafe code.
 </p>
 
 <p align="center">
@@ -34,9 +34,9 @@
 - [Requirements](#requirements): toolchain floor, platforms
 - [Quick Start](#quick-start): a code in four lines
 
-**The beonux-qr ecosystem**
+**The QRC ecosystem**
 
-- [The beonux-qr ecosystem](#the-beonux-qr-ecosystem): the repositories around this one
+- [The QRC ecosystem](#the-qrc-ecosystem): the repositories around this one
 
 **Library reference**
 
@@ -122,7 +122,7 @@ Every picture has the light border of four modules that scanners need, inside th
 
 ---
 
-## The beonux-qr ecosystem
+## The QRC ecosystem
 
 Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, or read the [USB guide](https://github.com/beonux/beonux-core/blob/main/docs/LIVE-ISO.md) to try it on your computer.
 
@@ -224,15 +224,24 @@ Median of 31 rounds of 8 ms each, single thread, on an Apple M1 Pro with macOS 2
 
 | Scenario | Result |
 | :--- | ---: |
-| Encode 20 bytes | 26 µs |
+| Encode 20 bytes | 22 µs |
 | Encode 300 bytes | 107 µs |
-| Encode 2,900 bytes | 0.93 ms |
+| Encode 2,900 bytes | 923 µs |
 | Encode 7,000 digits | 1.6 ms |
-| Draw SVG | 71 µs |
+| Encode Kanji, 168 bytes | 49 µs |
+| Encode a Micro QR code | 6.0 µs |
+| Split 1,000 bytes into several codes | 1.5 ms |
+| Draw SVG | 69 µs |
 | Draw PNG, 512 pixels | 2.0 ms |
-| Draw JPEG, 512 pixels | 4.6 ms |
-| Draw GIF, 512 pixels | 4.9 ms |
-| Draw on the terminal | 52 µs |
+| Draw JPEG, 512 pixels | 4.3 ms |
+| Draw GIF, 512 pixels | 4.7 ms |
+| Draw on the terminal | 48 µs |
+| Lay out a design, heart | 281 µs |
+| Lay out the b of Beonux | 11.0 ms |
+| Lay out a design with a logo | 104 µs |
+| Write a design as PDF | 3.0 ms |
+| Write a design as EPS | 244 µs |
+| A SEPA transfer, text and code | 34 µs |
 
 Run `make bench` for your own computer. The code is in [`benches/qrc.rs`](benches/qrc.rs).
 
@@ -338,7 +347,7 @@ let codes = QrCode::split(&[b'a'; 500], EcLevel::M, 10).expect("at most 16");
 assert!(codes.len() > 1);
 ```
 
-ZXing reads both. The camera of an iPhone read the two parts but not the Micro QR code: try yours first.
+ZXing reads both. The camera of an iPhone read the two parts but not the Micro QR code, from a screen and from paper: try yours first.
 
 ### Payloads
 
@@ -410,13 +419,17 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 | Example | Shows |
 | :--- | :--- |
 | `basic` | Codes from bytes, strings and vectors |
+| `kinds` | Every version, level and mask, Micro QR, Kanji, one text in several codes |
 | `formats` | PNG, JPEG, GIF and SVG |
+| `print_files` | PDF, EPS and a PNG, as wide as you say in millimetres |
 | `colorize` | A colour of your own |
 | `resize` | Sizes for print, web and icons |
 | `watermark`, `overlay` | A picture in the corner, a logo in the centre |
 | `batch`, `combine` | Many codes; several in one picture |
 | `compress`, `encoding` | Compressed data; the encoding setting |
 | `gallery` | Every figure and every palette |
+| `logo` | A logo that is counted against the error correction |
+| `browser` | What a web page calls; needs `--features wasm` |
 | `camera_sheet` | A page with 27 codes to try a phone on |
 | `campaign` | Posters with a caption: an app, a try-on, a playlist, a discount |
 | `product_label` | A code for the till and the shopper, with batch and last day |
@@ -427,6 +440,8 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 | `multilingual` | One text of several languages |
 | `macros` | All macros |
 | `vcard`, `wifi`, `mecard`, `emvco` | One payload each |
+| `transfer` | A transfer in euro, with a mistyped account refused |
+| `one_time_password` | An account for an authenticator app |
 | `business_card` | A contact with a logo |
 | `control_image`, `art_qr` | A code mixed into a picture |
 
@@ -449,6 +464,7 @@ make coverage   # every line, function and region is reached by a test
 make proofs     # the Lean proofs
 make anneal     # the Anneal proof about the Rust code
 make fuzz       # the five fuzz targets, one minute each (nightly)
+make examples   # every example is started; every public function has one
 make readers    # codes of every kind, read by a reader that is not ours
 make bench      # how long each step takes and the most memory, with limits
 make wasm       # the module for browsers
@@ -464,7 +480,7 @@ All of them but `make fuzz` run in CI for every pull request. See [`CONTRIBUTING
 - **No `unsafe` code.** `#![forbid(unsafe_code)]` holds for the whole crate.
 - **Two direct dependencies**: `image`, with only four of its formats, and `miniz_oxide`. A count of all packages in the lock file is kept, and CI fails when it grows.
 - **Read back.** Tests read codes of every version and level with a reader of their own, and a fuzz target does the same with random data. `make readers` draws 252 codes, damages each in five ways and reads them with [`rqrr`](https://crates.io/crates/rqrr), which somebody else wrote.
-- **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. [Anneal](https://github.com/google/anneal) proves one function as the compiler sees it: `step`, the arithmetic behind every check bit, is right for every polynomial and never panics. The drawing, the masks and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
+- **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code, Micro QR included, divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, each mask begins again after twelve modules, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. [Anneal](https://github.com/google/anneal) proves one function as the compiler sees it: `step`, the arithmetic behind every check bit, is right for every polynomial and never panics. The drawing, the choice of the mask and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
 
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 

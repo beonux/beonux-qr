@@ -6,6 +6,7 @@
 # make install   put the program, its manual page and the licences under DESTDIR
 # make generated writes the completions and the manual page's options again
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
+# make examples  every example is started, and every public function has one
 # make readers   codes of every kind, read by a reader that is not ours
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes and the most memory, each with a limit
@@ -14,7 +15,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers examples
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -98,6 +99,7 @@ names:
 	python3 -I scripts/check_spelling.py
 	python3 -I scripts/check_form.py
 	python3 -I scripts/check_plan.py
+	python3 -I scripts/check_examples.py
 	python3 -B -m unittest discover -q -s tests
 	python3 -I scripts/check_versions.py --readme ""
 
@@ -113,6 +115,9 @@ fuzz:
 		cargo +nightly fuzz run $$target fuzz/found/$$target fuzz/corpus/$$target -- \
 			-max_total_time=60 -max_len=4000 || exit 1; \
 	done
+
+examples:
+	python3 -I scripts/check_examples.py --run
 
 readers:
 	cargo run --quiet --release --locked --manifest-path readers/Cargo.toml
