@@ -36,6 +36,9 @@ const KINDS: [Kind; 7] = [
 /// The four masks, by their numbers among the eight of the large codes.
 const MASKS: [u32; 4] = [1, 4, 6, 7];
 
+/// What lies over the format, so that it is never all light.
+pub(super) const MASK: u32 = 0x4445;
+
 impl Kind {
     fn size(&self) -> usize {
         MICRO + usize::from(self.version)
@@ -91,7 +94,7 @@ impl Kind {
 
     /// Kind and mask, once, around the eye.
     fn format(&self, grid: &mut Grid, mask: usize) {
-        let bits = super::place::checked(self.number << 2 | mask as u32, 10, 0x537) ^ 0x4445;
+        let bits = super::place::checked(self.number << 2 | mask as u32, 10, 0x537) ^ MASK;
         for i in 0..8 {
             grid.set(8, i + 1, bits >> i & 1 == 1);
             grid.set(i + 1, 8, bits >> (14 - i) & 1 == 1);
@@ -172,6 +175,12 @@ pub(super) fn encode(text: &Text<'_>, level: EcLevel, wishes: &Wishes) -> Result
     let first = kind.masked(&grid, masks.start);
     let dark = masks.skip(1).fold(first, better);
     Ok((kind.version, kind.level, dark))
+}
+
+/// How many codewords each kind has for its error correction.
+#[cfg(test)]
+pub(super) fn check_words() -> impl Iterator<Item = usize> {
+    KINDS.iter().map(|kind| kind.checks)
 }
 
 #[cfg(test)]

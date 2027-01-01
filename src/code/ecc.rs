@@ -238,16 +238,17 @@ mod tests {
         assert_eq!(written("logs"), table(&FIELD.1));
     }
 
-    /// And about these generators, one line each, from degree 7 to 30.
+    /// And about these generators, one line each, from degree 5 to 30.
     #[test]
     fn the_proofs_speak_of_these_generators() {
         let lean = proof("Checks");
         let (_, list) = lean.split_once("def generators").unwrap();
         let (_, list) = list.split_once(":= [\n").unwrap();
         let (list, _) = list.split_once("\n]").unwrap();
-        let ours: Vec<String> = (7..=30).map(|d| format!("  {:?}", generator(d))).collect();
+        let ours: Vec<String> = (5..=30).map(|d| format!("  {:?}", generator(d))).collect();
         assert_eq!(list, ours.join(",\n"));
-        let used = WORDS.as_flattened();
-        assert!(used.iter().all(|words| (7..=30).contains(words)));
+        let large = WORDS.as_flattened().iter().map(|words| usize::from(*words));
+        let mut used = large.chain(crate::code::micro::check_words());
+        assert!(used.all(|words| (5..=30).contains(&words)));
     }
 }

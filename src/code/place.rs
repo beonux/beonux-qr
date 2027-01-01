@@ -238,6 +238,8 @@ mod tests {
         let versions: Vec<u32> = (7..=40).map(|v| checked(v, 12, 0x1F25)).collect();
         assert_eq!(written("formats"), formats);
         assert_eq!(written("versions"), versions);
+        let micro = format!("(0x5412 ^^^ 0x{:04X})", crate::code::micro::MASK);
+        assert!(lean.contains(&micro), "the mask of Micro QR codes");
     }
 
     #[test]

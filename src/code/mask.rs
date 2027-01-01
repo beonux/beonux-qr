@@ -295,6 +295,28 @@ mod tests {
         }
     }
 
+    /// The proofs in Lean are about these masks, one number for each row.
+    #[test]
+    fn the_proofs_speak_of_these_masks() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/proofs/QrcProofs/Masks.lean");
+        let lean = std::fs::read_to_string(path).unwrap();
+        let (_, list) = lean.split_once("def firstTurns : List Nat := [").unwrap();
+        let (list, _) = list.split_once(']').unwrap();
+        let ours = (0..96).map(|i| {
+            (0..12)
+                .map(|x| u32::from(turns(i / 12, x, i as usize % 12)) << x)
+                .sum()
+        });
+        let ours: Vec<u32> = ours.collect();
+        let number = |n: &str| u32::from_str_radix(n.trim().trim_start_matches("0x"), 16);
+        assert_eq!(
+            list.split(',')
+                .map(|n| number(n).unwrap())
+                .collect::<Vec<_>>(),
+            ours
+        );
+    }
+
     #[test]
     fn runs_cost_from_five_on() {
         assert_eq!(of("####.####.####"), 0);
