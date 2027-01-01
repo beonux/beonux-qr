@@ -20,6 +20,10 @@
   <a href="https://www.bestpractices.dev/projects/19059"><img src="https://img.shields.io/cii/percentage/19059?style=for-the-badge&amp;label=OpenSSF%20Best%20Practices&amp;logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
 </p>
 
+<p align="center">
+  <img src="https://cloudcdn.pro/qrc/v1/images/demo-0.0.9.gif" alt="A terminal: qrc draws a web address as a QR code, writes a heart-shaped code to an SVG file, and draws the code of a guest Wi-Fi network" width="100%" />
+</p>
+
 ---
 
 ## Contents
@@ -65,8 +69,6 @@ cargo add qrc
 ```
 
 ### As a program, from 0.0.9 on
-
-Version 0.0.8 on crates.io is the library alone. Until 0.0.9 is there, build the program from source.
 
 ```bash
 cargo install qrc

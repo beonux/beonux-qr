@@ -51,5 +51,5 @@ python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/
 %{_datadir}/zsh/site-functions/_qrc
 
 %changelog
-* Thu Dec 31 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.9-1
-- First package. It is not released yet.
+* Fri Jan 01 2027 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.9-1
+- First package.

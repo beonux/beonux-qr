@@ -2,7 +2,7 @@
 
 # Packaging QRC
 
-For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. That version is not released yet; the addresses below are those that it will have. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Debian, Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
+For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Debian, Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
 
 ## What you take
 
