@@ -5,7 +5,8 @@
 
 /// The figure that the code is. It is solid ink, and the code flows through it
 /// as light modules; around the code they go on up to the edge, and mean
-/// nothing there. The eyes are round, whatever [`Eyes`](super::Eyes) says.
+/// nothing there. The eyes are round inside, whatever [`Eyes`](super::Eyes)
+/// says.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Outline {
     /// The code alone.
@@ -22,8 +23,8 @@ pub enum Outline {
     /// A speech bubble.
     Bubble,
     /// The letter b of Beonux. It is the code itself: its strokes are the
-    /// modules, and its hole is empty. It holds 18 characters, or a web address
-    /// of up to 27, whose host it writes in capitals; its error correction is
+    /// modules, and its hole is empty. It holds 21 characters, or 30 in
+    /// a web address without a path, whose host it writes in capitals; its error correction is
     /// always [`EcLevel::L`](crate::EcLevel::L). The name and the mark belong
     /// to Beonux: use it for Beonux only.
     Beonux,

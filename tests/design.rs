@@ -308,20 +308,21 @@ fn the_letter_b_is_a_code_with_an_empty_hole() {
         for (_, eyes) in Eyes::ALL {
             let code = QRCode::from_string("https://beonux.com".into());
             let (side, dark) = bowl(&code, eyes, shape);
-            assert_eq!((side, dark.len()), (37, 37 * 37));
-            let empty = (12..25).all(|y| (7..30).all(|x| !dark[y * side + x]));
+            assert_eq!((side, dark.len()), (33, 33 * 33));
+            let empty = (12..21).all(|y| (8..25).all(|x| !dark[y * side + x]));
             assert!(empty, "{shape:?}");
             // Upside down: the corner without an eye is below the stem. A line
             // through the middle of an eye is 1, 1, 3, 1 and 1 modules long.
             let line = [true, false, true, true, true, false, true];
-            for (left, top, eye) in [(30, 0, true), (0, 30, true), (30, 30, true), (0, 0, false)] {
+            for (left, top, eye) in [(26, 0, true), (0, 26, true), (26, 26, true), (0, 0, false)] {
                 let across = (0..7).map(|i| dark[(top + 3) * side + left + i]);
                 let down = (0..7).map(|i| dark[(top + i) * side + left + 3]);
                 assert_eq!(across.eq(line) && down.eq(line), eye, "{left}, {top}");
             }
-            // The three outer corners are round, as in the mark.
+            // The outer corners of the eyes are there. With round ones, as in the
+            // mark, neither `rqrr` nor an iPhone found the code.
             for corner in [side - 1, side * (side - 1), side * side - 1] {
-                assert!(!dark[corner]);
+                assert!(dark[corner]);
             }
         }
     }
@@ -337,21 +338,23 @@ fn the_letter_b_takes_an_address_and_refuses_what_is_too_long() {
     let drawn = |text: &str| QRCode::from_string(text.to_string()).designed(&design);
     for text in [
         "",
-        "18 characters long",
+        "21 letters, no longer",
+        "https://a-shop.beonux.example",
         "https://qr.beonux.com",
         "https://beonux.com/app",
     ] {
         assert!(drawn(text).is_ok(), "{text}");
     }
     for text in [
-        "just over 18 letters",
+        "just over 21 letters..",
+        "https://our-shops.beonux.example",
         "ftp://files.beonux.com",
         "https://name@beonux.com",
         "https://beonux.com/a/long/path/to/a/page",
     ] {
         let error = drawn(text).unwrap_err();
         assert_eq!(error, DesignError::LongText, "{text}");
-        assert!(error.to_string().contains("18 characters"));
+        assert!(error.to_string().contains("21 characters"));
     }
 }
 

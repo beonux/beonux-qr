@@ -22,6 +22,10 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
   it goes on to compile.
 - **Breaking: `DesignError` and `QrError` have more cases**, and `DesignError` may gain others. Give a `match` an arm for the rest.
 - **Breaking: `QRCode` has the field `wishes`.** Nothing changes for code that uses `QRCode::new` or `from_string`.
+- **The b of Beonux is drawn anew**, with bolder strokes and a smaller hole. An iPhone did not read the old one, and reads the new one 4 of
+  4 times. It now holds 21 characters instead of 18, or 30 in a web address without a path.
+- **All figures have wider lines, and eyes with outer corners.** Strict scanners look for these corners: `rqrr` read none of the figures
+  before, and now reads all of them.
 - The eight masks are scored 64 modules at a time. Every code stays the same, and 1,200 bytes take 0.3 ms instead of 1.4 ms on an
   Apple M1 Pro.
 
@@ -42,9 +46,10 @@ While the crate is pre-1.0, minor breaking changes may land in patch releases.
   `--micro`, and `--print`, which writes the completions and the manual page.
 - Completions for PowerShell, and recipes for Homebrew and Red Hat Enterprise Linux. The archives of a release hold the manual page and the
   completions.
-- `make readers` draws 216 codes, damages them and reads them with a reader that somebody else wrote. CI fails when it reads fewer than
+- `make readers` draws 252 codes, damages them and reads them with a reader that somebody else wrote. CI fails when it reads fewer than
   before.
-- `docs/CAMERAS.md` and the example `camera_sheet`: a page with 27 codes to try a phone on.
+- `docs/CAMERAS.md` and the example `camera_sheet`: a page with 27 codes to try a phone on, and what an iPhone
+  made of each.
 
 ### Fixed
 

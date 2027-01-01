@@ -10,7 +10,7 @@
 #![warn(missing_docs)]
 
 use image::{imageops, DynamicImage, GrayImage, ImageFormat, Luma, Rgba, RgbaImage};
-use qrc::design::{Design, Eyes, Logo, Palette};
+use qrc::design::{Design, Eyes, Logo, Outline, Palette};
 use qrc::{EcLevel, ModuleShape, QRCode, Wishes};
 use std::io::Cursor;
 use std::process::ExitCode;
@@ -22,6 +22,16 @@ const TEXTS: [&str; 3] = [
     "https://beonux.com/download",
     "WIFI:T:WPA;S:Cafe Beonux;P:correct-horse-9281;;",
     "https://id.gs1.org/01/09506000134352/10/ABC123?17=271231",
+];
+
+/// Texts that fit in the b of Beonux, whose level is always L.
+const SHORT: [&str; 6] = [
+    "https://beonux.com",
+    "https://beonux.com/qr",
+    "https://qr.beonux.com",
+    "https://docs.beonux.com",
+    "https://beonux.com/app",
+    "Meet Beonux",
 ];
 
 /// What a picture goes through on its way to the reader.
@@ -93,6 +103,7 @@ fn read(picture: &GrayImage) -> Option<String> {
 struct Kind {
     name: &'static str,
     designs: Vec<Design>,
+    codes: Vec<(&'static str, EcLevel)>,
     wishes: Wishes,
     floors: [usize; HARMS.len()],
 }
@@ -115,18 +126,31 @@ fn shaped(shape: ModuleShape) -> Vec<Design> {
     [Eyes::Square, Eyes::Rounded].map(design).to_vec()
 }
 
+fn figure(outline: Outline) -> Design {
+    Design {
+        outline,
+        ..Design::default()
+    }
+}
+
+fn coloured(palette: Palette) -> Design {
+    Design {
+        palette,
+        ..Design::default()
+    }
+}
+
 fn kinds() -> Vec<Kind> {
+    let levels = [EcLevel::L, EcLevel::H];
+    let codes = TEXTS.map(|text| levels.map(|level| (text, level))).concat();
     let kind = |name, designs, floors| Kind {
         name,
         designs,
+        codes: codes.clone(),
         wishes: Wishes::default(),
         floors,
     };
     let colours = Palette::names().filter_map(Palette::named);
-    let coloured = colours.map(|palette| Design {
-        palette,
-        ..Design::default()
-    });
     let logos = [ModuleShape::Square, ModuleShape::Circle].map(|shape| Design {
         logo: Some(logo()),
         modules: Some(shape),
@@ -138,6 +162,11 @@ fn kinds() -> Vec<Kind> {
         [12, 12, 12, 12, 12, 0],
     );
     large.wishes.least_version = 7;
+    let figures = Outline::ALL.map(|(_, outline)| outline).into_iter();
+    let figures = figures.filter(|outline| !matches!(outline, Outline::None | Outline::Beonux));
+    let figures = figures.map(figure).collect();
+    let mut letter = kind("the b", vec![figure(Outline::Beonux)], [6, 6, 6, 6, 1, 6]);
+    letter.codes = SHORT.map(|text| (text, EcLevel::L)).to_vec();
     vec![
         kind(
             "square",
@@ -161,11 +190,13 @@ fn kinds() -> Vec<Kind> {
         ),
         kind(
             "every palette",
-            coloured.collect(),
+            colours.map(coloured).collect(),
             [144, 144, 144, 144, 4, 96],
         ),
         kind("with a logo", logos.to_vec(), [12, 12, 12, 12, 12, 6]),
         large,
+        kind("five figures", figures, [30; 6]),
+        letter,
     ]
 }
 
@@ -179,14 +210,11 @@ impl Kind {
             let picture = code.designed(design).expect("a short text").to_image(SIZE);
             (DynamicImage::from(picture).to_luma8(), text)
         };
-        let levels = [EcLevel::L, EcLevel::H];
-        let codes = TEXTS
-            .iter()
-            .flat_map(|text| levels.map(|level| (*text, level)));
-        let codes: Vec<_> = codes.collect();
-        let all = self.designs.iter();
-        all.flat_map(|design| codes.iter().map(|(text, level)| draw(design, text, *level)))
-            .collect()
+        let all = self.designs.iter().flat_map(|design| {
+            let codes = self.codes.iter();
+            codes.map(|(text, level)| draw(design, text, *level))
+        });
+        all.collect()
     }
 
     /// How many were read after each harm, and of how many.
@@ -194,7 +222,8 @@ impl Kind {
         let pictures = self.pictures();
         let count = HARMS.map(|(_, harm)| {
             let right = |(picture, text): &&(GrayImage, &str)| {
-                read(&harm(picture)).as_deref() == Some(*text)
+                // The b may write the host of an address in capitals.
+                read(&harm(picture)).is_some_and(|read| read.eq_ignore_ascii_case(text))
             };
             pictures.iter().filter(right).count()
         });

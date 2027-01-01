@@ -309,10 +309,10 @@ pub const OPTIONS: [Opt; 18] = [
         what: "The figure that the code becomes",
         more: &[
             "The figure that the code becomes.",
-            "Its eyes are round and it has no light border, so a strict scanner may not read it.",
+            "It has no light border of four modules, so a strict scanner may not read it.",
             "The code stands in it whole; the small squares around it mean nothing.",
             "The letter b is the code itself, with an empty hole.",
-            "It holds 18 characters, or a web address of up to 27, at the level L.",
+            "It holds 21 characters, or 30 in a web address without a path, at the level L.",
             "It is the mark of Beonux, and for Beonux only.",
         ],
         set: |o, v| choose("--outline", v, &Outline::ALL).map(|f| o.design().outline = f),

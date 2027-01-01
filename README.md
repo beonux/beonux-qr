@@ -306,9 +306,9 @@ assert!(label.to_pdf(30.0).expect("1 to 5000 mm").starts_with(b"%PDF"));
 assert!(label.to_eps(30.0).expect("1 to 5000 mm").starts_with(b"%!PS"));
 ```
 
-A figure is the code: solid ink with the light modules flowing through it, and every line and curve measured by the golden ratio. Around the code the modules go on to the edge and mean nothing. The hole in the b of Beonux is empty because the code says so, not because modules were taken away. That leaves room for 18 characters, or a web address of up to 27 (`beonux.com/app` with `https://`), whose host is written in capitals, at the level L.
+A figure is the code: solid ink with the light modules flowing through it, and every line and curve measured by the golden ratio. Around the code the modules go on to the edge and mean nothing. The hole in the b of Beonux is empty because the code says so, not because modules were taken away. That leaves room for 21 characters, or 30 in a web address without a path, whose host is written in capitals, at the level L.
 
-A figure trades some certainty for its looks. Its eyes are round, and it has no light border of four modules, which the standard asks for. Apple Vision and ZXing read almost every test picture, but a stricter reader may read none, and the b in colours wants a clean, straight scan ([the measurements](docs/adr/0004-designs-around-the-code.md)). Take a design without a figure where every scan counts.
+A figure trades some certainty for its looks. It has no light border of four modules, which the standard asks for, and its modules are smaller than in a code of the same size without a figure. The b in colours wants a clean, straight scan ([the measurements](docs/adr/0004-designs-around-the-code.md)). Take a design without a figure where every scan counts.
 
 ### Single modules
 
@@ -338,7 +338,7 @@ let codes = QrCode::split(&[b'a'; 500], EcLevel::M, 10).expect("at most 16");
 assert!(codes.len() > 1);
 ```
 
-ZXing reads both. Many phone cameras may not: try yours first.
+ZXing reads both. The camera of an iPhone read the two parts but not the Micro QR code: try yours first.
 
 ### Payloads
 
@@ -463,7 +463,7 @@ All of them but `make fuzz` run in CI for every pull request. See [`CONTRIBUTING
 
 - **No `unsafe` code.** `#![forbid(unsafe_code)]` holds for the whole crate.
 - **Two direct dependencies**: `image`, with only four of its formats, and `miniz_oxide`. A count of all packages in the lock file is kept, and CI fails when it grows.
-- **Read back.** Tests read codes of every version and level with a reader of their own, and a fuzz target does the same with random data. `make readers` draws 216 codes, damages each in five ways and reads them with [`rqrr`](https://crates.io/crates/rqrr), which somebody else wrote.
+- **Read back.** Tests read codes of every version and level with a reader of their own, and a fuzz target does the same with random data. `make readers` draws 252 codes, damages each in five ways and reads them with [`rqrr`](https://crates.io/crates/rqrr), which somebody else wrote.
 - **Proved in [Lean](https://lean-lang.org).** For all data: every block of a code divides evenly by the generator of its error correction, the length the library counts on is that of the cheapest split into modes, and three wrong bits never turn one format or version into another. Tests compare the tables in the proofs with those of the library. [Anneal](https://github.com/google/anneal) proves one function as the compiler sees it: `step`, the arithmetic behind every check bit, is right for every polynomial and never panics. The drawing, the masks and the order of the blocks are tested, not proved. [`proofs/`](proofs/) holds the proofs.
 
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).

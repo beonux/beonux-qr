@@ -14,8 +14,8 @@ pub enum DesignError {
     Code(QrError),
     /// The inks are not darker than the paper by 4.5 to 1.
     Contrast,
-    /// The text does not fit the letter b, which holds 18 characters or a web
-    /// address of up to 27.
+    /// The text does not fit the letter b, which holds 21 characters, or 30
+    /// in a web address without a path.
     LongText,
     /// A Micro QR code has one eye and little to spare: it cannot be a figure
     /// or carry a logo.
@@ -40,7 +40,7 @@ impl DesignError {
         match self {
             DesignError::Contrast => "the colours must be darker than the paper, by 4.5 to 1",
             DesignError::LongText => {
-                "the b holds 18 characters, or a web address of up to 27: take a shorter one"
+                "the b holds 21 characters, or 30 in a web address without a path: take a shorter one"
             }
             DesignError::Micro => "a Micro QR code has no room for a figure or a logo",
             DesignError::Logo => {
