@@ -128,6 +128,9 @@ pub(super) fn draw(code: &QRCode, design: &Design) -> Result<Artwork, DesignErro
         width: unit + 2.0 * margin,
         height: below + (room - 1.0).max(0.0),
         paper: palette.paper,
+        clear: design.transparent,
+        title: design.title(),
+        logo: None,
         parts: brush.parts,
     })
 }

@@ -24,19 +24,24 @@
 //! ```
 
 mod brush;
+mod error;
 mod figure;
 mod letter;
 mod letters;
+mod logo;
 mod outline;
 mod paint;
 mod palette;
+mod print;
 
+pub use error::DesignError;
+pub use logo::Logo;
 pub use outline::Outline;
 pub use paint::Artwork;
 pub use palette::{Palette, Rgb};
 
 use crate::render::{full_width, CORNER, QUIET};
-use crate::{Color, ModuleShape, QRCode, QrCode, QrError};
+use crate::{Color, ModuleShape, QRCode, QrCode};
 use paint::{Form, Part};
 
 /// The form of the three eyes, by which a scanner finds the code, when it has
@@ -82,45 +87,18 @@ pub struct Design {
     /// A line below, such as `Scan to play`: up to 24 letters, digits, spaces
     /// and `. , ! ? % & - ' / : +`. Empty for none.
     pub caption: String,
+    /// A picture in the middle, about a fifth as wide as the code, which gets
+    /// stronger or larger until it can do without what lies under it. Not in a
+    /// figure.
+    pub logo: Option<Logo>,
+    /// The paper is not painted, and what lies behind shows through. It has to
+    /// be as light as the paper of the palette: nothing can check that here. A
+    /// figure still paints the light modules in it.
+    pub transparent: bool,
+    /// What a screen reader says: never the text of the code. Empty for the
+    /// caption, or for `QR code` without one.
+    pub title: String,
 }
-
-/// Why there is no picture.
-#[non_exhaustive]
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DesignError {
-    /// The data does not fit a code.
-    Code(QrError),
-    /// The inks are not darker than the paper by 4.5 to 1.
-    Contrast,
-    /// The text does not fit the letter b, which holds 18 characters or a web
-    /// address of up to 27.
-    LongText,
-    /// A Micro QR code has one eye, and a figure needs three.
-    Micro,
-    /// The caption has more than 24 characters.
-    LongCaption,
-    /// The caption has a character that cannot be drawn.
-    Letter(char),
-}
-
-impl core::fmt::Display for DesignError {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            DesignError::Code(error) => error.fmt(f),
-            DesignError::Contrast => {
-                f.write_str("the colours must be darker than the paper, by 4.5 to 1")
-            }
-            DesignError::LongText => f.write_str(
-                "the b holds 18 characters, or a web address of up to 27: take a shorter one",
-            ),
-            DesignError::Micro => f.write_str("a figure cannot be a Micro QR code"),
-            DesignError::LongCaption => write!(f, "a caption has up to {LONGEST} characters"),
-            DesignError::Letter(letter) => write!(f, "a caption cannot show {letter:?}"),
-        }
-    }
-}
-
-impl std::error::Error for DesignError {}
 
 impl Design {
     /// The modules of a figure, for a code with this shape.
@@ -131,6 +109,15 @@ impl Design {
             shape
         };
         self.modules.unwrap_or(flowing)
+    }
+}
+
+impl Design {
+    /// What a screen reader says.
+    fn title(&self) -> String {
+        let words = [&self.title, &self.caption].into_iter();
+        let mut words = words.filter(|words| !words.trim().is_empty());
+        words.next().map_or("QR code".to_string(), String::clone)
     }
 }
 
@@ -159,25 +146,43 @@ fn module(shape: ModuleShape, (x, y): (usize, usize), colour: Rgb) -> Part {
     }
 }
 
-/// The eyes: a dark square, a light one in it, a dark one in that.
+/// An eye at a place: a dark ring, and a dark square in it. Nothing is
+/// painted between them, so that a clear ground stays clear.
+fn eye(design: &Design, (left, top): (f64, f64)) -> Vec<Part> {
+    let part = |(x, y): (f64, f64), (width, height): (f64, f64), form: Form| Part {
+        left: left + x,
+        top: top + y,
+        width,
+        height,
+        form,
+        colour: design.palette.eyes,
+    };
+    let square = |radius| Form::Corners([radius; 4]);
+    let mut all = vec![
+        part((0.0, 0.0), (7.0, 1.0), square(0.0)),
+        part((6.0, 0.0), (1.0, 7.0), square(0.0)),
+        part((0.0, 6.0), (7.0, 1.0), square(0.0)),
+        part((0.0, 0.0), (1.0, 7.0), square(0.0)),
+        part((2.0, 2.0), (3.0, 3.0), square(design.eyes.corner(3.0))),
+    ];
+    let bend = design.eyes.corner(5.0);
+    if bend > 0.0 {
+        let far = 6.0 - bend;
+        let corners = [(1.0, 1.0), (far, 1.0), (far, far), (1.0, far)];
+        let forms = [0, 1, 2, 3].map(Form::Fillet);
+        let bends = corners.into_iter().zip(forms);
+        all.extend(bends.map(|(at, form)| part(at, (bend, bend), form)));
+    }
+    all
+}
+
+/// The eyes of a code.
 #[allow(clippy::cast_precision_loss)] // below a thousand
 fn eyes(design: &Design, code: &QrCode, (left, top): (usize, usize)) -> Vec<Part> {
-    let palette = &design.palette;
-    let mut parts = Vec::new();
-    for (x, y) in code.eyes() {
-        for (inset, colour) in [(0, palette.eyes), (1, palette.paper), (2, palette.eyes)] {
-            let side = (7 - 2 * inset) as f64;
-            parts.push(Part {
-                left: (left + x + inset) as f64,
-                top: (top + y + inset) as f64,
-                width: side,
-                height: side,
-                form: Form::Corners([design.eyes.corner(side); 4]),
-                colour,
-            });
-        }
-    }
-    parts
+    let at = |(x, y)| ((left + x) as f64, (top + y) as f64);
+    code.eyes()
+        .flat_map(|place| eye(design, at(place)))
+        .collect()
 }
 
 /// The caption in the middle below a figure, at most as wide as the figure.
@@ -219,16 +224,20 @@ impl QRCode {
     /// # Errors
     ///
     /// Returns a [`DesignError`] when the data does not fit a code, when the
-    /// colours are too close for a scanner, when a figure is asked for from a
-    /// Micro QR code, or when the caption is too long or
-    /// has a character that cannot be drawn.
+    /// colours are too close for a scanner, when a figure or a Micro QR code is
+    /// to carry a logo or a Micro QR code is to be a figure, or when the
+    /// caption is too long or has a character that cannot be drawn.
     #[allow(clippy::cast_precision_loss)] // below a thousand
     pub fn designed(&self, design: &Design) -> Result<Artwork, DesignError> {
         if !design.palette.can_be_scanned() {
             return Err(DesignError::Contrast);
         }
-        if self.wishes.micro && design.outline != Outline::None {
+        let figure = design.outline != Outline::None;
+        if self.wishes.micro && (figure || design.logo.is_some()) {
             return Err(DesignError::Micro);
+        }
+        if figure && design.logo.is_some() {
+            return Err(DesignError::LogoInFigure);
         }
         match design.outline {
             Outline::None => self.alone(design),
@@ -240,15 +249,20 @@ impl QRCode {
     /// The code alone, with its quiet zone.
     #[allow(clippy::cast_precision_loss)] // below a thousand
     fn alone(&self, design: &Design) -> Result<Artwork, DesignError> {
-        let code = self.try_to_qrcode().map_err(DesignError::Code)?;
-        let side = full_width(&code);
         let corner = (MARGIN + QUIET, MARGIN + QUIET);
+        let (code, logo) = logo::choose(self, design, corner)?;
+        let side = full_width(&code);
         let below = (2 * MARGIN + side) as f64;
         let (words, room) = caption(design, side, MARGIN as f64, below - 1.0)?;
 
         let shape = design.modules.unwrap_or(self.shape);
+        let hidden = |(x, y): (usize, usize)| {
+            let at = (x - corner.0, y - corner.1);
+            logo.as_ref().is_some_and(|(_, field)| field.holds(at))
+        };
         let modules = dark_modules(&code, corner).into_iter();
         let mut parts: Vec<Part> = modules
+            .filter(|at| !hidden(*at))
             .map(|at| module(shape, at, design.palette.ink))
             .collect();
         parts.extend(eyes(design, &code, corner));
@@ -257,6 +271,9 @@ impl QRCode {
             width: (side + 2 * MARGIN) as f64,
             height: below + room,
             paper: design.palette.paper,
+            clear: design.transparent,
+            title: design.title(),
+            logo: logo.map(|(placed, _)| placed),
             parts,
         })
     }

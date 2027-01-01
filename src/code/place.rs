@@ -67,7 +67,7 @@ impl Grid {
     pub(super) fn new(version: u8, words: &[u8]) -> Self {
         let mut grid = Grid::empty(width(version));
         let far = grid.width - 7;
-        grid.timing();
+        grid.timing(6);
         for (left, top) in [(0, 0), (far, 0), (0, far)] {
             grid.finder(left, top);
         }
@@ -94,10 +94,11 @@ impl Grid {
         self.fixed[i] = true;
     }
 
-    fn timing(&mut self) {
+    /// The dotted lines in the column and in the row `at`.
+    pub(super) fn timing(&mut self, at: usize) {
         for i in 0..self.width {
-            self.set(6, i, i % 2 == 0);
-            self.set(i, 6, i % 2 == 0);
+            self.set(at, i, i % 2 == 0);
+            self.set(i, at, i % 2 == 0);
         }
     }
 
@@ -141,16 +142,24 @@ impl Grid {
         }
     }
 
+    /// Writes bits into the modules of a path that are not fixed.
+    pub(super) fn lay(
+        &mut self,
+        path: impl Iterator<Item = usize>,
+        bits: impl Iterator<Item = bool>,
+    ) {
+        let fixed = &self.fixed;
+        for (i, bit) in path.filter(|i| !fixed[*i]).zip(bits) {
+            self.dark[i] = bit;
+        }
+    }
+
     /// Writes the codewords into everything that is not fixed.
     fn fill(&mut self, words: &[u8]) {
         let bits = words
             .iter()
             .flat_map(|w| (0..8).rev().map(move |i| w >> i & 1 == 1));
-        let fixed = &self.fixed;
-        let free = path(self.width).filter(|i| !fixed[*i]);
-        for (i, bit) in free.zip(bits) {
-            self.dark[i] = bit;
-        }
+        self.lay(path(self.width), bits);
     }
 }
 

@@ -99,21 +99,14 @@ impl Mode {
 
     /// The number a group of characters is written as.
     pub(super) fn value(self, group: &[u8]) -> u32 {
-        let letter = |b: &u8| {
-            (0u32..)
-                .zip(LETTERS)
-                .find_map(|(i, l)| (l == b).then_some(i))
+        let sum = |base: u32, number: fn(u8) -> u32| {
+            group.iter().fold(0, |sum, b| sum * base + number(*b))
         };
-        let sum =
-            |base: u32, digit: fn(u8) -> u32| group.iter().fold(0, |sum, b| sum * base + digit(*b));
         match self {
             Mode::Byte => sum(256, u32::from),
             Mode::Numeric => sum(10, |b| u32::from(b - b'0')),
             Mode::Kanji => kanji::value(group),
-            Mode::Alphanumeric => group
-                .iter()
-                .filter_map(letter)
-                .fold(0, |sum, l| sum * 45 + l),
+            Mode::Alphanumeric => sum(45, letter),
         }
     }
 
@@ -131,4 +124,12 @@ impl Mode {
             length
         }
     }
+}
+
+/// The place of a byte among [`LETTERS`].
+fn letter(byte: u8) -> u32 {
+    (0..)
+        .zip(LETTERS)
+        .find(|(_, l)| **l == byte)
+        .map_or(0, |(i, _)| i)
 }

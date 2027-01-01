@@ -125,6 +125,22 @@ pub(super) fn protect(data: &[u8], version: u8, level: EcLevel) -> Vec<u8> {
     mixed
 }
 
+/// Codewords that each block can repair, wherever they are wrong.
+pub(super) fn repairs(version: u8, level: EcLevel) -> usize {
+    shape(version, level).0 / 2
+}
+
+/// The block that each codeword belongs to, in the order of [`protect`].
+pub(super) fn owners(version: u8, level: EcLevel) -> Vec<usize> {
+    let (_, count) = shape(version, level);
+    let total = data_words(version, level);
+    let whole = total - total % count;
+    let data = (0..whole).map(|i| i % count);
+    let longer = count - total % count..count;
+    let checks = (total..place::words(version)).map(|i| (i - total) % count);
+    data.chain(longer).chain(checks).collect()
+}
+
 /// Undoes [`protect`], and checks every block.
 #[cfg(any(test, fuzzing))]
 pub(super) fn unprotect(mixed: &[u8], version: u8, level: EcLevel) -> Vec<u8> {

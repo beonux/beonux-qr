@@ -8,7 +8,7 @@
 
 use super::bits::{self, Bits, Text};
 use super::mode::MICRO;
-use super::{ecc, mask, place::Grid, EcLevel, QrError};
+use super::{ecc, mask, place::Grid, EcLevel, QrError, Wishes};
 
 /// One version at one level (ISO/IEC 18004, tables 7 and 9).
 struct Kind {
@@ -90,19 +90,11 @@ impl Kind {
     }
 
     fn grid(&self, bits: &[bool]) -> Grid {
-        let width = self.width();
-        let mut grid = Grid::empty(width);
-        for i in 0..width {
-            grid.set(i, 0, i % 2 == 0);
-            grid.set(0, i, i % 2 == 0);
-        }
+        let mut grid = Grid::empty(self.width());
+        grid.timing(0);
         grid.finder(0, 0);
         self.format(&mut grid, 0);
-        let fixed = grid.fixed.clone();
-        let free = path(width).filter(|i| !fixed[*i]);
-        for (i, bit) in free.zip(bits) {
-            grid.dark[i] = *bit;
-        }
+        grid.lay(path(grid.width), bits.iter().copied());
         grid
     }
 
@@ -147,30 +139,36 @@ fn path(width: usize) -> impl Iterator<Item = usize> {
     })
 }
 
-/// A finished code: version, level, modules.
-type Made = (u8, EcLevel, Vec<bool>);
-
-/// The smallest code for the text at this level, `least` or larger.
-pub(super) fn encode(
+/// The smallest kind for the text that is `least` or larger, and its data.
+/// With `strongest`, the highest level of that version.
+fn fitting(
     text: &Text<'_>,
     level: EcLevel,
     least: u8,
     strongest: bool,
-    mask: Option<u8>,
-) -> Result<Made, QrError> {
-    let wide = KINDS
-        .iter()
-        .filter(|k| k.level >= level && k.version >= least);
-    let mut fitting = wide.filter_map(|kind| kind.write(text).map(|bits| (kind, bits)));
-    let (mut kind, mut data) = fitting.next().ok_or(QrError::DataTooLong)?;
-    for (other, bits) in fitting.filter(|(other, _)| strongest && other.version == kind.version) {
-        (kind, data) = (other, bits);
-    }
+) -> Option<(&'static Kind, Bits)> {
+    let allowed = KINDS.iter().filter(|k| k.level >= level);
+    let allowed = allowed.filter(|k| k.version >= least);
+    let mut all = allowed.filter_map(|kind| kind.write(text).map(|bits| (kind, bits)));
+    let first = all.next()?;
+    let version = first.0.version;
+    let mut same = all.filter(|(kind, _)| strongest && kind.version == version);
+    Some(same.next_back().unwrap_or(first))
+}
+
+/// A finished code: version, level, modules.
+type Made = (u8, EcLevel, Vec<bool>);
+
+/// The smallest code for the text at this level that the wishes allow.
+pub(super) fn encode(text: &Text<'_>, level: EcLevel, wishes: &Wishes) -> Result<Made, QrError> {
+    let found = fitting(text, level, wishes.least_version, wishes.strongest);
+    let (kind, data) = found.ok_or(QrError::DataTooLong)?;
     let grid = kind.grid(&kind.protected(&data));
-    let wanted = |m: &usize| mask.is_none_or(|mask| usize::from(mask) == *m);
-    let all = (0..MASKS.len())
-        .filter(wanted)
-        .map(|m| kind.masked(&grid, m));
+    let masks = match wishes.mask.map(usize::from) {
+        Some(mask) => mask..mask + 1,
+        None => 0..MASKS.len(),
+    };
+    let all = masks.map(|mask| kind.masked(&grid, mask));
     let score = |dark: &Vec<bool>| points(dark, grid.width);
     // Of equal ones the first, as with the large codes.
     let best = all.reduce(|a, b| if score(&b) > score(&a) { b } else { a });

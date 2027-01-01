@@ -10,6 +10,7 @@
 
 mod bits;
 mod ecc;
+pub(crate) mod hidden;
 pub(crate) mod hollow;
 mod kanji;
 mod mask;
@@ -178,9 +179,7 @@ impl QrCode {
     }
 
     fn micro(text: &bits::Text<'_>, level: EcLevel, wishes: &Wishes) -> Result<Self, QrError> {
-        let least = wishes.least_version;
-        let (version, level, dark) =
-            micro::encode(text, level, least, wishes.strongest, wishes.mask)?;
+        let (version, level, dark) = micro::encode(text, level, wishes)?;
         let mut code = Self::from_grid(dark, version, level);
         code.micro = true;
         code.width = 9 + 2 * usize::from(version);

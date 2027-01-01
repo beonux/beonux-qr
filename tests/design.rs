@@ -388,6 +388,6 @@ fn a_micro_code_has_one_eye_and_is_no_figure() {
     }
     assert_eq!(
         DesignError::Micro.to_string(),
-        "a figure cannot be a Micro QR code"
+        "a Micro QR code has no room for a figure or a logo"
     );
 }

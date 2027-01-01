@@ -43,7 +43,7 @@ fn format(code: &QrCode) -> (EcLevel, u32) {
 }
 
 /// The codewords in the order they lie on the grid.
-fn words(code: &QrCode, mask: u32) -> Vec<u8> {
+pub(super) fn words(code: &QrCode, mask: u32) -> Vec<u8> {
     let width = code.width();
     let fixed = place::Grid::new(code.version(), &[]).fixed;
     let bits: Vec<u8> = place::path(width)

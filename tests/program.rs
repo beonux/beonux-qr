@@ -187,6 +187,7 @@ fn a_design_has_an_option_for_each_part() {
         eyes: Eyes::Rounded,
         modules: None,
         caption: "Scan me".to_string(),
+        ..Design::default()
     };
     let expected = QRCode::from_string("text".to_string())
         .designed(&design)
