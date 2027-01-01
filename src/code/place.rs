@@ -133,13 +133,9 @@ impl Grid {
     /// Level and mask, twice, and the module that is always dark. `format`
     /// is the level's two bits and the mask's three.
     pub(super) fn format(&mut self, format: u32) {
-        let bits = checked(format, 10, 0x537) ^ 0x5412;
-        for i in 0..15 {
-            for (x, y) in format_places(i, self.width) {
-                self.set(x, y, bits >> i & 1 == 1);
-            }
+        for (x, y, dark) in format_modules(format, self.width) {
+            self.set(x, y, dark);
         }
-        self.set(8, self.width - 8, true);
     }
 
     /// Writes the codewords into everything that is not fixed.
@@ -153,6 +149,19 @@ impl Grid {
             self.dark[i] = bit;
         }
     }
+}
+
+/// Column, row and colour of the modules that [`Grid::format`] sets.
+pub(super) fn format_modules(
+    format: u32,
+    width: usize,
+) -> impl Iterator<Item = (usize, usize, bool)> {
+    let bits = checked(format, 10, 0x537) ^ 0x5412;
+    let places = (0..15).flat_map(move |i| {
+        let dark = bits >> i & 1 == 1;
+        format_places(i, width).map(|(x, y)| (x, y, dark))
+    });
+    places.chain([(8, width - 8, true)])
 }
 
 /// The two places of format bit `i`: around the upper left finder pattern,
