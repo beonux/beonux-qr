@@ -23,6 +23,18 @@ updates:
     schedule:
       interval: "weekly"
 
+  # The container for editors.
+  - package-ecosystem: "docker"
+    directory: "/.devcontainer"
+    schedule:
+      interval: "weekly"
+
+  # The checker for the pages.
+  - package-ecosystem: "npm"
+    directory: "/.github/markdownlint"
+    schedule:
+      interval: "weekly"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

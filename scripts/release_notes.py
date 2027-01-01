@@ -20,10 +20,10 @@ def highlights(changelog: str, version: str, trial: bool) -> list[str]:
     wanted = [version] + ["Unreleased"] * trial
     parts = dict(re.findall(r"^## \[([^]]+)\][^\n]*\n(.*?)(?=^## |\Z)", changelog, re.M | re.S))
     section = next((parts[name] for name in wanted if "### Highlights\n" in parts.get(name, "")), "")
-    found = re.findall(r"^\* \*\*[^*]+\*\*: .+$", section.partition("### Highlights\n")[2].partition("\n#")[0], re.M)
+    found = re.findall(r"^[*-] (\*\*[^*]+\*\*: .+)$", section.partition("### Highlights\n")[2].partition("\n#")[0], re.M)
     if not 2 <= len(found) <= 4:
         raise SystemExit(f"CHANGELOG.md: {version} has {len(found)} highlights, and a release has two to four")
-    return found
+    return [f"* {line}" for line in found]
 
 
 def check_day(changelog: str, version: str) -> None:

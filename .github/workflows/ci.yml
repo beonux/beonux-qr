@@ -198,6 +198,17 @@ jobs:
       - run: cargo install --locked cargo-semver-checks --version =0.52.0
       - run: make api
 
+  # The form of every page, by markdownlint. npm takes the exact files that
+  # the lock file names, and runs none of their scripts.
+  markdown:
+    name: make markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make markdown
+
   # Every file names its copyright and its licence.
   licences:
     name: make licences

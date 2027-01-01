@@ -8,6 +8,7 @@
 | :--- | :--- |
 | Everything | Rust, as `rust-toolchain.toml` names it |
 | `make check` | [`cargo-deny`](https://crates.io/crates/cargo-deny), [`rust-code-analysis-cli`](https://crates.io/crates/rust-code-analysis-cli), Python 3 |
+| `make markdown` | npm |
 | `make licences` | [`reuse`](https://reuse.software) |
 | `make coverage` | [`cargo-llvm-cov`](https://crates.io/crates/cargo-llvm-cov) |
 | `make proofs` | [Lean](https://lean-lang.org) through `elan`; `proofs/lean-toolchain` names the version |

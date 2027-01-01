@@ -468,6 +468,7 @@ make examples   # every example is started; every public function has one
 make readers    # codes of every kind, read by a reader that is not ours
 make bench      # how long each step takes and the most memory, with limits
 make wasm       # the module for browsers
+make markdown   # the form of every page, by markdownlint (npm)
 make licences   # every file names its licence
 ```
 

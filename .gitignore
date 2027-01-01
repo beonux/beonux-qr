@@ -15,3 +15,4 @@ fuzz/found/
 fuzz/artifacts/
 fuzz/coverage/
 dist/
+/.github/markdownlint/node_modules/

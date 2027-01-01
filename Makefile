@@ -13,9 +13,10 @@
 # make wasm      the library as a module for browsers
 # make proofs    what is proved about the encoder, checked by Lean
 # make anneal    what is proved about the Rust code itself, checked by Anneal
+# make markdown  the form of every page, by markdownlint. Needs npm
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers examples
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated readers examples markdown
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -151,6 +152,10 @@ api:
 # Records the demo of the README. Needs vhs, ttyd and ffmpeg.
 demo: build
 	vhs .github/demo.tape
+
+markdown:
+	npm ci --prefix .github/markdownlint --ignore-scripts --no-audit --no-fund --silent
+	.github/markdownlint/node_modules/.bin/markdownlint-cli2
 
 licences:
 	reuse lint --quiet

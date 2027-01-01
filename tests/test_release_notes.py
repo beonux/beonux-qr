@@ -55,6 +55,12 @@ class TestReleaseNotes(unittest.TestCase):
             "**Full Changelog**: https://example.org/compare/v0.0.1...v0.0.2\n",
         )
 
+    def test_highlights_with_dashes_become_those_of_a_release(self):
+        """A changelog has one sort of bullet, and a release has another."""
+        self.change("\n".join(LINES).replace("* **", "- **"))
+        text = release_notes.notes("app", "0.0.2", GITHUB, self.folder)
+        self.assertIn("* **One**: the first.\n* **Two**: the second.\n", text)
+
     def test_a_release_without_its_day_is_refused(self):
         """A trial may still wait for the day."""
         path = self.folder / "CHANGELOG.md"
