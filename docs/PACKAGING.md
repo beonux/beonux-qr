@@ -2,7 +2,7 @@
 
 # Packaging QRC
 
-For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. [`pkg/`](../pkg/) has recipes for Arch Linux, Fedora, and Debian and Ubuntu. Before each release, CI builds the package on Debian, Ubuntu, Fedora and Arch Linux, installs it, uses it and takes it away.
+For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. [`pkg/`](../pkg/) has recipes for Arch Linux, Debian and Ubuntu, Fedora and Red Hat Enterprise Linux, and Homebrew on macOS. Before each release, CI builds the package on each of these systems, installs it, uses it and takes it away.
 
 ## What you take
 
@@ -12,9 +12,9 @@ A release has these files, and `SHA256SUMS` over all of them:
 | :--- | :--- |
 | `qrc-VERSION.tar.gz` | The source, as Git has it at the tag |
 | `qrc-VERSION-crates.tar.gz` | Every crate it needs. Unpack it after the source, over it. Then nothing is fetched |
-| `TARGET.tar.gz` | The program for 21 targets, with the README and the licences. On most of them nothing is run before a release |
+| `TARGET.tar.gz` | The program for 21 targets, with the README, the licences, the manual page and the completions. On most of them nothing is run before a release |
 | `qrc-VERSION.spdx.json`, `qrc-VERSION.cdx.json` | The list of parts, with licences and checksums, as SPDX and as CycloneDX |
-| `PKGBUILD` | The recipe for Arch, with the checksums of this release |
+| `PKGBUILD`, `qrc.rb` | The recipes for Arch and for Homebrew, with the checksums of this release |
 
 ## Check where it comes from
 
@@ -53,7 +53,7 @@ Please keep `Cargo.lock`. The build uses `--locked`, and only these versions are
 
 | File below the prefix | What it is |
 | :--- | :--- |
-| `bin/qrc` | The program. It opens no file and no connection |
+| `bin/qrc` | The program. It opens no connection, and no file but the one behind `--logo` |
 | `share/man/man1/qrc.1` | The manual page |
 | `share/bash-completion/completions/`, `share/fish/vendor_completions.d/`, `share/zsh/site-functions/` | What each shell offers on Tab |
 | `share/licenses/beonux-qr/` | The licences. The recipes add `crates.txt`, with the licence text of every crate inside the program, as most of them ask |

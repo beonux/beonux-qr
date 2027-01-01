@@ -65,6 +65,10 @@ sums)
         done
         sed "s|^sha256sums=.*|sha256sums=(${sums[*]})|" pkg/arch/PKGBUILD > dist/PKGBUILD
     fi
+    if [ -f "pkg/homebrew/$name.rb" ]; then
+        sum=$(sha256sum "dist/$name-$version.tar.gz" | cut -d' ' -f1)
+        sed "s|^  sha256 .*|  sha256 \"$sum\"|" "pkg/homebrew/$name.rb" > "dist/$name.rb"
+    fi
     (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && sha256sum --quiet -c SHA256SUMS)
     cat dist/SHA256SUMS
     ;;
