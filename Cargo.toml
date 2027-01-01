@@ -56,6 +56,10 @@ proc-macro = false
 crate-type = ["lib"]
 required-features = []
 
+[[bin]]
+name = "qrc"
+path = "src/program/main.rs"
+
 [[example]]
 name = "basic"
 path = "examples/basic.rs"

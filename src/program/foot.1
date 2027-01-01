@@ -1,0 +1,22 @@
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.TP
+.B \-\-version
+Show the version.
+.PP
+A value may also follow an equals sign, as in
+.BR \-\-size=1024 .
+.SH EXIT STATUS
+0 when the code is written, 1 when something is wrong.
+The reason goes to standard error.
+.SH EXAMPLES
+.nf
+printf 'https://example.com' | qrc
+printf 'https://example.com' | qrc \-\-format svg > code.svg
+printf 'WIFI:T:WPA;S:Home;P:secret;;' | qrc \-\-format png \-\-size 1024 > wifi.png
+printf 'https://example.com' | qrc \-\-outline heart \-\-palette macos-pink \-\-caption 'Scan to play' > play.svg
+printf 'https://example.com' | qrc \-\-format pdf \-\-width 30 \-\-logo shop.png > label.pdf
+.fi
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-qr/issues

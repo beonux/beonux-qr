@@ -82,8 +82,8 @@ fn a_mistake_is_named() {
         "qrc: --level is one of L, M, Q, H, not \"X\"\n"
     );
     assert_eq!(
-        refused(&["--format", "pdf"], b"a"),
-        "qrc: --format is one of svg, png, terminal, not \"pdf\"\n"
+        refused(&["--format", "bmp"], b"a"),
+        "qrc: --format is one of svg, png, pdf, eps, terminal, not \"bmp\"\n"
     );
     assert_eq!(
         refused(&["--shape", "star"], b"a"),
@@ -217,4 +217,131 @@ fn a_design_that_cannot_be_drawn_says_why() {
     assert!(refused(&["--caption", "é"], b"text").contains("cannot show"));
     let terminal = ["--caption", "x", "--format", "terminal"];
     assert!(refused(&terminal, b"text").contains("> code.svg"));
+}
+
+#[test]
+fn a_print_is_as_wide_as_it_is_told() {
+    let pdf = qrc(&["--format", "pdf", "--width", "25.4"], b"text").stdout;
+    assert!(String::from_utf8_lossy(&pdf).contains("/MediaBox[0 0 72 72]"));
+    let eps = qrc(&["--format=eps"], b"text").stdout;
+    assert!(String::from_utf8_lossy(&eps).contains("%%HiResBoundingBox: 0 0 141.732 141.732\n"));
+    for args in [&["--format=pdf", "--size=9"][..], &["--width=9"]] {
+        assert!(refused(args, b"a").contains(" is for "));
+    }
+    assert_eq!(
+        refused(&["--format=pdf", "--width=0.5"], b"a"),
+        "qrc: --width is 1 to 5000, not \"0.5\"\n"
+    );
+}
+
+#[test]
+fn every_wish_has_an_option() {
+    use qrc::Wishes;
+    let wishes = Wishes::default();
+    for (args, wishes) in [
+        (
+            &["--least-version=7"][..],
+            Wishes {
+                least_version: 7,
+                ..wishes
+            },
+        ),
+        (
+            &["--strongest"],
+            Wishes {
+                strongest: true,
+                ..wishes
+            },
+        ),
+        (
+            &["--micro"],
+            Wishes {
+                micro: true,
+                ..wishes
+            },
+        ),
+        (
+            &["--kanji"],
+            Wishes {
+                kanji: true,
+                ..wishes
+            },
+        ),
+    ] {
+        let code = QRCode::from_string("点12".to_string()).with_wishes(wishes);
+        if let Ok(modules) = code.try_to_qrcode() {
+            assert_eq!(
+                qrc(args, "点12".as_bytes()).stdout,
+                code.to_svg(512).as_bytes()
+            );
+            assert!(modules.width() > 0);
+        } else {
+            assert_eq!(refused(args, "点12".as_bytes()), "qrc: data too long\n");
+        }
+    }
+    assert_eq!(
+        refused(&["--least-version=41"], b"a"),
+        "qrc: --least-version is 1 to 40, not \"41\"\n"
+    );
+    assert_eq!(
+        refused(&["--micro", "--least-version=5"], b"a"),
+        "qrc: there is no such version\n"
+    );
+}
+
+#[test]
+fn colours_a_logo_and_a_title_come_from_the_command_line() {
+    use qrc::design::{Design, Logo, Palette};
+    let folder = std::env::temp_dir().join(format!("qrc-logo-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join("logo.png");
+    let logo = QRCode::from_string("logo".to_string())
+        .to_png_bytes(60)
+        .unwrap();
+    std::fs::write(&file, &logo).unwrap();
+    let ink = [0x12, 0x34, 0x56];
+    let design = Design {
+        palette: Palette {
+            ink,
+            eyes: ink,
+            paper: [255; 3],
+        },
+        logo: Some(Logo::new(&logo).unwrap()),
+        transparent: true,
+        title: "Our shop".to_string(),
+        ..Design::default()
+    };
+    let name = file.to_str().unwrap();
+    let args = [
+        "--ink=#123456",
+        "--paper=none",
+        "--title=Our shop",
+        "--logo",
+        name,
+    ];
+    let wanted = QRCode::from_string("text".to_string())
+        .designed(&design)
+        .unwrap();
+    assert_eq!(qrc(&args, b"text").stdout, wanted.to_svg(512).as_bytes());
+
+    std::fs::write(&file, "no picture").unwrap();
+    assert!(refused(&["--logo", name], b"a").contains("PNG or a JPEG"));
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert!(refused(&["--logo", name], b"a").starts_with("qrc: cannot read the logo: "));
+    assert!(refused(&["--ink=#ffe"], b"a").contains("4.5 to 1"));
+    assert!(refused(&["--paper=dark"], b"a").contains("is a colour such as #1d1d1f"));
+}
+
+#[test]
+fn completions_and_the_manual_need_no_text() {
+    for (shell, sign) in [
+        ("bash", "complete "),
+        ("zsh", "#compdef qrc"),
+        ("fish", "complete -c qrc"),
+        ("powershell", "Register-ArgumentCompleter"),
+        ("manual", ".SH OPTIONS"),
+    ] {
+        let output = qrc(&["--print", shell], b"");
+        assert!(String::from_utf8(output.stdout).unwrap().contains(sign));
+    }
 }

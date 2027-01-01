@@ -4,6 +4,7 @@
 # make check     everything that must pass before a push; CI runs the same
 # make seeds     every kept input once through its fuzz target, with normal Rust
 # make install   put the program, its manual page and the licences under DESTDIR
+# make generated writes the completions and the manual page's options again
 # make fuzz      build the fuzz targets and run each for a minute (nightly)
 # make coverage  every line, function and region is reached by a test
 # make bench     how long each step takes and the most memory, each with a limit
@@ -12,7 +13,7 @@
 # make anneal    what is proved about the Rust code itself, checked by Anneal
 # make licences  every file names its licence (reuse)
 
-.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api
+.PHONY: uninstall check build install verify-install fmt lint test doc deny complexity dependencies names seeds fuzz coverage bench wasm proofs anneal licences demo api generated
 
 PREFIX ?= /usr/local
 DESTDIR ?=
@@ -53,6 +54,9 @@ verify-install:
 	$(MAKE) --no-print-directory uninstall PREFIX=/usr DESTDIR="$(CURDIR)/target/stage"
 	python3 -I scripts/check_install.py target/stage --gone
 	@test ! -e target/stage/usr/share/licenses/beonux-qr
+
+generated:
+	QRC_WRITE=1 cargo test --quiet --bin qrc the_
 
 fmt:
 	cargo fmt --all -- --check

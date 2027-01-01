@@ -1,0 +1,20 @@
+.\" SPDX-FileCopyrightText: 2022-2026 QRC contributors
+.\" SPDX-License-Identifier: Apache-2.0 OR MIT
+.TH QRC 1 2026-12-31 "qrc VERSION" "User Commands"
+.SH NAME
+qrc \- write a text as a QR code
+.SH SYNOPSIS
+.B qrc
+.RI [ OPTION ...]
+<
+.I TEXT
+.SH DESCRIPTION
+The program reads a text from standard input and writes its QR code to standard output.
+On a terminal it draws the code there, otherwise it writes an SVG.
+.PP
+The text comes from standard input only.
+Every program on a computer can read the command lines of the others, and a code for Wi-Fi holds a password.
+.PP
+One line ending at the end of the text is left out.
+A code holds up to 7,089 digits, or 2,953 bytes, at the level L.
+.SH OPTIONS

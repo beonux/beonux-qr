@@ -96,11 +96,11 @@ pub struct Wishes {
     /// A higher level where it needs no larger version.
     pub strongest: bool,
     /// Japanese letters in the mode made for them, which takes half the room.
-    /// Every reader of the standard knows it, and a few do not keep to it.
+    /// ZXing reads it; no phone was tried yet.
     pub kanji: bool,
     /// A Micro QR code, with one eye and 13 to 17 modules wide. It holds up to
     /// 35 digits, 21 capitals or 15 other characters of ASCII, and has no
-    /// level H. Not every phone reads it: try yours.
+    /// level H. Not every reader knows it: try yours.
     pub micro: bool,
 }
 
