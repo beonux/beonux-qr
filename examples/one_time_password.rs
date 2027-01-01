@@ -16,20 +16,24 @@ use qrc::QRCode;
 const SECRET: &str = "GEZD GNBV GY3T QOJQ GEZD GNBV GY3T QOJQ";
 
 fn main() -> Result<(), OtpError> {
+    // Show the picture, and never print the link: a terminal keeps what it shows.
     let usual = OneTimePassword::new("Example", "ada@example.com", SECRET);
-    println!("{}", usual.to_uri()?);
-    println!("{}", QRCode::from_string(usual.to_uri()?).to_terminal());
+    let picture = QRCode::from_string(usual.to_uri()?).to_svg(256);
+    assert!(picture.starts_with("<svg"));
 
     // Only for apps that you know: many take the usual values all the same.
     let longer = OneTimePassword::new("Example", "ada@example.com", SECRET)
         .algorithm(OtpAlgorithm::Sha256)
         .digits(8)
         .period(60);
-    println!("{}", longer.to_uri()?);
+    assert!(longer
+        .to_uri()?
+        .contains("&algorithm=SHA256&digits=8&period=60"));
 
     // By count in place of time.
     let counted = OneTimePassword::new("Example", "ada@example.com", SECRET).counter(0);
-    println!("{}", counted.to_uri()?);
+    assert!(counted.to_uri()?.ends_with("&counter=0"));
+    println!("Three accounts are ready, and their secrets were not printed.");
 
     let typo = OneTimePassword::new("Example", "ada@example.com", "0189");
     println!("A mistyped secret: {}", typo.to_uri().unwrap_err());

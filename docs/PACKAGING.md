@@ -32,7 +32,7 @@ The last line asks GitHub whether our release workflow built the file.
 
 No collection has the package yet, so there is no badge of [Repology](https://repology.org) in the README. It comes when two collections have it.
 
-There is no image for containers: `TARGET.tar.gz` for `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` holds one program that needs no library and runs in any image, an empty one too.
+There is no image for containers: `TARGET.tar.gz` for `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` holds one program that is linked statically, so it needs no library of the image that you copy it into.
 
 ## Licence
 
