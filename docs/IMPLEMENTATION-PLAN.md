@@ -2,14 +2,14 @@
 
 # beonux-qr - Plan
 
-**The faults of the audit are fixed and tested on this computer, and codes can now have colours, figures and captions that two readers accept; all of it is on `main` and green in CI; what stands between this and 0.0.9 is the owner's release and a camera.**
+**The faults of the audit are fixed and tested on this computer, and codes can now have colours, figures and captions that two readers accept; all of it is on `main` and green in CI; what stands between this and 0.0.9 is the owner's signature on the release, and after it a camera.**
 
 This plan audits `beonux/beonux-qr` against `AGENTS.md`, `REPO-STANDARD.md` and the plan template. The audit was made at `8400c4a` (`feat/v0.0.9`) on 2026-12-31; the scores are for the local work built on `night/2026-12-31` (`62c34b2`) the same day, merged with pull request #99. Engineering rises from 6.4 to 8.2 and the Repository Standard from 5.6 to 7.9. No score is above 8 where its gate has not yet run in CI or a person outside must act.
 
 | Field | Value |
 | --- | --- |
 | Status | Draft |
-| As of | 2026-12-31 |
+| As of | 2027-01-01 |
 | Baseline | `beonux/beonux-qr` at `8400c4a`, release 0.0.8 |
 | Family | beonux-qr alone (the crate and the program are called `qrc`) |
 | Owner | Sebastien Rousseau |
@@ -40,19 +40,19 @@ Scored by Claude on 2026-12-31 from the evidence below; not re-scored by the mai
 
 ## 1. Status
 
-### Status on 2026-12-31
+### Status on 2027-01-01
 
-Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the program `qrc`, Lean proofs, packaging, a manual, a release on trial, a lower minimum Rust, the fixes of this plan and the designs. Every commit is signed. Pull request #99 brought it to `main` with 68 checks passed and none failed. A small one after it takes three updates. Next is the release of 0.0.9.
+Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the program `qrc`, Lean proofs, packaging, a manual, a release on trial, a lower minimum Rust, the fixes of this plan and the designs. Every commit is signed. Pull request #99 brought it to `main` with 68 checks passed and none failed. Pull request #104 took three updates. The docs of 0.0.9 are live on `docs.qrclib.com`, and crates.io accepts the release workflow of this repository. Next is the release of 0.0.9.
 
 | Measure | Value | How It Was Measured |
 | --- | --- | --- |
 | Release | 0.0.8, 2026-12-06, signed tag, 21 archives with checksums | `gh release view v0.0.8`, `git tag -v v0.0.8` |
-| Default branch CI | code checks green at `e32ad0c`; the deploy of the docs failed: the address belongs to a worker with the old name | `gh run list --branch main` |
+| Default branch CI | every workflow green at `73c968d`, the deploy of the docs included | `gh run list --branch main` |
 | Release branch CI | 14 of 14 jobs green at `8400c4a` | run 52796413394 |
 | Night branch CI | 14 of 14 jobs green at `62c34b2`; trial release green | runs 52964569204 and 52964569190 |
-| Open alerts | 0 Dependabot, 0 code scanning, 0 secret scanning; 3 code-scanning alerts dismissed, each with a reason (sample passwords) | `gh api .../alerts` |
+| Open alerts | 0 Dependabot, 3 code scanning (Scorecard, settings of the owner), 0 secret scanning; 3 code-scanning alerts dismissed, each with a reason (sample passwords) | `gh api .../alerts` |
 | Open issues and PRs | 0 and 0 | `gh issue list`, `gh pr list` |
-| OpenSSF Scorecard | n/a: the workflow is not on `main` yet, and the API has no result | api.securityscorecards.dev, 2026-12-31 |
+| OpenSSF Scorecard | 7.6 of 10 for `main` | api.securityscorecards.dev, 2026-12-31 |
 | Coverage | 100% of lines, functions and regions | CI job `make coverage`, run 52796413394 |
 | Tests | 129 pass: 97 tests and 32 examples in the documentation | `make test`, 2026-12-31 |
 | Third-party packages | 31 in `Cargo.lock`, 34 in `fuzz/Cargo.lock`; no known advisory | `make dependencies`, `cargo audit` |
@@ -64,13 +64,14 @@ Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the progra
 | P0.3 Enforce the EMVCo field lengths | Partial | tests seen failing first; 678,048 fuzz runs; green in CI; advisory saved as a private draft | the owner sets its severity and publishes it with 0.0.9 |
 | P0.4 Make the program answer every call | Done | five calls are tests now, green in CI | nothing |
 | P0.5 Payloads that follow their formats | Partial | `tests/payloads.rs`, green in CI | an import on two phones |
-| P0.6 Prepare 0.0.9 | Partial | the version is 0.0.9 in every file; pull request #99 merged | docs address, date, trusted publisher |
+| P0.6 Prepare 0.0.9 | Partial | the version is 0.0.9 in every file; pull requests #99 and #104 merged; docs live; trusted publisher seen on crates.io, 2026-12-31 | the signed tag |
 | P1.1 to P1.9 | Partial | section 7 | CI for all; the upload of the demo, two secrets and one setting for P1.5 and P1.6 |
 
-**Next:** the owner frees `docs.qrclib.com` from the worker `qrc-docs`; then the release, on the owner's word.
+**Next:** the demo goes to cloudcdn.pro, then the owner signs the tag of 0.0.9.
 
 ### Earlier Status
 
+- 2026-12-31, evening: pull requests #99 and #104 merged; the docs address freed from the worker `qrc-docs`.
 - 2026-12-31, morning: the audit at `8400c4a` found 25 faults; nothing was fixed yet.
 - 2026-12-30: a one-page plan on `night/2026-12-31` listed what was done for 0.0.9; this plan replaces it.
 
@@ -94,6 +95,8 @@ Version 0.0.8 is released. `feat/v0.0.9` holds an encoder of its own, the progra
 | D9 | CI installs `cargo-semver-checks` 0.52.0 | 2026-12-31 | `make api`, C6 |
 | D10 | `ttyd` is installed on the owner's computer, and the demo is recorded from `.github/demo.tape` | 2026-12-31 | P1.5 |
 | D14 | The branch is pushed after signing, and the one pull request opened | 2026-12-31 | P0.6 |
+| D15 | 0.0.9 is released on 2027-01-01, from `main` only; the night branch has no fix of the payment fields | 2026-12-31 | P0.6 |
+| D16 | `contact@beonux.com` is the private address for reports of conduct | 2026-12-31 | `CODE_OF_CONDUCT.md` |
 | D13 | The figure of the Beonux b ships, with the note that the mark is for Beonux only | 2026-12-31 | P1.8 |
 | D12 | A figure is the code, and nothing lies over it (`docs/adr/0004-designs-around-the-code.md`); the owner chose the figures and the softest lines | 2026-12-31 | P1.8 |
 | D6 | beonux-qr has a plan of its own, in the owner's template | 2026-12-31 | This plan; it takes the place of the page on the night branch |
@@ -167,7 +170,7 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 | --- | --- | --- | --- |
 | Architecture and Features | 9/10 | No phone has imported the contact and the event yet | An import on two phones (P0.5, P1.9) |
 | Performance and Resources | 8/10 | The limits have not run on the computers of CI | Ten green runs (P1.4) |
-| Security and Supply Chain | 8/10 | No release carries the provenance yet; Scorecard has no result | The release of 0.0.9 (P0.6) |
+| Security and Supply Chain | 8/10 | No release carries the provenance yet; Scorecard says 7.6 | The release of 0.0.9 (P0.6) |
 | Verification and Reliability | 8/10 | No camera, and fuzzing in CI has not run on this work | The pull request and P2.1 |
 | Product, DX and Observability | 8/10 | The README does not show the recorded demo yet | The upload to cloudcdn.pro (P1.5) |
 
@@ -242,7 +245,7 @@ Stars from `gh api` and downloads from crates.io, both on 2026-12-31.
 | C4 | Releases and Pre-built Binaries | 8 | Signed tags, 21 targets, lists of parts and provenance in the trial release; no real release with them yet | `release.yml` on a pull request that changes it |
 | C5 | Packaging and Distribution | 5 | Recipes for Arch, Debian and Fedora, built and installed in the trial release; no distribution has the package | the trial release |
 | C6 | Quality Gates in CI | 8 | 14 jobs, 100% coverage, minimum Rust; an interface check that has not run in CI yet | the ruleset on `main` |
-| C7 | Supply Chain and Security | 8 | Baseline, pins, `cargo deny`, REUSE; Scorecard has no result yet | `make check`, `make licences`, `Security audit` |
+| C7 | Supply Chain and Security | 8 | Baseline, pins, `cargo deny`, REUSE; Scorecard says 7.6 | `make check`, `make licences`, `Security audit` |
 | C8 | Community and Governance | 8 | Every community file, templates and `.compliance.yml`; one maintainer | `make licences` |
 | | **Average** | **7.9** | | |
 
@@ -604,7 +607,7 @@ pub fn to_emvco(&self) -> Result<String, EmvcoError>;
 | 0.0.9 | P0 and P1 | P0.1, P0.2, P0.3, P0.4, P0.5, P0.6, P1.1, P1.2, P1.3, P1.4, P1.5, P1.6, P1.7, P1.8, P1.9 | Yes | all; C1 to C8 | next |
 | 0.0.10 | P2 | P2.1, P2.2 | No | Verification, Product; C5 | after 0.0.9 |
 
-**This week:** the docs address, the advisory, and the upload of the demo.
+**This week:** the release, the advisory, and the upload of the demo.
 
 ## 8. Risks and Trade-offs
 
@@ -678,8 +681,8 @@ Repository facts read on 2026-12-31 at `8400c4a` with git, gh and cargo. Outside
 - Verified: crates.io figures, <https://crates.io/crates/qrc>
 - Verified: GS1 Digital Link, the example number and the order of the keys in tests; no GS1 service has checked a link, <https://ref.gs1.org/standards/digital-link/>
 - Verified: macOS system colours, read from AppKit on macOS 27.3 in its light appearance
-- Unverified: an OpenSSF Scorecard result for this repository; none exists yet
-- Unverified: the trusted publisher of `qrc` on crates.io; only its owner can see it
+- Verified: the OpenSSF Scorecard result of this repository, 7.6, <https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-qr>
+- Verified on 2026-12-31 in the settings of the crate: the trusted publisher of `qrc` on crates.io is `beonux/beonux-qr` with `release.yml`
 
 ## 14. Plan History
 
