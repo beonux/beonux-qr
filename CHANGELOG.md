@@ -8,6 +8,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the crate is pre-1.0, minor breaking changes may land in patch releases.
 
+## [0.0.10] - 2027-01-01
+
+### Highlights
+
+* **A logo that cannot break the code**: what it hides is counted, and the code grows until it can bear it.
+* **Ready for a printer**: PDF and EPS in millimetres, made of shapes and not of pixels.
+* **Fast**: a code takes half the time of `fast_qr`, or less, for the eight texts we measured.
+
+### Changed
+
+- **Breaking: `Design` has three more fields**, `logo`, `transparent` and `title`. Write `..Design::default()` at the end of a design, and
+  it goes on to compile.
+- **Breaking: `DesignError` and `QrError` have more cases**, and `DesignError` may gain others. Give a `match` an arm for the rest.
+- **Breaking: `QRCode` has the field `wishes`.** Nothing changes for code that uses `QRCode::new` or `from_string`.
+- The eight masks are scored 64 modules at a time. Every code stays the same, and 1,200 bytes take 0.3 ms instead of 1.4 ms on an
+  Apple M1 Pro.
+
+### Added
+
+- **Logos.** `Design::logo` takes a PNG or a JPEG. It hides at most half of what each block of the code can repair. Only its pixels are
+  kept: the place where a photograph was taken stays out.
+- **PDF and EPS**: `Artwork::to_pdf` and `to_eps`, with a width in millimetres.
+- **Wishes.** `QrCode::with` and `QRCode::with_wishes` ask for a smallest version, a mask, the highest level that costs no room, Kanji
+  mode or a Micro QR code (M2 to M4).
+- **One text in several codes**: `QrCode::split`, up to 16.
+- **SEPA payments** (`SepaPayment`, EPC069-12, also known as GiroCode), with the check digits of the account looked at, and **one-time
+  passwords** (`OneTimePassword`) for an authenticator app.
+- **Names for screen readers.** Each SVG has a role and a title: the caption, your own words, or "QR code". It never holds the text of the
+  code.
+- `Design::transparent` leaves the ground clear.
+- `qrc` has `--logo`, `--ink`, `--paper`, `--format pdf` and `eps`, `--width`, `--title`, `--least-version`, `--strongest`, `--kanji`,
+  `--micro`, and `--print`, which writes the completions and the manual page.
+- Completions for PowerShell, and recipes for Homebrew and Red Hat Enterprise Linux. The archives of a release hold the manual page and the
+  completions.
+- `make readers` draws 216 codes, damages them and reads them with a reader that somebody else wrote. CI fails when it reads fewer than
+  before.
+- `docs/CAMERAS.md` and the example `camera_sheet`: a page with 27 codes to try a phone on.
+
+### Fixed
+
+- **A release could start from a commit that is not on `main`**, or with checks that had not passed. It is refused now.
+- **`make install` failed on macOS**, whose `install` cannot make folders on the way.
+- `SECURITY.md` said that the program opens no file. It opens the one behind `--logo`.
+
 ## [0.0.9] - 2027-01-01
 
 ### Highlights

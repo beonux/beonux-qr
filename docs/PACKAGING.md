@@ -2,7 +2,7 @@
 
 # Packaging QRC
 
-For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which comes with 0.0.9. [`pkg/`](../pkg/) has recipes for Arch Linux, Debian and Ubuntu, Fedora and Red Hat Enterprise Linux, and Homebrew on macOS. Before each release, CI builds the package on each of these systems, installs it, uses it and takes it away.
+For people who make a package for a distribution. The library is a crate, and a distribution needs it only for programs that use it. This page is about the program `qrc`, which there is since QRC 0.0.9. [`pkg/`](../pkg/) has recipes for Arch Linux, Debian and Ubuntu, Fedora and Red Hat Enterprise Linux, and Homebrew on macOS. Before each release, CI builds the package on each of these systems, installs it, uses it and takes it away.
 
 ## What you take
 
@@ -21,9 +21,9 @@ A release has these files, and `SHA256SUMS` over all of them:
 The tag is signed with the owner's key. The keys that count are those of [the owner's account on GitHub](https://github.com/sebastienrousseau.keys).
 
 ```sh
-git tag -v v0.0.9
+git tag -v v0.0.10
 sha256sum -c SHA256SUMS
-gh attestation verify qrc-0.0.9.tar.gz --repo beonux/beonux-qr
+gh attestation verify qrc-0.0.10.tar.gz --repo beonux/beonux-qr
 ```
 
 The last line asks GitHub whether our release workflow built the file.
@@ -39,9 +39,9 @@ Rust 1.85 or later, that of Debian Stable, and make. To run it needs the C libra
 ## Build and test without a network
 
 ```bash
-tar xf qrc-0.0.9.tar.gz
-tar xf qrc-0.0.9-crates.tar.gz
-cd qrc-0.0.9
+tar xf qrc-0.0.10.tar.gz
+tar xf qrc-0.0.10-crates.tar.gz
+cd qrc-0.0.10
 CARGO_NET_OFFLINE=true make build
 cargo test --frozen
 make install PREFIX=/usr DESTDIR=/the/folder/of/your/package

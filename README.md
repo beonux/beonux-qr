@@ -83,7 +83,7 @@ The text comes only from standard input, because every program on a computer can
 ### Build from source
 
 ```bash
-git clone --branch feat/v0.0.9 https://github.com/beonux/beonux-qr.git
+git clone https://github.com/beonux/beonux-qr.git
 cd beonux-qr
 cargo build --release
 ```
@@ -417,6 +417,7 @@ assert_eq!(code.try_to_qrcode(), Err(QrError::DataTooLong));
 | `batch`, `combine` | Many codes; several in one picture |
 | `compress`, `encoding` | Compressed data; the encoding setting |
 | `gallery` | Every figure and every palette |
+| `camera_sheet` | A page with 27 codes to try a phone on |
 | `campaign` | Posters with a caption: an app, a try-on, a playlist, a discount |
 | `product_label` | A code for the till and the shopper, with batch and last day |
 | `scavenger_hunt` | One code for each prize |
@@ -477,6 +478,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): what is stopped, and what is left to you
 - [Dependencies](docs/DEPENDENCIES.md): what comes from elsewhere, and why
 - [Check who signed it](docs/VERIFYING.md): commits, tags and files
+- [Codes in front of a phone](docs/CAMERAS.md): what a camera makes of each kind
 - [Coming from another tool](docs/COMPARISON.md): the same calls, side by side
 - [Decisions](docs/adr/README.md): what was decided, and why
 - [`docs/PACKAGING.md`](docs/PACKAGING.md): for people who package the program

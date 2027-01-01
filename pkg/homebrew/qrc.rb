@@ -5,7 +5,7 @@
 class Qrc < Formula
   desc "Write a text as a QR code: PNG, SVG, PDF, EPS or on the terminal"
   homepage "https://github.com/beonux/beonux-qr"
-  url "https://github.com/beonux/beonux-qr/releases/download/v0.0.9/qrc-0.0.9.tar.gz"
+  url "https://github.com/beonux/beonux-qr/releases/download/v0.0.10/qrc-0.0.10.tar.gz"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
   license any_of: ["MIT", "Apache-2.0"]
 

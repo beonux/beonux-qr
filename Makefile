@@ -24,13 +24,20 @@ check: fmt lint test doc deny complexity dependencies names
 build:
 	cargo build --release --locked
 
+# The folders come first: the `install` of macOS cannot make them on the way.
 install: build
-	install -Dm0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
-	install -Dm0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
-	install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" LICENSES/MIT.txt LICENSES/Apache-2.0.txt
-	install -Dm0644 completions/qrc.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc"
-	install -Dm0644 completions/qrc.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish"
-	install -Dm0644 completions/_qrc "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
+	install -d "$(DESTDIR)$(PREFIX)/bin" \
+		"$(DESTDIR)$(PREFIX)/share/man/man1" \
+		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr" \
+		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions" \
+		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d" \
+		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions"
+	install -m 0755 target/release/qrc "$(DESTDIR)$(PREFIX)/bin/qrc"
+	install -m 0644 man/qrc.1 "$(DESTDIR)$(PREFIX)/share/man/man1/qrc.1"
+	install -m 0644 LICENSES/MIT.txt LICENSES/Apache-2.0.txt "$(DESTDIR)$(PREFIX)/share/licenses/beonux-qr"
+	install -m 0644 completions/qrc.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/qrc"
+	install -m 0644 completions/qrc.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/qrc.fish"
+	install -m 0644 completions/_qrc "$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_qrc"
 
 uninstall:
 	rm -f "$(DESTDIR)$(PREFIX)/bin/qrc" \
